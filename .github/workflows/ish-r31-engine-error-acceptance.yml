@@ -26,3 +26,56 @@ jobs:
           persist-credentials: false
       - name: Canonical runner exact task and event acceptance oracle
         run: ${{ matrix.py }} -m unittest qualification.tests.test_run_task_engine_error_acceptance -v
+
+  disposable-composition:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      R30_HEAD: b8682f74ab68d0be2cbdaf54e324b7c447eed542
+      PINNED_BASE: 077bf8f4d8ba66a77b73b74b6f10741df7531dc1
+      R30_RUNNER_BLOB: 81f85be6fb09d168c6c67a0d6dd14ffd1a96c7b8
+      R31_RUNNER_BLOB: b0141ba331bbe96a66475d9c140e85981e21e158
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Synthesize exact R30 and R31 Git tree without pushing
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git fetch --no-tags origin "$R30_HEAD"
+          git cat-file -e "$PINNED_BASE^{commit}"
+          git cat-file -e "$R30_HEAD^{commit}"
+          test "$(git rev-parse HEAD:qualification/run_task.py)" = "$R31_RUNNER_BLOB"
+          test "$(git rev-parse "$R30_HEAD:qualification/run_task.py")" = "$R30_RUNNER_BLOB"
+          combined_tree="$(git merge-tree --write-tree --merge-base="$PINNED_BASE" HEAD "$R30_HEAD")"
+          test "${#combined_tree}" -eq 40
+          combined_commit="$(
+            GIT_AUTHOR_NAME=synthetic-ci GIT_AUTHOR_EMAIL=ci@example.invalid \
+            GIT_COMMITTER_NAME=synthetic-ci GIT_COMMITTER_EMAIL=ci@example.invalid \
+            git commit-tree "$combined_tree" -p HEAD -p "$R30_HEAD" <<< "Ephemeral R30+R31 source qualification only"
+          )"
+          git checkout --detach --force "$combined_commit"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$combined_tree"
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("qualification/run_task.py").read_text()
+          assert "and not engine_error" in source
+          assert "workload.update(response_usage_summary(" in source
+          print("R30_R31_DISJOINT_SOURCE_COMPOSITION", len(source))
+          PY
+          echo "R30_R31_COMBINED_TREE=$combined_tree"
+          echo "R30_R31_LOCAL_ONLY_COMMIT=$combined_commit"
+      - name: Run both existing canonical oracle suites on the composite source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m venv "$RUNNER_TEMP/ish-r31-compose"
+          "$RUNNER_TEMP/ish-r31-compose/bin/python" -m pip install --disable-pip-version-check --no-input jsonschema==4.25.1
+          GITHUB_SHA="$(git rev-parse HEAD)" "$RUNNER_TEMP/ish-r31-compose/bin/python" -m unittest \
+            qualification.tests.test_run_task_engine_error_acceptance \
+            qualification.test_response_usage_observations \
+            qualification.test_run_task_response_usage \
+            qualification.test_run_task_tool_results -v
