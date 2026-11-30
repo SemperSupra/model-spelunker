@@ -25,7 +25,7 @@ class CanonicalEngineErrorAcceptanceTests(unittest.TestCase):
         ).strip()
         assert len(cls.revision) == 40
 
-    def exercise(self, *, event=None, output="READY\\n", candidate_exit=0):
+    def exercise(self, *, event=None, output="READY\n", candidate_exit=0):
         with tempfile.TemporaryDirectory(prefix="ish-r31-error-veto-") as temp:
             tmp = Path(temp)
             candidate = tmp / "candidate.py"
@@ -96,7 +96,7 @@ class CanonicalEngineErrorAcceptanceTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertFalse(o["success"])
         self.assertEqual(o["failure_class"], "candidate-error")
-        proc, o = self.exercise(output="WRONG\\n")
+        proc, o = self.exercise(output="WRONG\n")
         self.assertEqual(proc.returncode, 1)
         self.assertFalse(o["success"])
         self.assertEqual(o["failure_class"], "false-completion")
