@@ -152,11 +152,11 @@ def engine_error_types(stdout: str) -> list[str]:
             event = json.loads(line.split("=", 1)[1])
         except (json.JSONDecodeError, IndexError):
             continue
-        if event.get("type") != "EventType.ERROR":
+        if not isinstance(event, dict) or event.get("type") != "EventType.ERROR":
             continue
         value = event.get("error_type")
-        normalized = str(value).strip() if value is not None else "unspecified"
-        if normalized and normalized not in out:
+        normalized = (str(value).strip() if value is not None else "") or "unspecified"
+        if normalized not in out:
             out.append(normalized)
     return out
 
