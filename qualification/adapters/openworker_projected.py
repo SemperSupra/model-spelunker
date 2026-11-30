@@ -34,6 +34,7 @@ from coworker.tools import ToolRegistry
 from android_mobile_tools import mobile_action_log, mobile_tool_functions
 from tool_hint import apply_tool_hint, synthetic_read_provenance
 from tool_result_observations import ToolResultObserver
+from response_usage_observations import ResponseUsageObserver
 from tool_repeat_limit import ToolRepeatLimit, ToolRepeatLimitError
 
 
@@ -72,6 +73,7 @@ class CapabilityEnforcingProvider(ProviderClient):
         self.stripped_stray_tool_markup = 0
         self.provider_observations: list[dict[str, Any]] = []
         self.model_calls_started = 0
+        self.response_usage = ResponseUsageObserver()
 
     @staticmethod
     def _mapping(value: Any) -> dict[str, Any]:
@@ -105,8 +107,8 @@ class CapabilityEnforcingProvider(ProviderClient):
         requested_model: str,
         messages: list[dict[str, Any]],
         tools: Optional[list[dict[str, Any]]],
-    ) -> None:
-        self.model_calls_started += 1
+    ) -> int:
+        self.model_calls_started = self.response_usage.start()
         marker = {
             "index": self.model_calls_started,
             "requested_model": requested_model,
@@ -117,6 +119,7 @@ class CapabilityEnforcingProvider(ProviderClient):
             "MODEL_SPELUNKER_MODEL_CALL_STARTED=" + json.dumps(marker, sort_keys=True),
             flush=True,
         )
+        return self.model_calls_started
 
     def _observe(
         self,
@@ -294,6 +297,7 @@ class CapabilityEnforcingProvider(ProviderClient):
     def _finalize(
         self,
         *,
+        call_index: int,
         model: str,
         messages: list[dict[str, Any]],
         tools: Optional[list[dict[str, Any]]],
@@ -301,12 +305,16 @@ class CapabilityEnforcingProvider(ProviderClient):
         started: float,
         first_event_at: float | None,
     ) -> AssistantTurn:
+        # A response consumed work even if argument normalization or a policy
+        # subsequently refuses it. Native-normalized counts are observations,
+        # not proof of wire-field presence or an all-consumed-token total.
+        self.response_usage.observe(call_index, turn.usage)
         turn = self._enforce(model, turn, tools=tools)
         rejection = None
         if self.repeat_limit is not None:
             try:
                 self.repeat_limit.check(
-                    turn.tool_calls or [], call_index=self.model_calls_started
+                    turn.tool_calls or [], call_index=call_index
                 )
             except ToolRepeatLimitError as exc:
                 rejection = exc
@@ -341,7 +349,7 @@ class CapabilityEnforcingProvider(ProviderClient):
     ) -> AssistantTurn:
         self._ensure_repeat_limit_open()
         started = time.monotonic()
-        self._mark_model_call_started(
+        call_index = self._mark_model_call_started(
             requested_model=model,
             messages=messages,
             tools=tools,
@@ -353,6 +361,7 @@ class CapabilityEnforcingProvider(ProviderClient):
             **settings,
         )
         return self._finalize(
+            call_index=call_index,
             model=model,
             messages=messages,
             tools=tools,
@@ -372,7 +381,7 @@ class CapabilityEnforcingProvider(ProviderClient):
         self._ensure_repeat_limit_open()
         started = time.monotonic()
         first_event_at: float | None = None
-        self._mark_model_call_started(
+        call_index = self._mark_model_call_started(
             requested_model=model,
             messages=messages,
             tools=tools,
@@ -393,6 +402,7 @@ class CapabilityEnforcingProvider(ProviderClient):
                 yield chunk
             else:
                 turn = self._finalize(
+                    call_index=call_index,
                     model=model,
                     messages=messages,
                     tools=tools,
@@ -582,6 +592,7 @@ async def run(instruction: str) -> int:
         "stripped_stray_tool_markup": provider.stripped_stray_tool_markup,
         "event_counts": dict(counts),
         "tool_result_observations": tool_results.snapshot(),
+        "response_usage_observations": provider.response_usage.snapshot(),
         "target_exists": bool(allowed_targets and all(t.is_file() for t in allowed_targets)),
     }
     if repeat_limit.limit:
