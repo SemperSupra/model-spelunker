@@ -1,0 +1,93 @@
+name: Preserve exact public R3 and replay evidence archives
+on:
+  push:
+    branches: [research/448-r3-replay-evidence-custody]
+    paths: ['.github/workflows/evoforge-r3-replay-evidence-custody.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  custody:
+    if: github.repository == 'SemperSupra/model-spelunker' && github.ref_name == 'research/448-r3-replay-evidence-custody'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Hash-verify original public synthetic evidence and commit to the isolated branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p custody
+          python3 - <<'PY'
+          import base64,hashlib,json,os,pathlib,re,urllib.request,urllib.parse
+          repo='SemperSupra/model-spelunker';branch='research/448-r3-replay-evidence-custody'
+          assert os.environ['GITHUB_REPOSITORY']==repo and os.environ['GITHUB_REF_NAME']==branch
+          head=os.environ['GITHUB_SHA'];assert re.fullmatch('[a-f0-9]{40}',head)
+          token=os.environ['GH_TOKEN'];root='https://api.github.com/repos/'+repo
+          H=lambda b:hashlib.sha256(b).hexdigest()
+          def api(path,method='GET',data=None):
+              req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),method=method,headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'Model-Spelunker-R3 and replay-custody','X-GitHub-Api-Version':'2022-11-28'})
+              with urllib.request.urlopen(req,timeout=60) as r:return json.load(r)
+          # Check exact original PR evidence parent and one-workflow-only change.
+          cmp=api('/compare/4c5508ad6a3bf713562b4f13b81b5a54231cd9b0...'+head)
+          assert cmp['status']=='ahead' and cmp['total_commits']==1
+          assert [(f['filename'],f['status']) for f in cmp['files']]==[('.github/workflows/evoforge-r3-replay-evidence-custody.yml','added')]
+          ref='/git/ref/heads/'+urllib.parse.quote(branch,safe='/')
+          assert api(ref)['object']['sha']==head
+          sources={47061624232:'6f53adc272c3ca8c00370a33b60d0b21f1f0d27e',47061998075:'4358ec928a6169bd403f6c42214eb5a53af61816'}
+          assets=[]
+          for run_id,source in sources.items():
+              run=api('/actions/runs/'+str(run_id));assert run['head_sha']==source and run['conclusion']=='success'
+              assets+=api('/actions/runs/'+str(run_id)+'/artifacts?per_page=100')['artifacts']
+          specs=[
+            (15697686641,'r3-tool-observations','21ec066c139c03cdccb5708afcc1b5f260704af89e4cef93af483162871e15ee'),
+            (15695729844,'r3-tool-score','df3ff45380f43dccde86c269763e1ef1e2830875f5a0a0ebfd9b4c6164e6b64f'),
+            (15697113820,'r0-visual-screening-boundary-replay','5ba5c49e8e55ced4406a248f3145a15c1d52ac6ae1c9adc79b54028f43974580')]
+
+          entries=[];records=[];prefix='qualification/vision/evidence/evoforge-r3-replay/'
+          for ident,name,digest in specs:
+              a=[x for x in assets if x['id']==ident];assert len(a)==1 and a[0]['name']==name and a[0]['digest']=='sha256:'+digest and not a[0]['expired']
+              # Use a no-auth request for the signed redirected object URL. Do not forward the GitHub token.
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self,req,fp,code,msg,headers,newurl):return None
+              from urllib.error import HTTPError
+              url=root+'/actions/artifacts/'+str(ident)+'/zip'
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','User-Agent':'Model-Spelunker-R3 and replay-custody'})
+              try:
+                  with urllib.request.build_opener(NoRedirect()).open(req,timeout=60) as r:data=r.read(2*1024*1024+1)
+              except HTTPError as e:
+                  if e.code not in (301,302,303,307,308):raise
+                  location=e.headers['Location'];assert urllib.parse.urlparse(location).scheme=='https'
+                  with urllib.request.urlopen(urllib.request.Request(location,headers={'User-Agent':'Model-Spelunker-R3 and replay-custody'}),timeout=60) as r:data=r.read(2*1024*1024+1)
+              assert len(data)<=2*1024*1024 and H(data)==digest
+              filename=name+'.zip';p=prefix+filename
+              blob=api('/git/blobs','POST',{'content':base64.b64encode(data).decode(),'encoding':'base64'})['sha']
+              entries.append({'path':p,'mode':'100644','type':'blob','sha':blob})
+              records.append({'artifact_id':ident,'filename':filename,'sha256':digest,'bytes':len(data),'git_blob':blob})
+          manifest={'scope':'exact already-public synthetic R3 and replay artifacts; custody only; no model admission','runs':sources,'artifacts':records}
+          raw=(json.dumps(manifest,indent=2)+'\n').encode()
+          blob=api('/git/blobs','POST',{'content':base64.b64encode(raw).decode(),'encoding':'base64'})['sha']
+          entries.append({'path':prefix+'custody.json','mode':'100644','type':'blob','sha':blob})
+          parent=api('/git/commits/'+head);tree=api('/git/trees','POST',{'base_tree':parent['tree']['sha'],'tree':entries})['sha']
+          commit=api('/git/commits','POST',{'message':'Preserve deterministic visual baseline and canonical replay evidence (#448)','tree':tree,'parents':[head]})['sha']
+          assert api(ref)['object']['sha']==head
+          updated=api('/git/refs/heads/'+urllib.parse.quote(branch,safe='/'),'PATCH',{'sha':commit,'force':False})
+          assert updated['object']['sha']==commit
+          # Verify bytes from new immutable Git objects, not just successful write response.
+          for r in records:
+              obj=api('/git/blobs/'+r['git_blob']);assert obj['encoding']=='base64' and H(base64.b64decode(obj['content']))==r['sha256']
+          assert api(ref)['object']['sha']==commit
+          pathlib.Path('custody/receipt.json').write_text(json.dumps({**manifest,'commit':commit,'branch':branch,'verified':True},indent=2))
+          print('durable exact archive custody',commit,len(records))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: r3-replay-durable-custody-receipt
+          path: custody/
+          if-no-files-found: error
+          retention-days: 30
