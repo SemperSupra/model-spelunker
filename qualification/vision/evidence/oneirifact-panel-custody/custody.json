@@ -1,0 +1,45 @@
+{
+  "schema": "original-archive-git-custody/v1",
+  "source": {
+    "run_id": 47161595203,
+    "job_id": 144450284060,
+    "source_commit": "51f26142ee0c9e0056349be7026293dfcf5b3a3d"
+  },
+  "archives": [
+    {
+      "bytes": 9156,
+      "calls": 18,
+      "git_blob_sha1": "c3df72bc6ab4c3e59fd1ca3b7a3c0a861624840f",
+      "id": "15743179400",
+      "members": {
+        "dependencies.txt": "43931d13101b5d4cd6fbdfb41c8579da7b78d752f454150a88b6ad5f286fde2b",
+        "model-identity.json": "62caa2294c4e4c9c960f27d7c439ff8394b5429a9199c76f4af53d6ff79feb60",
+        "model-path.txt": "9c3d1ab36b58fa24aa8e7110db971e5920029ea3e74c40aa30bfd767c0edaad2",
+        "observations.json": "3128cd14a1dcb605d3925fd54346eebab70541403f3a5a20971797be17404a56",
+        "score.json": "a1455a088375d4f55272d36bebf9dd5fa84bc00d9e331a82fa2b0582840ae2bc",
+        "source.txt": "86e145f78a2295a43cbaeca4764cb95303409c60c88540f024fd692fc9128ce1",
+        "treatment.json": "099704034d871aa94a00c2224e812548a2a99dca1d8e727ea9c4a851cb673002"
+      },
+      "sha256": "0b3b0aaaedac769990ed119bc4510c00490445692d2f5240dbfb2a8e611e637d"
+    },
+    {
+      "bytes": 8138,
+      "calls": 12,
+      "git_blob_sha1": "7c647379907b57877103be8b9888767c8d9a73f7",
+      "id": "15745966897",
+      "members": {
+        "dependencies.txt": "43931d13101b5d4cd6fbdfb41c8579da7b78d752f454150a88b6ad5f286fde2b",
+        "measurement-preflight.json": "1344c0a410903df67502c1ebd8965385d6d17dbe25230a44e3b26c52d09f0465",
+        "model-identity.json": "62caa2294c4e4c9c960f27d7c439ff8394b5429a9199c76f4af53d6ff79feb60",
+        "model-path.txt": "9c3d1ab36b58fa24aa8e7110db971e5920029ea3e74c40aa30bfd767c0edaad2",
+        "observations.json": "250da097f07a95ddddbb2141891a8c885d7d983c08653a877db8017e53f03d42",
+        "score.json": "619de3be45593494bc9bd0de6dfa59bd8fbaef231a65cced6a10141edfd950ca",
+        "source.txt": "3233072f51edc16ca19c6e110444b718e4786eb954574ece95556357160ca59e",
+        "treatment.json": "b885ae493af3f06c72d247d2ba140c6ee3b1fde7f62ad87eb5ca96ead793de2d"
+      },
+      "sha256": "87af6369b5d7c3d84a09de6147ee777b5ce65dae21737ae9ee79bbf455a39022"
+    }
+  ],
+  "scope": "original two public ZIPs; verified provider digest, member hashes, task hash, row counts, independently computed Git object IDs; no inference or acceptance",
+  "binary_custody": "Git object IDs match independently computed archive blob IDs"
+}
