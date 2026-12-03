@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "oneirifact-temporal-contact-v0",
+  "task_class": "motion.temporal-contact-critique",
+  "instruction": "Read cases.json. For each case classify the two translating axis-aligned boxes over normalized t in [0,1] as PENETRATION if their interiors overlap at any time, TOUCH_ONLY if they meet but never overlap in positive volume, CLEAR if they never meet, UNKNOWN if any required bound or velocity is missing. For PENETRATION return the exact interval of positive volume overlap, for TOUCH_ONLY the exact closed intersection interval; otherwise interval is null. Each box has initial lo and hi coordinates and constant velocity v, so coordinates at t are initial + v*t. Write answers.json with exactly {\"answers\":[{\"id\":\"...\",\"state\":\"...\",\"interval\":{\"start\":\"2/5\",\"end\":\"3/5\",\"start_included\":false,\"end_included\":false}}]}; use canonical reduced rational strings (integers without /1), exact booleans, every case once, and no other fields. Preserve cases.json unchanged. No tools except reading cases.json and writing answers.json.",
+  "fixture": "fixture",
+  "verifier": "verify.py",
+  "limits": {
+    "wall_seconds": 120
+  },
+  "success": {
+    "kind": "deterministic-final-state"
+  },
+  "demands": {
+    "novelty": "low",
+    "ambiguity": "low",
+    "planning_horizon": "short",
+    "tool_discovery": "low",
+    "recovery_requirement": "low",
+    "context_volume": "small",
+    "environment_uncertainty": "low"
+  },
+  "allowed_write_paths": [
+    "answers.json"
+  ],
+  "projected_tools": [
+    "read_file",
+    "write_file"
+  ]
+}
