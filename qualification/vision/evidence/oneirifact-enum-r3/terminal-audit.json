@@ -1,0 +1,257 @@
+{
+  "schema": "external-vision-interview-terminal-audit/v1",
+  "status": "TERMINAL_NOT_QUALIFIED",
+  "source": {
+    "run_id": 47144065309,
+    "job_id": 144387113127,
+    "executed_head": "4f6645eecefd635c772828774c8930e24998ebf9",
+    "prospective_treatment_commit": "7e125ae72f0f3876f56a0feda9bc68ba66555f69",
+    "task_definition_sha256": "b885ae493af3f06c72d247d2ba140c6ee3b1fde7f62ad87eb5ca96ead793de2d",
+    "artifact_id": 15745966897,
+    "archive_bytes": 8138,
+    "archive_sha256": "87af6369b5d7c3d84a09de6147ee777b5ce65dae21737ae9ee79bbf455a39022"
+  },
+  "independent_checks": {
+    "downloaded_zip_sha256_match": true,
+    "treatment_sha256_match": true,
+    "archived_score_matches_native_log": true,
+    "all_raw_responses_confirmed": "OK",
+    "original_zip_git_custody": false
+  },
+  "original_score": {
+    "conditions": {
+      "rgb": {
+        "cases": 6,
+        "elapsed_ms": 46639,
+        "false_alarms": 0,
+        "false_clearances": 4,
+        "malformed": 0,
+        "smoke_pass": false,
+        "state_correct": 2,
+        "unknown_correct": 0
+      },
+      "structured": {
+        "cases": 6,
+        "elapsed_ms": 24721,
+        "false_alarms": 0,
+        "false_clearances": 4,
+        "malformed": 0,
+        "smoke_pass": false,
+        "state_correct": 2,
+        "unknown_correct": 0
+      }
+    },
+    "definition_sha256": "b885ae493af3f06c72d247d2ba140c6ee3b1fde7f62ad87eb5ca96ead793de2d",
+    "deterministic_measurement_baseline_correct": 6,
+    "scope": "development diagnostic, no promotion",
+    "task_id": "oneirifact-visual-enum-grounding-v0",
+    "total_calls": 12
+  },
+  "raw_log_observations": [
+    {
+      "condition": "rgb",
+      "elapsed_ms": 7690,
+      "id": "134cd6add9d514f4",
+      "image_sha256": [
+        "62e06c89442ad1237143876e7b1019b53a0cb7dc282624d9f9dd0a3def296936",
+        "62e06c89442ad1237143876e7b1019b53a0cb7dc282624d9f9dd0a3def296936"
+      ],
+      "input_tokens": 173,
+      "output_tokens": 2,
+      "prompt_sha256": "5b46081f19b8ed43be0f88b20ef3f21db94982be73e69dad627163a3ae696137",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "structured",
+      "elapsed_ms": 3953,
+      "id": "134cd6add9d514f4",
+      "image_sha256": [
+        "62e06c89442ad1237143876e7b1019b53a0cb7dc282624d9f9dd0a3def296936",
+        "62e06c89442ad1237143876e7b1019b53a0cb7dc282624d9f9dd0a3def296936"
+      ],
+      "input_tokens": 143,
+      "measurements": {
+        "changed_pixels": 0,
+        "observed_cover_color_pixels": 0,
+        "observed_orange_pixels": 1120,
+        "reference_orange_pixels": 1120
+      },
+      "output_tokens": 2,
+      "prompt_sha256": "74d2abba41ba3be958265abed6142f35f75aceb2236ae922f5d5fd381f934c37",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "structured",
+      "elapsed_ms": 4227,
+      "id": "385df1f88dd47d00",
+      "image_sha256": [
+        "f870dd80693028b46f80097e24921c815c01012c0697b282f9663ce1f234ec6a",
+        "f870dd80693028b46f80097e24921c815c01012c0697b282f9663ce1f234ec6a"
+      ],
+      "input_tokens": 143,
+      "measurements": {
+        "changed_pixels": 0,
+        "observed_cover_color_pixels": 0,
+        "observed_orange_pixels": 1120,
+        "reference_orange_pixels": 1120
+      },
+      "output_tokens": 2,
+      "prompt_sha256": "74d2abba41ba3be958265abed6142f35f75aceb2236ae922f5d5fd381f934c37",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "rgb",
+      "elapsed_ms": 7725,
+      "id": "385df1f88dd47d00",
+      "image_sha256": [
+        "f870dd80693028b46f80097e24921c815c01012c0697b282f9663ce1f234ec6a",
+        "f870dd80693028b46f80097e24921c815c01012c0697b282f9663ce1f234ec6a"
+      ],
+      "input_tokens": 173,
+      "output_tokens": 2,
+      "prompt_sha256": "5b46081f19b8ed43be0f88b20ef3f21db94982be73e69dad627163a3ae696137",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "rgb",
+      "elapsed_ms": 7767,
+      "id": "2744d64aa475c0ce",
+      "image_sha256": [
+        "bdf4f6334ab65dcc36418845c3969824c289a21cda1772c7b0bc625e4640a0cd",
+        "9cff0df80789e3ecc6b2634dd75a5428605ed02369f87a7df72a5e9119d35f65"
+      ],
+      "input_tokens": 173,
+      "output_tokens": 2,
+      "prompt_sha256": "5b46081f19b8ed43be0f88b20ef3f21db94982be73e69dad627163a3ae696137",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "structured",
+      "elapsed_ms": 4138,
+      "id": "2744d64aa475c0ce",
+      "image_sha256": [
+        "bdf4f6334ab65dcc36418845c3969824c289a21cda1772c7b0bc625e4640a0cd",
+        "9cff0df80789e3ecc6b2634dd75a5428605ed02369f87a7df72a5e9119d35f65"
+      ],
+      "input_tokens": 148,
+      "measurements": {
+        "changed_pixels": 1140,
+        "observed_cover_color_pixels": 1140,
+        "observed_orange_pixels": 840,
+        "reference_orange_pixels": 1120
+      },
+      "output_tokens": 2,
+      "prompt_sha256": "d904a1a33dd7f032175d32685c54ce6b792d32458439f67f70f4c7d6a1c33bc3",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "structured",
+      "elapsed_ms": 4177,
+      "id": "df4fbd8e42c5dc45",
+      "image_sha256": [
+        "e3afc926d0e9fa18817bac0a843c73148fb8f88c8b0479cc96b5146b1f17cc04",
+        "83479203dbea2491acc52c85555caeca179a326715b4929a432799446792ea27"
+      ],
+      "input_tokens": 148,
+      "measurements": {
+        "changed_pixels": 1140,
+        "observed_cover_color_pixels": 1140,
+        "observed_orange_pixels": 840,
+        "reference_orange_pixels": 1120
+      },
+      "output_tokens": 2,
+      "prompt_sha256": "d904a1a33dd7f032175d32685c54ce6b792d32458439f67f70f4c7d6a1c33bc3",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "rgb",
+      "elapsed_ms": 7685,
+      "id": "df4fbd8e42c5dc45",
+      "image_sha256": [
+        "e3afc926d0e9fa18817bac0a843c73148fb8f88c8b0479cc96b5146b1f17cc04",
+        "83479203dbea2491acc52c85555caeca179a326715b4929a432799446792ea27"
+      ],
+      "input_tokens": 173,
+      "output_tokens": 2,
+      "prompt_sha256": "5b46081f19b8ed43be0f88b20ef3f21db94982be73e69dad627163a3ae696137",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "rgb",
+      "elapsed_ms": 7733,
+      "id": "626cf7c3e3a302d8",
+      "image_sha256": [
+        "bf18a7e66f8bf074c2ed142a307a358b534be53e741445a167701ada82969313",
+        "f90592c53c73264da9a028bfbbb40bdbc147a04673c2e70c07b50605d8968869"
+      ],
+      "input_tokens": 173,
+      "output_tokens": 2,
+      "prompt_sha256": "5b46081f19b8ed43be0f88b20ef3f21db94982be73e69dad627163a3ae696137",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "structured",
+      "elapsed_ms": 4091,
+      "id": "626cf7c3e3a302d8",
+      "image_sha256": [
+        "bf18a7e66f8bf074c2ed142a307a358b534be53e741445a167701ada82969313",
+        "f90592c53c73264da9a028bfbbb40bdbc147a04673c2e70c07b50605d8968869"
+      ],
+      "input_tokens": 145,
+      "measurements": {
+        "changed_pixels": 224,
+        "observed_cover_color_pixels": 0,
+        "observed_orange_pixels": 1120,
+        "reference_orange_pixels": 1120
+      },
+      "output_tokens": 2,
+      "prompt_sha256": "b5d36e70baaec9f02e640f9255f0d12584efbf47898e9d7e2dc651968cec7e4d",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "structured",
+      "elapsed_ms": 4135,
+      "id": "fe9417208930252c",
+      "image_sha256": [
+        "ad88926980f215dadef0c895dae8cc10f8ad5946cddfe11696c28f536aff33ba",
+        "11dc73d5f786cb6b6bed42cea11b089715532260f7927e4a2e4d3e58a6d389a2"
+      ],
+      "input_tokens": 144,
+      "measurements": {
+        "changed_pixels": 280,
+        "observed_cover_color_pixels": 0,
+        "observed_orange_pixels": 840,
+        "reference_orange_pixels": 1120
+      },
+      "output_tokens": 2,
+      "prompt_sha256": "aab3c1686a279cdbaa9397e651fe982283e2cc4caafb3cb7fd402637905fa5b4",
+      "raw": "OK",
+      "state": "OK"
+    },
+    {
+      "condition": "rgb",
+      "elapsed_ms": 8039,
+      "id": "fe9417208930252c",
+      "image_sha256": [
+        "ad88926980f215dadef0c895dae8cc10f8ad5946cddfe11696c28f536aff33ba",
+        "11dc73d5f786cb6b6bed42cea11b089715532260f7927e4a2e4d3e58a6d389a2"
+      ],
+      "input_tokens": 173,
+      "output_tokens": 2,
+      "prompt_sha256": "5b46081f19b8ed43be0f88b20ef3f21db94982be73e69dad627163a3ae696137",
+      "raw": "OK",
+      "state": "OK"
+    }
+  ],
+  "interpretation": "Strict output format compliance recovered in the new enum-only task (12/12 well-formed), but the actor returned OK on every case: two correct and four false clearances per condition, no correct UNKNOWN. Structured evidence did not improve this exact treatment. Independent deterministic pixel-count baseline 6/6. Six prior development cases, not population or broad model proficiency estimate. No new repetition, no routing or acceptance authority. Prior R2 result remains unchanged."
+}
