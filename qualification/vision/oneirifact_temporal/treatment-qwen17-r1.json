@@ -1,0 +1,50 @@
+{
+  "schema": "prospective-configured-actor-treatment/v1",
+  "id": "oneirifact-temporal-contact-v0-qwen17-direct-cpu-r1",
+  "task": {
+    "id": "oneirifact-temporal-contact-v0",
+    "commit": "ce12df7f699c2c6431e46febf6dc212a4a70ca4b",
+    "package_digest": "sha256:7b542cadeeeac1d997ca78c2b57273b3e7a3f06d593aebcf6e09670616ebc3b9",
+    "path": "qualification/tasks/oneirifact-temporal-contact-v0"
+  },
+  "hypothesis": "One direct 1.7B text model treatment can produce exact continuous contact verdicts and intervals from structured input under a bounded CPU envelope; this tests semantic reasoning and constrained JSON, not general agent tools or visual capability.",
+  "candidate": {
+    "harness": {
+      "name": "direct-ollama-temporal-json",
+      "version": "1"
+    },
+    "model": {
+      "name": "qwen3:1.7b",
+      "digest": "sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "provider": "local Ollama"
+    },
+    "toolset": [
+      "read_file",
+      "write_file"
+    ],
+    "runtime": {
+      "ollama_version": "0.34.1",
+      "archive_sha256": "f361dc3992ec07e4ad429f4bb2d10d4663ba2c295f9a9a688c7d52f4ba650034",
+      "route": "loopback only",
+      "num_ctx": 4096,
+      "num_predict": 768,
+      "num_thread": 4,
+      "temperature": 0,
+      "seed": 0,
+      "think": false,
+      "format": "json"
+    }
+  },
+  "limits": {
+    "model_attempts": 1,
+    "wall_seconds": 120,
+    "http_timeout_seconds": 105,
+    "job_timeout_minutes": 15,
+    "paid_fallback": false
+  },
+  "substrate": "standard public Ubuntu 24.04 CPU",
+  "controls": "Existing exact task and verifier, no model access to answer oracle. Model receives instruction plus compact cases JSON; trusted fixed adapter writes raw model output to allowed file, no independent agent tool calls. No retry or parser repair.",
+  "stopping": "One attempt or timeout/ingress error; no repeat without new hypothesis; preserve negative native receipt.",
+  "acceptance": "Strict all ten answers required by native verifier; no production promotion, no actual human/video claim.",
+  "prior": "Existing exact public model pin Model Spelunker #137; Ollama artifact and deployment pattern from exact public 48af0a84399472a172ccd371671e293a8d894d0c (qualification/qwencode_envelope_bisect/run.sh). Model's prior configured-agent negatives do not establish this direct reasoning result."
+}
