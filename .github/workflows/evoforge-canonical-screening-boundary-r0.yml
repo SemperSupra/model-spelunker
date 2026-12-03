@@ -1,0 +1,45 @@
+name: Canonical screening evidence boundary replay
+on:
+  push:
+    branches: [research/448-canonical-screening-boundary-r0]
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'SemperSupra/model-spelunker' && github.ref_name == 'research/448-canonical-screening-boundary-r0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify reviewed scope and hydrate exact public evidence from durable Git custody
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --name-only e01282cef01c77bb685bf4062f453b9e1cdca998 HEAD | LC_ALL=C sort >/tmp/actual
+          printf '%s\n' '.github/workflows/evoforge-canonical-screening-boundary-r0.yml' 'qualification/actor_doe_evidence_r0/visual_screen_boundary.py' | LC_ALL=C sort >/tmp/expected
+          cmp /tmp/actual /tmp/expected
+          mkdir archived
+          commit=4c5508ad6a3bf713562b4f13b81b5a54231cd9b0
+          git cat-file -e "$commit^{commit}"
+          for pair in 'r0:r0-stimuli.zip' 'r0:r0-oracle.zip' 'r1:r1-observations-qwen2-vl.zip' 'r2:r2-observations-qwen2-vl.zip' 'r2:r2-score.zip'; do
+            n="${pair#*:}";d="${pair%:*}"
+            git show "$commit:qualification/vision/evidence/evoforge-$d/$n" > "archived/$n"
+          done
+      - name: Existing purpose gate controls and actual canonical evidence replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python qualification/actor_doe_evidence_r0/prove.py purpose-controls
+          python qualification/actor_doe_evidence_r0/visual_screen_boundary.py archived replay-evidence
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: r0-visual-screening-boundary-replay
+          path: |
+            purpose-controls/
+            replay-evidence/
+          if-no-files-found: error
+          retention-days: 30
