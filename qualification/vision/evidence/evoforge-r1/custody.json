@@ -1,0 +1,28 @@
+{
+  "scope": "exact already-public synthetic R1 artifacts; custody only; no model admission",
+  "run": 47048980223,
+  "source": "1952ee716569f3b9de2821495d91f3c85c6620cd",
+  "artifacts": [
+    {
+      "artifact_id": 15692915074,
+      "filename": "r1-observations-qwen2-vl.zip",
+      "sha256": "0843fde312421fe9f6d516e8a3e77711d3c362a11c96bad86517ca84e6bc9ebf",
+      "bytes": 5286,
+      "git_blob": "4f97aa77bb7441d41ada301da1e04dfbfa644a56"
+    },
+    {
+      "artifact_id": 15692547696,
+      "filename": "r1-observations-smol-full.zip",
+      "sha256": "e105c8b23700f3d4f07ad93e92d534044589a1de4eaee32d6c1bf9a927663b15",
+      "bytes": 5069,
+      "git_blob": "ac63b7af3709d43eefec8b8e6cd45de6dd9c9945"
+    },
+    {
+      "artifact_id": 15691924017,
+      "filename": "r1-score.zip",
+      "sha256": "82cb3d0829b22260d6ef66a98b2b5f2cafa42595900f1a856d822f4d09422ddb",
+      "bytes": 905,
+      "git_blob": "a45b4ed636e0eaae2eedf78a7d377eb666862ce6"
+    }
+  ]
+}
