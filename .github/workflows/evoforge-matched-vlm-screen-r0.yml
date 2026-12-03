@@ -1,0 +1,126 @@
+name: Matched public multilingual VLM screen R0
+on:
+  push:
+    branches: [research/448-matched-vlm-screen-r0]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'SemperSupra/model-spelunker' && github.ref_name == 'research/448-matched-vlm-screen-r0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Review path boundary and generate frozen public synthetic stimuli
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --name-only 5709ce4a640f89fa72fc66d6f7e740d697bdc1f2 HEAD | LC_ALL=C sort >/tmp/actual
+          printf '%s\n' '.github/workflows/evoforge-matched-vlm-screen-r0.yml' 'qualification/vision/evoforge-matched-screen-r0.py' | LC_ALL=C sort >/tmp/expected
+          cmp /tmp/actual /tmp/expected
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-core
+          python3 -m venv "$RUNNER_TEMP/screen"
+          source "$RUNNER_TEMP/screen/bin/activate"
+          pip install --no-cache-dir Pillow==11.1.0
+          python -m py_compile qualification/vision/evoforge-matched-screen-r0.py
+          python qualification/vision/evoforge-matched-screen-r0.py prepare
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: r0-stimuli
+          path: r0-evidence/stimuli/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: r0-oracle
+          path: r0-evidence/oracle/
+          if-no-files-found: error
+          retention-days: 30
+  inference:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [256m, 500m]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: r0-stimuli
+          path: r0-evidence/stimuli/
+          digest-mismatch: error
+      - name: Pin CPU inference dependencies and run blinded task inputs
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '2'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e r0-evidence/oracle
+          python3 -m venv "$RUNNER_TEMP/screen"
+          source "$RUNNER_TEMP/screen/bin/activate"
+          pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+          pip install --no-cache-dir transformers==4.49.0 huggingface_hub==0.29.3 tokenizers==0.21.0 safetensors==0.5.3 Pillow==11.1.0 numpy==2.2.3
+          pip check
+          mkdir -p r0-evidence/observations-${{ matrix.model }}
+          pip freeze >r0-evidence/observations-${{ matrix.model }}/dependencies.txt
+          python qualification/vision/evoforge-matched-screen-r0.py infer --model '${{ matrix.model }}' 2>&1 | tee r0-evidence/observations-${{ matrix.model }}/inference.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: r0-observations-${{ matrix.model }}
+          path: r0-evidence/observations-${{ matrix.model }}/
+          if-no-files-found: error
+          retention-days: 30
+  score:
+    needs: [prepare, inference]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: r0-stimuli
+          path: r0-evidence/stimuli/
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: r0-oracle
+          path: r0-evidence/oracle/
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: r0-observations-256m
+          path: r0-evidence/observations-256m/
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: r0-observations-500m
+          path: r0-evidence/observations-500m/
+          digest-mismatch: error
+      - name: Independent hash, identity, and per-task score reduction
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/screen"
+          source "$RUNNER_TEMP/screen/bin/activate"
+          pip install --no-cache-dir Pillow==11.1.0
+          python qualification/vision/evoforge-matched-screen-r0.py score
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: r0-score
+          path: r0-evidence/score/
+          if-no-files-found: error
+          retention-days: 30
