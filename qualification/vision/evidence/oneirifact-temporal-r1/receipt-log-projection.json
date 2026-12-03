@@ -1,0 +1,83 @@
+{
+  "schema": "native-receipt-log-projection/v1",
+  "source": {
+    "repository": "SemperSupra/model-spelunker",
+    "head_sha": "7b843f4ec161d12fba5fc8655093b27f50f6d731",
+    "workflow_run_id": 47133415095,
+    "job_id": 144348951175,
+    "artifact_id": 15739540782,
+    "artifact_bytes": 4946,
+    "provider_archive_sha256": "6bfd75158823a0d6cd536864a8e1c240192e007e7149bc0e40ec3a20c866d59f",
+    "artifact_expires": "2026-12-17T15:02:27Z",
+    "treatment_commit": "44f45a95c13b844505bcadd4e13945b743c74da0"
+  },
+  "receipt": {
+    "candidate": {
+      "configuration_digest": "sha256:37725053989653800329d4ac240c031ed25524feea9e9863c89bb332ccab1401",
+      "harness": {
+        "name": "direct-ollama-temporal-json",
+        "version": "1"
+      },
+      "model": {
+        "digest": "sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "name": "qwen3:1.7b",
+        "provider": "local Ollama"
+      },
+      "toolset": [
+        "read_file",
+        "write_file"
+      ]
+    },
+    "evidence_digest": "sha256:4fec357c89f234d449733f1119585586b270034d890d10421f3d38e635eacc18",
+    "observation": {
+      "cache_read_tokens": null,
+      "cache_write_tokens": null,
+      "candidate_exit_code": 0,
+      "cost": null,
+      "engine_error_types": [],
+      "failure_class": "false-completion",
+      "failure_signals": [
+        "false-completion"
+      ],
+      "human_interventions": 0,
+      "input_tokens": 848,
+      "mobile_action_count": 0,
+      "mobile_actions": [],
+      "output_tokens": 318,
+      "state_changed": true,
+      "success": false,
+      "termination_class": "semantic-failure",
+      "timed_out": false,
+      "tool_calls": 0,
+      "verifier_exit_code": 1,
+      "wall_seconds": 33.902774,
+      "workload": {
+        "model_calls_started": 0,
+        "model_rounds": 1,
+        "serving_providers": [
+          "ollama-local"
+        ]
+      }
+    },
+    "resources": {
+      "cpu_model": "AMD EPYC 7763 64-Core Processor",
+      "cpu_quota_cores": null,
+      "cpuset_cpus_effective": "0-3",
+      "logical_cpus_visible": 4,
+      "memory_total_bytes": 16760320000
+    },
+    "run_id": "20261203T150226Z-81dc7018",
+    "schema_version": 1,
+    "substrate": {
+      "profile_commit": "7b843f4ec161d12fba5fc8655093b27f50f6d731",
+      "profile_id": "public-gha-ubuntu24-cpu-temporal-r1"
+    },
+    "task": {
+      "id": "oneirifact-temporal-contact-v0",
+      "package_digest": "sha256:7b542cadeeeac1d997ca78c2b57273b3e7a3f06d593aebcf6e09670616ebc3b9",
+      "source_commit": "ce12df7f699c2c6431e46febf6dc212a4a70ca4b",
+      "task_class": "motion.temporal-contact-critique"
+    }
+  },
+  "disposition": "Observed inference and native semantic failure for exact configured treatment. No autonomous acceptance or routing promotion. Original ZIP/raw answers not independently rehashed here; log projection is not original archive custody. Native workload records one completed model round but model_calls_started=0; instrumentation coverage gap, not absence of inference."
+}
