@@ -1,0 +1,42 @@
+{
+  "scope": "exact already-public synthetic R0 artifacts; custody only; no model admission",
+  "run": 47046649802,
+  "source": "85c9285d201d477b9782aa7dbc492fdb0bbbb7b7",
+  "artifacts": [
+    {
+      "artifact_id": 15689814190,
+      "filename": "r0-stimuli.zip",
+      "sha256": "f27c3f2c314c0d9d2475c195ba92fe656c24c9bef6b5be0580b79d48e6a250a7",
+      "bytes": 57712,
+      "git_blob": "5bbad8aaf0ba1e357d354b0bcf94368ee83b4cb7"
+    },
+    {
+      "artifact_id": 15690163582,
+      "filename": "r0-oracle.zip",
+      "sha256": "c80fd80a60766c8421fe15c21580ee333be2d10c95fe9df8d852cab449ea3385",
+      "bytes": 1395,
+      "git_blob": "3e459e09b18a159b734d2d4904660c8a5189e919"
+    },
+    {
+      "artifact_id": 15691370429,
+      "filename": "r0-observations-256m.zip",
+      "sha256": "d08ca0ff1cac3564fa74f4ef01aa36c1a23050b13c90aea9b800a0ec91fc6ac1",
+      "bytes": 5216,
+      "git_blob": "3b517ad802125fa4e8d3f3af22bcb76507e475d7"
+    },
+    {
+      "artifact_id": 15691385448,
+      "filename": "r0-observations-500m.zip",
+      "sha256": "0f0cc4f01d1930cc76b19dc24c667a178853f0ccb302a8d9fb679149e873a16a",
+      "bytes": 4795,
+      "git_blob": "a5ea0583e52149cd826fa0515e3a681b652eddd4"
+    },
+    {
+      "artifact_id": 15691470628,
+      "filename": "r0-score.zip",
+      "sha256": "d39d9fac26c8d8b3e6e864b0c32e310cfb00b019d6deeca521aae1f7f0dfc7ed",
+      "bytes": 830,
+      "git_blob": "d5e048155ef2943756541e2366cdb6f2a131823c"
+    }
+  ]
+}
