@@ -1,0 +1,103 @@
+name: Matched public multilingual VLM challenger screen R1
+on:
+  push:
+    branches: [research/448-matched-vlm-challengers-r1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inference:
+    if: github.repository == 'SemperSupra/model-spelunker' && github.ref_name == 'research/448-matched-vlm-challengers-r1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [smol-full, qwen2-vl]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Confirm scoped source and original R0 stimulus archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --name-only 85c9285d201d477b9782aa7dbc492fdb0bbbb7b7 HEAD | LC_ALL=C sort >/tmp/actual
+          printf '%s\n' '.github/workflows/evoforge-matched-vlm-challengers-r1.yml' 'qualification/vision/evoforge-matched-screen-r1.py' | LC_ALL=C sort >/tmp/expected
+          cmp /tmp/actual /tmp/expected
+          mkdir -p r1-evidence/stimuli r1-evidence/observations-${{ matrix.model }}
+          curl --fail --silent --show-error --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/SemperSupra/model-spelunker/actions/artifacts/15689814190/zip' -o "$RUNNER_TEMP/stimuli.zip"
+          echo "f27c3f2c314c0d9d2475c195ba92fe656c24c9bef6b5be0580b79d48e6a250a7  $RUNNER_TEMP/stimuli.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/stimuli.zip" -d r1-evidence/stimuli
+          test ! -e r1-evidence/oracle
+          python3 -m py_compile qualification/vision/evoforge-matched-screen-r1.py
+      - name: Actual CPU inference on fixed stimuli, exact downloaded model-file hashes
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '2'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/screen"
+          source "$RUNNER_TEMP/screen/bin/activate"
+          pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+          pip install --no-cache-dir transformers==4.49.0 huggingface_hub==0.29.3 tokenizers==0.21.0 safetensors==0.5.3 Pillow==11.1.0 numpy==2.2.3 accelerate==1.4.0
+          pip check
+          pip freeze >r1-evidence/observations-${{ matrix.model }}/dependencies.txt
+          python qualification/vision/evoforge-matched-screen-r1.py infer --model '${{ matrix.model }}' 2>&1 | tee r1-evidence/observations-${{ matrix.model }}/inference.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: r1-observations-${{ matrix.model }}
+          path: r1-evidence/observations-${{ matrix.model }}/
+          if-no-files-found: error
+          retention-days: 30
+  score:
+    needs: inference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: r1-observations-smol-full
+          path: r1-evidence/observations-smol-full/
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: r1-observations-qwen2-vl
+          path: r1-evidence/observations-qwen2-vl/
+          digest-mismatch: error
+      - name: Separate frozen oracle and identical input verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch() {
+            local id="$1" digest="$2" name="$3"
+            mkdir -p "r1-evidence/$name"
+            curl --fail --silent --show-error --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/SemperSupra/model-spelunker/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/$name.zip"
+            echo "$digest  $RUNNER_TEMP/$name.zip" | sha256sum -c -
+            unzip -q "$RUNNER_TEMP/$name.zip" -d "r1-evidence/$name"
+          }
+          fetch 15689814190 f27c3f2c314c0d9d2475c195ba92fe656c24c9bef6b5be0580b79d48e6a250a7 stimuli
+          fetch 15690163582 c80fd80a60766c8421fe15c21580ee333be2d10c95fe9df8d852cab449ea3385 oracle
+          python3 -m venv "$RUNNER_TEMP/screen"
+          source "$RUNNER_TEMP/screen/bin/activate"
+          pip install --no-cache-dir Pillow==11.1.0
+          python qualification/vision/evoforge-matched-screen-r1.py score
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: r1-score
+          path: r1-evidence/score/
+          if-no-files-found: error
+          retention-days: 30
