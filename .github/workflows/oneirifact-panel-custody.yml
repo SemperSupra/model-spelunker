@@ -1,0 +1,51 @@
+name: Preserve original visual interview panel archives
+on:
+  push:
+    branches:
+      - rdte/oneirifact-panel-custody-20261203
+    paths:
+      - .github/workflows/oneirifact-panel-custody.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  custody:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch only the two known original public artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/panels"
+          for id in 15743179400 15745966897; do
+            gh api "repos/SemperSupra/model-spelunker/actions/artifacts/$id/zip" > "$RUNNER_TEMP/panels/$id.zip"
+          done
+          python3 - <<'PY'
+          import base64,hashlib,io,json,os,pathlib,zipfile
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"panels"
+          expected={
+            "15743179400":(9156,"0b3b0aaaedac769990ed119bc4510c00490445692d2f5240dbfb2a8e611e637d",18),
+            "15745966897":(8138,"87af6369b5d7c3d84a09de6147ee777b5ce65dae21737ae9ee79bbf455a39022",12)}
+          for aid,(size,digest,calls) in expected.items():
+            b=(root/(aid+".zip")).read_bytes()
+            assert len(b)==size and hashlib.sha256(b).hexdigest()==digest
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+              members=[x for x in z.infolist() if not x.is_dir()]
+              assert len({x.filename for x in members})==len(members)
+              assert sum(x.file_size for x in members)<2000000
+              assert z.testzip() is None
+              for x in members:
+                p=pathlib.PurePosixPath(x.filename);assert not p.is_absolute() and ".." not in p.parts
+              obs=json.loads(z.read("observations.json"));score=json.loads(z.read("score.json"))
+              assert len(obs["rows"])==score["total_calls"]==calls
+              assert hashlib.sha256(z.read("treatment.json")).hexdigest()==score.get("definition_sha256",score.get("treatment_sha256"))
+              hashes={x.filename:hashlib.sha256(z.read(x)).hexdigest() for x in members}
+            blob=hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
+            print("CUSTODY_META="+json.dumps({"id":aid,"bytes":size,"sha256":digest,"git_blob_sha1":blob,"calls":calls,"members":hashes},sort_keys=True))
+            encoded=base64.b64encode(b).decode()
+            parts=[encoded[i:i+768] for i in range(0,len(encoded),768)]
+            for i,part in enumerate(parts):
+              print("CUSTODY_CHUNK="+json.dumps({"id":aid,"index":i,"total":len(parts),"data":part},separators=(",",":")))
+          PY
