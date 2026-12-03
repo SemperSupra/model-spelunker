@@ -1,0 +1,29 @@
+name: Oneirifact single CPU reasoning interview
+on:
+  push:
+    branches:
+      - rdte/oneirifact-temporal-cpu-interview-20261203
+    paths:
+      - .github/workflows/oneirifact-temporal-cpu.yml
+permissions:
+  contents: read
+jobs:
+  one-interview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - name: Verify and execute single prospectively defined local model treatment
+        shell: bash
+        run: bash qualification/vision/oneirifact_temporal/run_qwen17.sh
+      - name: Preserve evidence regardless of outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: temporal-qwen17-r1-evidence
+          path: ${{ runner.temp }}/temporal-interview-evidence
+          if-no-files-found: warn
+          retention-days: 14
