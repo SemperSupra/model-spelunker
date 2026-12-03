@@ -1,0 +1,21 @@
+{
+  "scope": "exact already-public synthetic R2 artifacts; custody only; no model admission",
+  "run": 47055616464,
+  "source": "261e9def8b42b4913d1a250327c8ca4e64cb4bd0",
+  "artifacts": [
+    {
+      "artifact_id": 15694812815,
+      "filename": "r2-observations-qwen2-vl.zip",
+      "sha256": "5fcc4a224a1265b4a982ecc3e470470a6a979db6f2db50639b76b1077d8fac26",
+      "bytes": 4689,
+      "git_blob": "34540186c276f87b28d1c9ca89307450c207e7fa"
+    },
+    {
+      "artifact_id": 15693688989,
+      "filename": "r2-score.zip",
+      "sha256": "59efec59a7b7b7f6cfe0feb86d37048219466191c2c1b53f1130c3abbbaf8cae",
+      "bytes": 1807,
+      "git_blob": "7a1dc47e45debd68d2dd1a789b22fc25eebe5979"
+    }
+  ]
+}
