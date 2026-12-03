@@ -1,0 +1,305 @@
+{
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/448",
+  "date": "2026-12-03",
+  "sourceRepository": "SemperSupra/EvoForge",
+  "recordPurpose": "source-specific empirical observation import; not canonical actor admission or route approval",
+  "audit": {
+    "status": "INDEPENDENT_SOURCE_AND_RECEIPT_BYTES_VERIFIED",
+    "archivesVerified": 21,
+    "distinctOriginalImagesVerified": 622,
+    "originalImageBindingsVerified": 637,
+    "cropHashesVerified": 60,
+    "cropPixelReconstructionMatches": 60,
+    "modelWeightFileDigests": null,
+    "peakMemory": null,
+    "formalAdmission": false,
+    "archiveRetentionFinite": true
+  },
+  "runtime": {
+    "venue": "standard public Ubuntu CPU GHA",
+    "framework": "Transformers AutoModelForVision2Seq",
+    "torch": "2.6.0+cpu",
+    "torchvision": "0.21.0+cpu",
+    "transformers": "4.49.0",
+    "tokenizers": "0.21.0",
+    "pillow": "11.1.0",
+    "huggingfaceHub": "0.29.3",
+    "safetensors": "0.5.3",
+    "dependencyManifestSha256": "7e410188e7331abac306f05fa7e328e086406cadd7eed8078e99885a70fdafc9",
+    "dependencyManifestSameAllNine": true,
+    "precision": "fp32",
+    "attention": "eager",
+    "maxCpuThreads": 4,
+    "processorLongestEdge": 768,
+    "sampling": "greedy",
+    "seed": 0,
+    "trustRemoteCode": false,
+    "tools": [],
+    "inputScope": "public synthetic simulation screenshots"
+  },
+  "observations": [
+    {
+      "experiment": "R191",
+      "source": "284f3ffdeb3f369e2df0f84639deaebf393b7640",
+      "harness": "experiments/r191-vlm-qa/review.py",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "revision": "cee7dc33d83ff2ddec17238b7aba85145169e631",
+      "run": 46834450446,
+      "maxNewTokens": 48,
+      "observedCount": 577,
+      "workflows": {
+        "completed": 6,
+        "total": 6
+      },
+      "role": "advisory-only",
+      "task": "open-ended screenshot darkness/clipping/occlusion/Guardian critique",
+      "inferenceSeconds": {
+        "n": 577,
+        "p50": 5.8944,
+        "p95": 11.7348,
+        "min": 3.4182,
+        "max": 13.4411,
+        "total": 3732.5388
+      },
+      "calibration": {
+        "blankDarknessRecognized": 6,
+        "blankControls": 6,
+        "occlusionControls": 6,
+        "occlusionClearRecognition": 0,
+        "occlusionRaw": [
+          "Briefly describe concrete visible problems; say uncertain if unclear.",
+          "Bland.",
+          "Concrete visible problems: say uncertain if unclear.",
+          "Unclear.",
+          "Uncertain.",
+          "Camera view."
+        ]
+      },
+      "disposition": "OBSERVED_RUNTIME_ONLY_ADVISORY_GENERAL_QA_UNQUALIFIED"
+    },
+    {
+      "experiment": "R196",
+      "source": "ab065b6fcf2c0bb0273428b41fa945aa7737d5a0",
+      "harness": "experiments/r196-vlm-qa/contrast.py",
+      "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+      "revision": "46d6298366a58565c27ad0884327446f6545023d",
+      "run": 46840201388,
+      "maxNewTokens": 16,
+      "preprocess": "receipt-defined control crop; nearest-neighbor 3x enlargement; independently reconstructed pixels",
+      "observedCount": 60,
+      "workflows": {
+        "completed": 3,
+        "total": 3
+      },
+      "role": "advisory-only",
+      "tasks": [
+        {
+          "id": "background-binary-classification",
+          "disposition": "REJECTED_FOR_TESTED_CONFIGURATION",
+          "calibrationPass": 0,
+          "calibrationLanes": 3,
+          "confusion": {
+            "expectedDark": {
+              "dark": 25,
+              "white": 0,
+              "uncertain": 20
+            },
+            "expectedWhite": {
+              "dark": 15,
+              "white": 0,
+              "uncertain": 0
+            }
+          },
+          "inferenceSeconds": {
+            "n": 60,
+            "p50": 6.0615,
+            "p95": 8.4118,
+            "min": 3.8332,
+            "max": 8.8518,
+            "total": 367.2282
+          }
+        },
+        {
+          "id": "corrected-single-control-label-transcription",
+          "disposition": "OBSERVED_NARROW_NOT_GENERAL_OCR",
+          "normalizedExact": {
+            "en": {
+              "correct": 15,
+              "total": 15
+            },
+            "de": {
+              "correct": 15,
+              "total": 15
+            },
+            "th": {
+              "correct": 0,
+              "total": 15
+            }
+          },
+          "normalization": "Original regex/casefold normalization independently reapplied; strips punctuation and combining marks, unsuitable for definitive multilingual OCR. Thai raw outputs contained no correct Thai string; exploratory negative only.",
+          "expectedLabels": {
+            "en": "Guild colors",
+            "de": "Gilden",
+            "th": "กลุ่มอาหาร"
+          },
+          "thaiRawExamples": [
+            "nawatw7s",
+            "nationale",
+            "N/a",
+            "NAVATRANS.",
+            "Navartours."
+          ],
+          "inferenceSeconds": {
+            "n": 60,
+            "p50": 6.2197,
+            "p95": 8.5577,
+            "min": 3.851,
+            "max": 9.7141,
+            "total": 371.7191
+          },
+          "knownFailure": "unreadable white control also elicited expected English label; randomized label/negative controls required for grounding"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15581534646,
+      "filename": "r191-compact-metal.zip",
+      "sha256": "2c60135af754d0fb74739341ec5f1004fef94c21c99fd38252a31b2ac85149c5",
+      "run": 46834450446
+    },
+    {
+      "id": 15581489375,
+      "filename": "r191-compact-webkit.zip",
+      "sha256": "4eb22d83c32d8c37585e1f41814e50696cfe8a7ccff7c768bcddb84b966379b8",
+      "run": 46834450446
+    },
+    {
+      "id": 15581282815,
+      "filename": "r191-compact-chromium.zip",
+      "sha256": "ac3ca6f3b296d08031e033b81b1920419238afa42d4c5125335f04acc65992f0",
+      "run": 46834450446
+    },
+    {
+      "id": 15583071002,
+      "filename": "r191-studio-metal.zip",
+      "sha256": "b89039eccde0e4e2d6ecc478ed58e6a3a8fe3d8fcba0de10589d37e0f692cfe9",
+      "run": 46834450446
+    },
+    {
+      "id": 15582910910,
+      "filename": "r191-studio-chromium.zip",
+      "sha256": "b0e607a8b2eae4cbf2ff96502f309af1991220f21398019d2630355232d97759",
+      "run": 46834450446
+    },
+    {
+      "id": 15581499911,
+      "filename": "r191-studio-webkit.zip",
+      "sha256": "1f61af4914f3e7c8998092a14e1210c03c0cf71499886303bf0c275ab8b40ad2",
+      "run": 46834450446
+    },
+    {
+      "id": 15584407286,
+      "filename": "r196-chromium.zip",
+      "sha256": "9bcf50cf17f9077ec1020826b121c75dd0c439ba3469cc92b99983c73452f448",
+      "run": 46840201388
+    },
+    {
+      "id": 15584283034,
+      "filename": "r196-metal.zip",
+      "sha256": "d93a13e7e63e6e0d678f5f08fde87236a551f4d6bb0f8d65e9c7d28db73bdb92",
+      "run": 46840201388
+    },
+    {
+      "id": 15583553661,
+      "filename": "r196-webkit.zip",
+      "sha256": "c9b14fcae637a1fe2f47ad1df8bf3ef4b301a542bcad00a582854da1950113b4",
+      "run": 46840201388
+    },
+    {
+      "id": 15569721443,
+      "filename": "15569721443.zip",
+      "sha256": "bfc4c48547929727baeba05374175766245a409b6dd40f04cef40109edb35be3",
+      "run": 46805568106
+    },
+    {
+      "id": 15569381685,
+      "filename": "15569381685.zip",
+      "sha256": "885d3f225775171054c0fd90a89ff1b3b6e5d3fe6eb99c2be749b1677527dfc8",
+      "run": 46805568106
+    },
+    {
+      "id": 15568084255,
+      "filename": "15568084255.zip",
+      "sha256": "c27a808582ba33bfce431508f3fcc7f4b5e058c136fe0c2feea8ef1dcf902690",
+      "run": 46805568106
+    },
+    {
+      "id": 15566141122,
+      "filename": "15566141122.zip",
+      "sha256": "e10edd6101a666a2257ebdaf4b1c671509ea3ecf95a5c5d16c1228c6d9523709",
+      "run": 46797678491
+    },
+    {
+      "id": 15565416602,
+      "filename": "15565416602.zip",
+      "sha256": "04dd3f5e623f9386e8a178d18317275a2e980956adbcdd309e4c95bd849d0709",
+      "run": 46797678491
+    },
+    {
+      "id": 15565298994,
+      "filename": "15565298994.zip",
+      "sha256": "5f898ca2e5fb05020e59b7272f4f9e9a418618588909bb2236a27b83e59cca9e",
+      "run": 46797678491
+    },
+    {
+      "id": 15564746804,
+      "filename": "15564746804.zip",
+      "sha256": "dbba7ba60b055e2e15bcab923e450ec9349f30444b1d3d46a01d778ee93bd2eb",
+      "run": 46797678491
+    },
+    {
+      "id": 15563764378,
+      "filename": "15563764378.zip",
+      "sha256": "c17be96f2eee2e58fd41e0f4840073c1f30cdc769770b042099f76924ec54cf7",
+      "run": 46797678491
+    },
+    {
+      "id": 15563754770,
+      "filename": "15563754770.zip",
+      "sha256": "5c7bcd0292eaeecba63c41979821bbe5bd4a1f105e46951e1e6b079febd57e90",
+      "run": 46797678491
+    },
+    {
+      "id": 15581858224,
+      "filename": "15581858224.zip",
+      "sha256": "cc55e7d2b0b280e983c0a2a4f6763c39a8bc154736cb855eebd96d16e9cc1512",
+      "run": 46834841546
+    },
+    {
+      "id": 15581726528,
+      "filename": "15581726528.zip",
+      "sha256": "51988f6eb61b93d0b682e4a13b82473354bb1e9674479fe53953c96984801836",
+      "run": 46834841546
+    },
+    {
+      "id": 15581262844,
+      "filename": "15581262844.zip",
+      "sha256": "d852d8e71089a019d979b51c1436d2cbcf4b01776b67ad3afc5d77032c81fff3",
+      "run": 46834841546
+    }
+  ],
+  "restrictions": [
+    "No general model capability/ranking",
+    "No routing or admission promotion",
+    "No new benchmark suite or registry",
+    "No comparison across nonmatched R191/R196 tasks",
+    "No independent product acceptance by VLM"
+  ],
+  "next": [
+    "Preserve raw receipts beyond provider retention using approved existing evidence custody",
+    "Reconcile with #139 canonical receipt contract and independent semantic admission",
+    "Freeze matched randomized multilingual task stimuli before comparative interviews"
+  ]
+}
