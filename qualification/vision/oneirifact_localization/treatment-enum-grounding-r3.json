@@ -1,0 +1,119 @@
+{
+  "schema": "external-vision-interview-task/v1",
+  "registration": "prospective",
+  "id": "oneirifact-visual-enum-grounding-v0",
+  "task_class": "visual.comparative-defect-verdict",
+  "role": "advisory comparative inspection",
+  "hypothesis": "On the same six development cases, removing bounding-box output and comparing paired raw RGB with measured pixel evidence discriminates strict output failure from perception/evidence interpretation failure. Not a comparison of model families or general visual ability.",
+  "corpus": {
+    "id": "oneirifact-visual-defect-localization-v0",
+    "commit": "3ad1f4c2e4d3e03500baecce7e1ded30f3478f3e",
+    "definition_sha256": "0ff2fec958cbbe95b2fc188d9cf17dca23f78feaf46f411b39bc8b3acd5b474f",
+    "archive_id": 15738511282,
+    "archive_sha256": "9eac20349a8fada9337fd54da0956e9a330e643c94ff09d309302fdc484fb456",
+    "custody_commit": "f4250db50b824ed06a0322023eec72f386c9cf94",
+    "input_manifest": {
+      "files": {
+        "inputs/134cd6add9d514f4/observed.png": "62e06c89442ad1237143876e7b1019b53a0cb7dc282624d9f9dd0a3def296936",
+        "inputs/134cd6add9d514f4/reference.png": "62e06c89442ad1237143876e7b1019b53a0cb7dc282624d9f9dd0a3def296936",
+        "inputs/18170ae9f6eb047e/observed.png": "a8775b1350500a98978789679737c624bd71533bae959623f7e7489b8d8287a3",
+        "inputs/18170ae9f6eb047e/reference.png": "a8775b1350500a98978789679737c624bd71533bae959623f7e7489b8d8287a3",
+        "inputs/2744d64aa475c0ce/observed.png": "9cff0df80789e3ecc6b2634dd75a5428605ed02369f87a7df72a5e9119d35f65",
+        "inputs/2744d64aa475c0ce/reference.png": "bdf4f6334ab65dcc36418845c3969824c289a21cda1772c7b0bc625e4640a0cd",
+        "inputs/385df1f88dd47d00/observed.png": "f870dd80693028b46f80097e24921c815c01012c0697b282f9663ce1f234ec6a",
+        "inputs/385df1f88dd47d00/reference.png": "f870dd80693028b46f80097e24921c815c01012c0697b282f9663ce1f234ec6a",
+        "inputs/56482d511cdadbf6/observed.png": "34d18a697cc58e091561e7c0c5bf1c0a5da34da3674fc6fa4c3f71e894edae6b",
+        "inputs/56482d511cdadbf6/reference.png": "34d18a697cc58e091561e7c0c5bf1c0a5da34da3674fc6fa4c3f71e894edae6b",
+        "inputs/626cf7c3e3a302d8/observed.png": "f90592c53c73264da9a028bfbbb40bdbc147a04673c2e70c07b50605d8968869",
+        "inputs/626cf7c3e3a302d8/reference.png": "bf18a7e66f8bf074c2ed142a307a358b534be53e741445a167701ada82969313",
+        "inputs/72a2edff68dfddf8/observed.png": "31d420092529939c7ba1c200700a375e214a3d3bdd780f74ec636d050a50f548",
+        "inputs/72a2edff68dfddf8/reference.png": "a1ee40747b5882c18c00349d0e0f990bf6da1c5b8636b890857c361d36804525",
+        "inputs/bb16d32c4df8eb07/observed.png": "9bb37a98f57df7861484661333b26280b4520a1d97bb753e19bc2c2a0b42c083",
+        "inputs/bb16d32c4df8eb07/reference.png": "8c5ad7ab046a664f89c8b6c00fe8e5fc3a362d47fc9216aadaca402ea1614380",
+        "inputs/cd98fc8431301132/observed.png": "e33c387d62f9288dbd9b363af3d975d45c5ff80f5bbae7e5b381ba721e1c4178",
+        "inputs/cd98fc8431301132/reference.png": "aa43559e3490d9ff762590a1d43d44b6de4ac2a70a489fdd1609a67bca1ab342",
+        "inputs/da53071ca129576f/observed.png": "0610e460a6f6a23d481642c82db6aaccb4253965233a21228f701d7006098011",
+        "inputs/da53071ca129576f/reference.png": "d3d90f7ac47cb5aed03925a4766818fa54d9edabfa9dc3672ea9d759c6eb48f2",
+        "inputs/df4fbd8e42c5dc45/observed.png": "83479203dbea2491acc52c85555caeca179a326715b4929a432799446792ea27",
+        "inputs/df4fbd8e42c5dc45/reference.png": "e3afc926d0e9fa18817bac0a843c73148fb8f88c8b0479cc96b5146b1f17cc04",
+        "inputs/fe9417208930252c/observed.png": "11dc73d5f786cb6b6bed42cea11b089715532260f7927e4a2e4d3e58a6d389a2",
+        "inputs/fe9417208930252c/reference.png": "ad88926980f215dadef0c895dae8cc10f8ad5946cddfe11696c28f536aff33ba",
+        "inputs/index.json": "df496dbb939c61c623bce0414cdcf07961065523312788bfb4c8ddcbb3ca3194",
+        "truth.json": "5beeab7bcedf4de7632d0fa7638c4cb7d46c8d462b1a8d0c6abf6150e139e349"
+      },
+      "task_definition_sha256": "0ff2fec958cbbe95b2fc188d9cf17dca23f78feaf46f411b39bc8b3acd5b474f"
+    }
+  },
+  "case_ids": [
+    "134cd6add9d514f4",
+    "385df1f88dd47d00",
+    "2744d64aa475c0ce",
+    "df4fbd8e42c5dc45",
+    "626cf7c3e3a302d8",
+    "fe9417208930252c"
+  ],
+  "conditions": [
+    "rgb",
+    "structured"
+  ],
+  "instruction": "Four orange mounting pins should match the reference. If an opaque gray cover hides a pin, its condition is UNKNOWN. Otherwise, if the observed pins are identical to the reference, answer OK. If a pin is missing, shifted or undersized, answer DEFECT. Return exactly one word: OK, DEFECT, or UNKNOWN. Do not output coordinates, explanation or Markdown.",
+  "structured_evidence": "Original RGB decoded pixel counts: number of changed pixels; count of orange pixels in each image; count of cover-color pixels in observed image; no ground-truth labels or bounding boxes. Exact color constants and decoder from frozen original synthetic generator. Structured conditions receive no pixels; RGB condition receives reference and observed images only.",
+  "output": {
+    "strict": "trim whitespace, case-insensitive exact single enum only; other outputs invalid; no coordinate generation",
+    "metrics": [
+      "state_correct",
+      "false_clearances",
+      "false_alarms",
+      "unknown_correct",
+      "malformed",
+      "elapsed_ms"
+    ],
+    "smoke_gate": "6/6 state correct, zero false clearances, no malformed per condition; no promotion from this development sample"
+  },
+  "controls": "Same six exact image pairs, balanced 2/2/2 valid/visible defect/fully occluded. Deterministic pixel features independently checked against original truth; preserve earlier full localization task unchanged. Public development data not unseen holdout. Order alternates modes per case; independent scoring after inference.",
+  "candidate": {
+    "model": "Qwen/Qwen2-VL-2B-Instruct",
+    "revision": "1860c46f12b7449d0f5b426a7474ab715342bc65",
+    "license_required": "apache-2.0",
+    "model_files": {
+      "README.md": "74a9e36341dfd645f6dc4260c07d0ee21c4cf6122ac17033fd6cdc552d097f3d",
+      "chat_template.json": "ad60d90252ed0b0705ba14e2d0ad0fec0beac1ea955642b54059b36052d8bc96",
+      "config.json": "422adefa19e62dd175961cec85bc0400344fe5bf9b22bd1182e05aaae78556e0",
+      "generation_config.json": "d2864bf1edea5863d331edfff48106b586a366f5a2c41aa77731fadc53aa25d2",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "model-00001-of-00002.safetensors": "994ac2b03f97de8bc647d0fe5eba2e4b632b3e28dc03574c29bdfc36cf47e1b9",
+      "model-00002-of-00002.safetensors": "92540d8353c8d226a589a3b179bdb33851c970ee2cc2ac7ba035f79425e7b833",
+      "model.safetensors.index.json": "260ab9fa1418d6d6ab79daa1d9da2c47264f3b72edb4630fc799077ac67d27c6",
+      "preprocessor_config.json": "b5eaad0c2815f07631535dcc58f3c462b0d73693638ad21d19f3c50820eae1cc",
+      "tokenizer.json": "cb63a0a23eef3d5b01063a9880a1925a65aaf4d1591d519910ee3527852950a0",
+      "tokenizer_config.json": "ff5c4fd898fe8c39591eb70e5d39d2782802d4204d6ae9ba1223252f354842a0",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "prior_public_source": "https://github.com/SemperSupra/EvoForge/blob/5cd685c91fd4a2da1b9f407a5435fd513961a0e0/experiments/r204-heldout-clock-qa/evaluate.py",
+    "runtime": {
+      "torch": "2.6.0+cpu",
+      "transformers": "4.49.0",
+      "device": "cpu",
+      "dtype": "float32",
+      "attn": "eager",
+      "threads": 4,
+      "min_pixels": 3136,
+      "max_pixels": 589824,
+      "seed": 0,
+      "max_new_tokens": 8,
+      "do_sample": false
+    },
+    "harness": "direct paired-image or text-only processor, no tools",
+    "role": "advisory defect inspector only",
+    "venue": "standard public Ubuntu 24.04 CPU"
+  },
+  "limits": {
+    "calls": 12,
+    "per_case_condition_attempts": 1,
+    "job_timeout_minutes": 20,
+    "inference_timeout_seconds": 420,
+    "hosted_api_calls": 0,
+    "paid_fallback": false
+  },
+  "stopping": "One frozen panel only, stop on preflight/resource/identity failure, preserve partial rows and no speculative retry. Neither success nor failure grants artifact acceptance."
+}
