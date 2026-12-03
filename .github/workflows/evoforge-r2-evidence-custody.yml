@@ -1,0 +1,89 @@
+name: Preserve exact public R2 evidence archives
+on:
+  push:
+    branches: [research/448-r2-evidence-custody]
+    paths: ['.github/workflows/evoforge-r2-evidence-custody.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  custody:
+    if: github.repository == 'SemperSupra/model-spelunker' && github.ref_name == 'research/448-r2-evidence-custody'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Hash-verify original public synthetic evidence and commit to the isolated branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p custody
+          python3 - <<'PY'
+          import base64,hashlib,json,os,pathlib,re,urllib.request,urllib.parse
+          repo='SemperSupra/model-spelunker';branch='research/448-r2-evidence-custody'
+          assert os.environ['GITHUB_REPOSITORY']==repo and os.environ['GITHUB_REF_NAME']==branch
+          head=os.environ['GITHUB_SHA'];assert re.fullmatch('[a-f0-9]{40}',head)
+          token=os.environ['GH_TOKEN'];root='https://api.github.com/repos/'+repo
+          H=lambda b:hashlib.sha256(b).hexdigest()
+          def api(path,method='GET',data=None):
+              req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),method=method,headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'Model-Spelunker-R2-custody','X-GitHub-Api-Version':'2022-11-28'})
+              with urllib.request.urlopen(req,timeout=60) as r:return json.load(r)
+          # Check exact original PR evidence parent and one-workflow-only change.
+          cmp=api('/compare/2df93dff3ae6de1f57dd6d6494ef1245ae411342...'+head)
+          assert cmp['status']=='ahead' and cmp['total_commits']==1
+          assert [(f['filename'],f['status']) for f in cmp['files']]==[('.github/workflows/evoforge-r2-evidence-custody.yml','added')]
+          ref='/git/ref/heads/'+urllib.parse.quote(branch,safe='/')
+          assert api(ref)['object']['sha']==head
+          run=api('/actions/runs/47055616464');assert run['head_sha']=='261e9def8b42b4913d1a250327c8ca4e64cb4bd0' and run['conclusion']=='success'
+          assets=api('/actions/runs/47055616464/artifacts?per_page=100')['artifacts']
+          specs=[
+            (15694812815,'r2-observations-qwen2-vl','5fcc4a224a1265b4a982ecc3e470470a6a979db6f2db50639b76b1077d8fac26'),
+            (15693688989,'r2-score','59efec59a7b7b7f6cfe0feb86d37048219466191c2c1b53f1130c3abbbaf8cae')]
+
+          entries=[];records=[];prefix='qualification/vision/evidence/evoforge-r2/'
+          for ident,name,digest in specs:
+              a=[x for x in assets if x['id']==ident];assert len(a)==1 and a[0]['name']==name and a[0]['digest']=='sha256:'+digest and not a[0]['expired']
+              # Use a no-auth request for the signed redirected object URL. Do not forward the GitHub token.
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self,req,fp,code,msg,headers,newurl):return None
+              from urllib.error import HTTPError
+              url=root+'/actions/artifacts/'+str(ident)+'/zip'
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','User-Agent':'Model-Spelunker-R2-custody'})
+              try:
+                  with urllib.request.build_opener(NoRedirect()).open(req,timeout=60) as r:data=r.read(2*1024*1024+1)
+              except HTTPError as e:
+                  if e.code not in (301,302,303,307,308):raise
+                  location=e.headers['Location'];assert urllib.parse.urlparse(location).scheme=='https'
+                  with urllib.request.urlopen(urllib.request.Request(location,headers={'User-Agent':'Model-Spelunker-R2-custody'}),timeout=60) as r:data=r.read(2*1024*1024+1)
+              assert len(data)<=2*1024*1024 and H(data)==digest
+              filename=name+'.zip';p=prefix+filename
+              blob=api('/git/blobs','POST',{'content':base64.b64encode(data).decode(),'encoding':'base64'})['sha']
+              entries.append({'path':p,'mode':'100644','type':'blob','sha':blob})
+              records.append({'artifact_id':ident,'filename':filename,'sha256':digest,'bytes':len(data),'git_blob':blob})
+          manifest={'scope':'exact already-public synthetic R2 artifacts; custody only; no model admission','run':47055616464,'source':'261e9def8b42b4913d1a250327c8ca4e64cb4bd0','artifacts':records}
+          raw=(json.dumps(manifest,indent=2)+'\n').encode()
+          blob=api('/git/blobs','POST',{'content':base64.b64encode(raw).decode(),'encoding':'base64'})['sha']
+          entries.append({'path':prefix+'custody.json','mode':'100644','type':'blob','sha':blob})
+          parent=api('/git/commits/'+head);tree=api('/git/trees','POST',{'base_tree':parent['tree']['sha'],'tree':entries})['sha']
+          commit=api('/git/commits','POST',{'message':'Preserve exact R2 public challenger raw receipts and score (#448)','tree':tree,'parents':[head]})['sha']
+          assert api(ref)['object']['sha']==head
+          updated=api('/git/refs/heads/'+urllib.parse.quote(branch,safe='/'),'PATCH',{'sha':commit,'force':False})
+          assert updated['object']['sha']==commit
+          # Verify bytes from new immutable Git objects, not just successful write response.
+          for r in records:
+              obj=api('/git/blobs/'+r['git_blob']);assert obj['encoding']=='base64' and H(base64.b64decode(obj['content']))==r['sha256']
+          assert api(ref)['object']['sha']==commit
+          pathlib.Path('custody/receipt.json').write_text(json.dumps({**manifest,'commit':commit,'branch':branch,'verified':True},indent=2))
+          print('durable exact archive custody',commit,len(records))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: r2-durable-custody-receipt
+          path: custody/
+          if-no-files-found: error
+          retention-days: 30
