@@ -1,0 +1,30 @@
+{
+  "scope": "exact already-public synthetic R3 and replay artifacts; custody only; no model admission",
+  "runs": {
+    "47061624232": "6f53adc272c3ca8c00370a33b60d0b21f1f0d27e",
+    "47061998075": "4358ec928a6169bd403f6c42214eb5a53af61816"
+  },
+  "artifacts": [
+    {
+      "artifact_id": 15697686641,
+      "filename": "r3-tool-observations.zip",
+      "sha256": "21ec066c139c03cdccb5708afcc1b5f260704af89e4cef93af483162871e15ee",
+      "bytes": 2949,
+      "git_blob": "f8041d12216856b71533bcc860b96ec385f82e48"
+    },
+    {
+      "artifact_id": 15695729844,
+      "filename": "r3-tool-score.zip",
+      "sha256": "df3ff45380f43dccde86c269763e1ef1e2830875f5a0a0ebfd9b4c6164e6b64f",
+      "bytes": 1920,
+      "git_blob": "f159833bfe39792a57df5fb0dfde8ddedd0536f3"
+    },
+    {
+      "artifact_id": 15697113820,
+      "filename": "r0-visual-screening-boundary-replay.zip",
+      "sha256": "5ba5c49e8e55ced4406a248f3145a15c1d52ac6ae1c9adc79b54028f43974580",
+      "bytes": 78744,
+      "git_blob": "8d833854b6332d8c5252daedc28e6a3cf5033d6a"
+    }
+  ]
+}
