@@ -1,0 +1,68 @@
+name: Oneirifact bounded Qwen2-VL localization and language panel
+on:
+  push:
+    branches:
+      - rdte/oneirifact-localization-qwen2vl-20261203
+    paths:
+      - .github/workflows/oneirifact-localization-qwen2vl.yml
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      OMP_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f4250db50b824ed06a0322023eec72f386c9cf94
+          path: custody-source
+          persist-credentials: false
+      - name: Verify prospective treatment and original corpus
+        run: |
+          set -euo pipefail
+          t=qualification/vision/oneirifact_localization/treatment-qwen2vl-r2.json
+          git show "b34e448cd73ee380cef2862147a5f9d885201f3e:$t" | cmp - "$t"
+          mkdir "$RUNNER_TEMP/localization-panel-evidence"
+          cp "$t" "$RUNNER_TEMP/localization-panel-evidence/treatment.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/localization-panel-evidence/source.txt"
+          git -C custody-source rev-parse HEAD
+          python3 qualification/vision/oneirifact_localization/qwen2vl_panel.py prepare --root "$RUNNER_TEMP/localization-original" --out "$RUNNER_TEMP/localization-panel-evidence" --archive custody-source/qualification/vision/evidence/oneirifact-recovered/15738511282.zip
+      - name: Hydrate exact previously exercised public candidate
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/localization-venv"
+          p="$RUNNER_TEMP/localization-venv/bin/python"
+          "$p" -m pip install --disable-pip-version-check --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+          "$p" -m pip install --disable-pip-version-check --no-cache-dir transformers==4.49.0 huggingface_hub==0.29.3 tokenizers==0.21.0 safetensors==0.5.3 Pillow==11.1.0 numpy==2.2.3 accelerate==1.4.0
+          "$p" -m pip check
+          "$p" -m pip freeze > "$RUNNER_TEMP/localization-panel-evidence/dependencies.txt"
+          "$p" qualification/vision/oneirifact_localization/qwen2vl_panel.py hydrate --root "$RUNNER_TEMP/localization-original" --out "$RUNNER_TEMP/localization-panel-evidence"
+      - name: Execute finite local offline model panel then independent scorer
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/localization-venv/bin/python"
+          s=qualification/vision/oneirifact_localization/qwen2vl_panel.py
+          m="$(cat "$RUNNER_TEMP/localization-panel-evidence/model-path.txt")"
+          timeout 720 "$p" "$s" infer --root "$RUNNER_TEMP/localization-original" --out "$RUNNER_TEMP/localization-panel-evidence" --model-dir "$m"
+          "$p" "$s" score --root "$RUNNER_TEMP/localization-original" --out "$RUNNER_TEMP/localization-panel-evidence"
+      - name: Retain raw observations and provenance
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oneirifact-localization-qwen2vl-panel
+          path: ${{ runner.temp }}/localization-panel-evidence
+          if-no-files-found: warn
+          retention-days: 14
