@@ -1,0 +1,37 @@
+name: Oneirifact original evidence recovery
+on:
+  push:
+    branches:
+      - rdte/oneirifact-evidence-recovery-20261203
+    paths:
+      - .github/workflows/oneirifact-evidence-recovery.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify exact original public evidence, no inference
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/oneirifact-recovery"
+          for id in 15739540782 15706775958 15738511282; do
+            gh api "repos/SemperSupra/model-spelunker/actions/artifacts/$id/zip" > "$RUNNER_TEMP/oneirifact-recovery/$id.zip"
+          done
+          python3 qualification/vision/oneirifact_temporal/recover_evidence.py "$RUNNER_TEMP/oneirifact-recovery"
+      - name: Preserve original verified bytes and audit
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oneirifact-recovered-evidence
+          path: ${{ runner.temp }}/oneirifact-recovery
+          if-no-files-found: warn
+          retention-days: 14
