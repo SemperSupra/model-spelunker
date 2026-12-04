@@ -1,0 +1,3 @@
+# Task-bound tool DOE
+
+Fresh original engineering tasks; plain/TRIZ × no-tool/typed tool; exact previously observed model digest and runtime archive, randomized matched tasks, fixed generation budget. Tool treatment allows only one read-only operation bound to immutable current task ID, no network/filesystem/shell/arbitrary code. Record actual model call, exact response, admitted/rejected call, operation output and final actual model reply. Final answer independently qualified; invalid/absent tools are not silently replaced. Tool outputs are legitimate treatment information and not claims of independent model reasoning. Separate tool selection, downstream correctness and method efficacy. No new registry/scheduler, paid resources, private inputs or production promotion.
