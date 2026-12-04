@@ -1,0 +1,43 @@
+name: TRIZ DOE R5 verified tool-result routing replay
+on:
+  pull_request:
+    paths:
+      - 'qualification/triz_doe_routing_v5/**'
+      - '.github/workflows/triz-doe-routing-v5.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Replay exact archived actual calls; independently qualify direct routing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          export SOURCE_REVISION=$(git rev-parse HEAD)
+          test "$SOURCE_REVISION" = "$EXPECTED_HEAD"
+          test "$(git hash-object qualification/triz_doe_tools_v4/tasks.py)" = 2ada385279a8d1950d661d3a45edfc4f7c78a0e8
+          test "$(git hash-object qualification/triz_doe_tools_v4/ops.py)" = 5c8fee49afb64312c230aae095d317edaee0d95f
+          test "$(git hash-object qualification/triz_doe_tools_v4/oracle.py)" = ce61b8cb4b3e056d11f7c23c7aa510ba5bcb5d80
+          gh api repos/SemperSupra/model-spelunker/actions/artifacts/15829082352/zip > "$RUNNER_TEMP/r5.zip"
+          unset GH_TOKEN
+          cd qualification/triz_doe_routing_v5
+          python3 experiment.py "$RUNNER_TEMP/r5.zip"
+          python3 verify.py
+          sha256sum evidence/* > evidence-sha256.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: triz-doe-r5-routing-evidence
+          path: |
+            qualification/triz_doe_routing_v5/evidence/
+            qualification/triz_doe_routing_v5/evidence-sha256.txt
+          if-no-files-found: warn
+          retention-days: 7

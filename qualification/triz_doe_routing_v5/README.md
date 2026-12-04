@@ -1,0 +1,3 @@
+# Verified structured result routing — #463
+
+TRIZ separation: candidate selection and computation are distinct from transport and model restatement. Replay exact prior actual six admitted calls from R5, compare direct verified host output against the original model replies on the same calls, plus three no-model controls. Independent typed context, result and digest checks, including recomputed-hash tampering. Cheap deterministic recomputation here is not a general authentication protocol, arbitrary tool router, model qualification, or new inference. Authoritative context supplied independently, not from envelope; no side effects. Preserve prior negative actor outcomes. No new scheduler/registry, private inputs, paid resources or route promotion.
