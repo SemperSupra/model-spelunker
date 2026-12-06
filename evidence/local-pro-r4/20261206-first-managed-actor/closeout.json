@@ -1,0 +1,88 @@
+{
+  "schema": "semper-supra.local-pro-r4b-first-managed-actor-source-evidence.v1",
+  "date": "2026-12-06",
+  "tested_source_head": "3f356a9fcfee35b88fed2311d2e649e3897bda94",
+  "status": "PUBLIC_SOURCE_QUALIFIED; TRUSTED_AD_WORKCELL_STAGED; OPENROUTER_INFERENCE_NOT_RUN",
+  "source_pr": "https://github.com/SemperSupra/model-spelunker/pull/478",
+  "ad_workcell": {
+    "repository": "SemperSupra/agent-dispatch-private",
+    "draft_pr": 947,
+    "head": "a5b24910bb09f0f8e72ba1a70851871a21ab04e1",
+    "workflow": ".github/workflows/openrouter-r4-nemotron-first.yml",
+    "private_billed_minutes_used": 0,
+    "management_key_read_in_chat": false,
+    "secret_mutation": false,
+    "merge": false,
+    "dispatch": false
+  },
+  "cloud_run": 47620135679,
+  "jobs": [
+    "offline-source",
+    "anonymous-catalog"
+  ],
+  "all_primary_jobs": "SUCCESS",
+  "all_companion_contract_portability_jobs": "SUCCESS",
+  "test_methods": {
+    "public_source_admission": 10,
+    "native_dummy_wrapper": 3,
+    "receipt_verdict": 7,
+    "single_model_gate": 4,
+    "child_key_policy": 5,
+    "simulated_same_run_cleanup": 4,
+    "task_bound_actor_identity": 7,
+    "total": 40
+  },
+  "original_artifacts": [
+    {
+      "artifact_id": 15975262350,
+      "name": "r4-public-actor-task-interview-plan",
+      "sha256": "d7b5f9c259b4f943ec83add60f66b2f1fc6904825a87a184d6df61eff1a243e7",
+      "size_bytes": 2307,
+      "downloaded_and_independently_verified": true,
+      "zip_crc_passed": true,
+      "unique_task_bound_actor_ids": 8,
+      "unique_actor_template_ids": 4,
+      "state": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "artifact_id": 15974678088,
+      "name": "r4-public-free-model-catalog",
+      "sha256": "8ac8097fceac05fea8387952bbb642437c74d7f3b0d565ae977d9dec7afbbb90",
+      "size_bytes": 525,
+      "downloaded_and_independently_verified": true,
+      "zip_crc_passed": true,
+      "zero_token_price_tool_supported_models": 2
+    }
+  ],
+  "actual_openrouter_model_completions": 0,
+  "actual_openrouter_management_requests_in_this_batch": 0,
+  "first_interview": {
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "harness": "OpenWorker exact prebuilt",
+    "task": "boundary-bugfix-v0",
+    "preparation": [
+      "none",
+      "source-index"
+    ],
+    "max_logical_model_rounds": 8,
+    "disposable_key_ttl_minutes": 20,
+    "disposable_key_limit_usd": 0.01,
+    "child_key_secret_env": "OPENROUTER_API_KEY",
+    "management_secret_env": "OPENROUTER_MANAGEMENT_KEY",
+    "credential_cleanup": "DISABLE_AND_INDEPENDENT_GET_VERIFY_PENDING"
+  },
+  "live_blockers": [
+    "Caller openai-tunnel not admitted to tested Pandora existing workset delegation",
+    "Current GitHub connector cannot inspect GitHub environment secret or dispatch trusted main Actions workflows",
+    "AD private workcell draft/unmerged; normal independent code/security review and main promotion not completed",
+    "Historical management credential authenticated 2026-09-28, current read/write status and local runner availability unobserved"
+  ],
+  "controls": [
+    "Only public task input and source-index; external native verifier preserved",
+    "No API key or secret value copied through source/CI/issue, no private billed hosted GHA",
+    "Management key excluded by explicit inference child environment allowlist",
+    "Repeated preflight run identity blocks another child key create; ambiguous result no blind retry; expiry backstop if host terminated",
+    "Provider 429/unknown attribution/nonzero cost held or censored rather than counted as accepted work",
+    "Original ZIPs retained by GitHub temporarily; durable index retains checksums/IDs/verified contents but not ZIP bytes"
+  ]
+}
