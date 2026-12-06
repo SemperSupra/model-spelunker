@@ -97,6 +97,8 @@ def main():
     parser.add_argument("--preflight",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
     a=parser.parse_args()
+    a.owner=a.owner.resolve(strict=True)
+    a.preflight=a.preflight.resolve(strict=True)
     out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     results={"schema":"mission-join-r5/native-v1","owner_sha256":sha(a.owner.read_bytes()),
              "preflight_sha256":sha(a.preflight.read_bytes()),
