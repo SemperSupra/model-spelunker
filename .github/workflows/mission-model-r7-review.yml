@@ -1,0 +1,82 @@
+name: Harness Crystallization R7R - Frozen Independent Critic Replay
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_model_r7_review/**'
+      - '.github/workflows/mission-model-r7-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: r7-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  frozen-review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact review source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout original frozen R7 native model source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f0a7577e74172ae7fda943791f470946a7e33dce
+          path: r7-source
+          persist-credentials: false
+      - name: Checkout unmodified original failed native model evidence
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f257423f1fe044d4c4a976176727cc7830bfee72
+          path: r7-evidence
+          persist-credentials: false
+      - name: Verify original source/receipt SHA, reviewer syntax
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/mission_model_r7_review/review.py
+          echo 'db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb  r7-evidence/evidence/harness-mission-model-r7/20261206/r7-original-failed-critic.tar.gz' | sha256sum --check
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          target=pathlib.Path('r7-source/qualification/mission_model_r7/independent_oracle.py')
+          raw=target.read_bytes()
+          blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+          assert blob=='a0b88b2f839ac031daa6d06039b96b3bf9b20824'
+          print('R7R_SOURCE_ID='+json.dumps({
+            'review_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+            'frozen_model_source':'f0a7577e74172ae7fda943791f470946a7e33dce',
+            'model_calls_new':0,'original_oracle_git_blob':blob,
+            'review_sha256':hashlib.sha256(pathlib.Path('qualification/mission_model_r7_review/review.py').read_bytes()).hexdigest()}))
+          PY
+      - name: Reevaluate original model task results with corrected real mutation controls
+        run: |
+          mkdir -p "$RUNNER_TEMP/r7-review"
+          python3 qualification/mission_model_r7_review/review.py \
+            --archive r7-evidence/evidence/harness-mission-model-r7/20261206/r7-original-failed-critic.tar.gz \
+            --original-oracle r7-source/qualification/mission_model_r7/independent_oracle.py \
+            --out "$RUNNER_TEMP/r7-review"
+      - name: Preserve bounded original review proof in free job logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r7-review
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ['RDTE_EVIDENCE'])
+          files=sorted(p for p in root.rglob('*') if p.is_file()) if root.exists() else []
+          if not files:
+              print('R7R_NO_EVIDENCE')
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit('unbounded evidence')
+          buffer=io.BytesIO()
+          with tarfile.open(fileobj=buffer,mode='w') as archive:
+              for p in files:archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buffer.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit('compressed evidence over free log budget')
+          print('R7R_BUNDLE_BEGIN '+json.dumps({'sha256':hashlib.sha256(raw).hexdigest(),
+             'bytes':len(raw),'files':len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print('R7R_B64 '+encoded[i:i+240])
+          print('R7R_BUNDLE_END')
+          PY
