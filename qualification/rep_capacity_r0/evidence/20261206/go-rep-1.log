@@ -1,0 +1,21 @@
+=== RUN   TestFinalRequestBindingRejectsLateMutation
+=== RUN   TestFinalRequestBindingRejectsLateMutation/late-payload-change
+=== RUN   TestFinalRequestBindingRejectsLateMutation/new-template
+=== RUN   TestFinalRequestBindingRejectsLateMutation/new-model
+=== RUN   TestFinalRequestBindingRejectsLateMutation/stale-context-generation
+=== RUN   TestFinalRequestBindingRejectsLateMutation/wrong-total
+=== RUN   TestFinalRequestBindingRejectsLateMutation/absent-count-witness
+--- PASS: TestFinalRequestBindingRejectsLateMutation (0.00s)
+    --- PASS: TestFinalRequestBindingRejectsLateMutation/late-payload-change (0.00s)
+    --- PASS: TestFinalRequestBindingRejectsLateMutation/new-template (0.00s)
+    --- PASS: TestFinalRequestBindingRejectsLateMutation/new-model (0.00s)
+    --- PASS: TestFinalRequestBindingRejectsLateMutation/stale-context-generation (0.00s)
+    --- PASS: TestFinalRequestBindingRejectsLateMutation/wrong-total (0.00s)
+    --- PASS: TestFinalRequestBindingRejectsLateMutation/absent-count-witness (0.00s)
+=== RUN   TestUnknownStaleAndRestartedCapacityHold
+--- PASS: TestUnknownStaleAndRestartedCapacityHold (0.00s)
+=== RUN   TestRealCloseoutReopenAndSourceBoundSuccessor
+    binding_test.go:121: REAL_HMRC_COUNT_BINDING_CHECKPOINT_REOPEN=PASS; synthetic counts; native tokenizer=NOT_RUN; serving admission=NOT_GRANTED
+--- PASS: TestRealCloseoutReopenAndSourceBoundSuccessor (0.05s)
+PASS
+ok  	example.com/sempersupra/rep-capacity-r0	1.065s

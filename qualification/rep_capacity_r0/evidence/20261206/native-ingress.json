@@ -1,0 +1,771 @@
+{
+  "schema": "rep-capacity-native-ingress-r0",
+  "kind": "native-nginx-synthetic-backend",
+  "model_inference": false,
+  "nginx_version": "nginx version: nginx/1.24.0 (Ubuntu)\nbuilt with OpenSSL 3.0.13 30 Jan 2024\nTLS SNI support enabled\nconfigure arguments: --with-cc-opt='-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=/usr/src/nginx-1.24.0-2ubuntu7.21 -fPIC -Wdate-time -D_FORTIFY_SOURCE=3' --with-ld-opt='-Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -fPIC' --prefix=/usr/share/nginx --conf-path=/etc/nginx/nginx.conf --http-log-path=/var/log/nginx/access.log --error-log-path=stderr --lock-path=/var/lock/nginx.lock --pid-path=/run/nginx.pid --modules-path=/usr/lib/nginx/modules --http-client-body-temp-path=/var/lib/nginx/body --http-fastcgi-temp-path=/var/lib/nginx/fastcgi --http-proxy-temp-path=/var/lib/nginx/proxy --http-scgi-temp-path=/var/lib/nginx/scgi --http-uwsgi-temp-path=/var/lib/nginx/uwsgi --with-compat --with-debug --with-pcre-jit --with-http_ssl_module --with-http_stub_status_module --with-http_realip_module --with-http_auth_request_module --with-http_v2_module --with-http_dav_module --with-http_slice_module --with-threads --with-http_addition_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_secure_link_module --with-http_sub_module --with-mail_ssl_module --with-stream_ssl_module --with-stream_ssl_preread_module --with-stream_realip_module --with-http_geoip_module=dynamic --with-http_image_filter_module=dynamic --with-http_perl_module=dynamic --with-http_xslt_module=dynamic --with-mail=dynamic --with-stream=dynamic --with-stream_geoip_module=dynamic",
+  "nginx_sha256": "6fa7bcff852a5498e63940784fb42f1419e7a54ac4272ea470bec9c46f2fb254",
+  "cases": [
+    {
+      "rep": 1,
+      "arm": "client_abort_off",
+      "ignore_client_abort": "off",
+      "proxy_read_timeout": "6s",
+      "config_sha256": "69cd2b07e1b296871a8ae37232f24911e285fbf9f6494e2185982d50a1472ce8",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-4wf6runo/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-4wf6runo/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-4wf6runo/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:60019;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort off;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 6s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:46219;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 64879615648
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 64879636347
+        },
+        {
+          "kind": "client_closed",
+          "request_id": "driver",
+          "ns": 64879657023
+        },
+        {
+          "kind": "proxy_request_terminal_observed",
+          "request_id": "driver",
+          "ns": 64879735467
+        },
+        {
+          "kind": "begin",
+          "request_id": "peer0",
+          "ns": 64880191868
+        },
+        {
+          "kind": "end",
+          "request_id": "peer0",
+          "ns": 64880192926
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 64880392736
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 64880394585
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 64880408178
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 64880813474
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 64880814309
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 64880957742
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=first HTTP/1.1\" 499 0 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=peer0 HTTP/1.1\" 200 19 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:19 [notice] 2577#2577: using the \"epoll\" event method\n2026/12/06 04:32:19 [notice] 2577#2577: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:19 [notice] 2577#2577: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:19 [notice] 2577#2577: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:19 [notice] 2577#2577: start worker processes\n2026/12/06 04:32:19 [notice] 2577#2577: start worker process 2578\n2026/12/06 04:32:19 [notice] 2577#2577: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:19 [notice] 2578#2578: exiting\n2026/12/06 04:32:19 [notice] 2578#2578: exit\n2026/12/06 04:32:19 [notice] 2577#2577: signal 17 (SIGCHLD) received from 2578\n2026/12/06 04:32:19 [notice] 2577#2577: worker process 2578 exited with code 0\n2026/12/06 04:32:19 [notice] 2577#2577: exit\n"
+    },
+    {
+      "rep": 1,
+      "arm": "client_abort_on",
+      "ignore_client_abort": "on",
+      "proxy_read_timeout": "6s",
+      "config_sha256": "f07e1eb00c488c2c66706933863fac54cd3af0fdd3b8a9fec2d6e87c5b69ca92",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-kjhofuy4/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-kjhofuy4/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-kjhofuy4/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:57669;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort on;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 6s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:44449;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 65395481855
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 65395502299
+        },
+        {
+          "kind": "client_closed",
+          "request_id": "driver",
+          "ns": 65395522918
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 65395698526
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer1",
+          "ns": 65395822008
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer2",
+          "ns": 65395932327
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 65395933775
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 65395950884
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 65396393050
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 65396394168
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 65396592723
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 429
+        },
+        {
+          "id": "peer1",
+          "status": 429
+        },
+        {
+          "id": "peer2",
+          "status": 429
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=peer0 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=peer1 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=peer2 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=first HTTP/1.1\" 200 0 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:19 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:19 [notice] 2585#2585: using the \"epoll\" event method\n2026/12/06 04:32:19 [notice] 2585#2585: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:19 [notice] 2585#2585: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:19 [notice] 2585#2585: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:19 [notice] 2585#2585: start worker processes\n2026/12/06 04:32:19 [notice] 2585#2585: start worker process 2586\n2026/12/06 04:32:19 [error] 2586#2586: *6 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer0 HTTP/1.1\", host: \"127.0.0.1:57669\"\n2026/12/06 04:32:19 [error] 2586#2586: *7 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer1 HTTP/1.1\", host: \"127.0.0.1:57669\"\n2026/12/06 04:32:19 [error] 2586#2586: *8 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer2 HTTP/1.1\", host: \"127.0.0.1:57669\"\n2026/12/06 04:32:19 [notice] 2585#2585: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:19 [notice] 2586#2586: exiting\n2026/12/06 04:32:19 [notice] 2586#2586: exit\n2026/12/06 04:32:19 [notice] 2585#2585: signal 17 (SIGCHLD) received from 2586\n2026/12/06 04:32:19 [notice] 2585#2585: worker process 2586 exited with code 0\n2026/12/06 04:32:19 [notice] 2585#2585: exit\n"
+    },
+    {
+      "rep": 1,
+      "arm": "upstream_timeout_on",
+      "ignore_client_abort": "on",
+      "proxy_read_timeout": "1s",
+      "config_sha256": "2c2a1d278419d94b52a04ec2df42d328012803355af7aa182b7a7e1ea39f4fe6",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-khkv9km1/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-khkv9km1/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-khkv9km1/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:51405;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort on;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 1s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:35899;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 65911093492
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 65911127686
+        },
+        {
+          "kind": "proxy_timeout_observed",
+          "request_id": "driver",
+          "ns": 66912042517
+        },
+        {
+          "kind": "begin",
+          "request_id": "peer0",
+          "ns": 66912467411
+        },
+        {
+          "kind": "end",
+          "request_id": "peer0",
+          "ns": 66912468637
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 66912649671
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 66912651094
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 66912664143
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 66913149589
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 66913150448
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 66913285507
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "first_transport_status": 504,
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:20 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:20 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:20 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:21 +0000] \"GET /work?id=first HTTP/1.1\" 504 176 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:21 +0000] \"GET /work?id=peer0 HTTP/1.1\" 200 19 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:21 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:20 [notice] 2591#2591: using the \"epoll\" event method\n2026/12/06 04:32:20 [notice] 2591#2591: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:20 [notice] 2591#2591: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:20 [notice] 2591#2591: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:20 [notice] 2591#2591: start worker processes\n2026/12/06 04:32:20 [notice] 2591#2591: start worker process 2592\n2026/12/06 04:32:21 [error] 2592#2592: *4 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 127.0.0.1, server: fixture, request: \"GET /work?id=first HTTP/1.1\", upstream: \"http://127.0.0.1:35899/work?id=first\", host: \"fixture\"\n2026/12/06 04:32:21 [notice] 2591#2591: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:21 [notice] 2592#2592: exiting\n2026/12/06 04:32:21 [notice] 2592#2592: exit\n2026/12/06 04:32:21 [notice] 2591#2591: signal 17 (SIGCHLD) received from 2592\n2026/12/06 04:32:21 [notice] 2591#2591: worker process 2592 exited with code 0\n2026/12/06 04:32:21 [notice] 2591#2591: exit\n"
+    },
+    {
+      "rep": 2,
+      "arm": "client_abort_on",
+      "ignore_client_abort": "on",
+      "proxy_read_timeout": "6s",
+      "config_sha256": "c544d559467013dec1ab093bbecdcd8eead6e270da55aec8fce2ad291af1605f",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-ceyaoynt/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-ceyaoynt/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-ceyaoynt/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:41591;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort on;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 6s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:37491;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 67427788720
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 67427809352
+        },
+        {
+          "kind": "client_closed",
+          "request_id": "driver",
+          "ns": 67427828004
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 67427981633
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer1",
+          "ns": 67428124944
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer2",
+          "ns": 67428243916
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 67428245576
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 67428262835
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 67428683035
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 67428684309
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 67428855300
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 429
+        },
+        {
+          "id": "peer1",
+          "status": 429
+        },
+        {
+          "id": "peer2",
+          "status": 429
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /work?id=peer0 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /work?id=peer1 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /work?id=peer2 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /work?id=first HTTP/1.1\" 200 0 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:21 [notice] 2598#2598: using the \"epoll\" event method\n2026/12/06 04:32:21 [notice] 2598#2598: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:21 [notice] 2598#2598: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:21 [notice] 2598#2598: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:21 [notice] 2598#2598: start worker processes\n2026/12/06 04:32:21 [notice] 2598#2598: start worker process 2599\n2026/12/06 04:32:22 [error] 2599#2599: *6 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer0 HTTP/1.1\", host: \"127.0.0.1:41591\"\n2026/12/06 04:32:22 [error] 2599#2599: *7 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer1 HTTP/1.1\", host: \"127.0.0.1:41591\"\n2026/12/06 04:32:22 [error] 2599#2599: *8 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer2 HTTP/1.1\", host: \"127.0.0.1:41591\"\n2026/12/06 04:32:22 [notice] 2598#2598: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:22 [notice] 2599#2599: exiting\n2026/12/06 04:32:22 [notice] 2599#2599: exit\n2026/12/06 04:32:22 [notice] 2598#2598: signal 17 (SIGCHLD) received from 2599\n2026/12/06 04:32:22 [notice] 2598#2598: worker process 2599 exited with code 0\n2026/12/06 04:32:22 [notice] 2598#2598: exit\n"
+    },
+    {
+      "rep": 2,
+      "arm": "upstream_timeout_on",
+      "ignore_client_abort": "on",
+      "proxy_read_timeout": "1s",
+      "config_sha256": "6ba0b75c1fc1e651635cfd8552d3fe4a32e0386e1a9ced1299e515f29bb1103f",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-nk35dtfv/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-nk35dtfv/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-nk35dtfv/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:43439;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort on;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 1s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:41313;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 67943450059
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 67943486475
+        },
+        {
+          "kind": "proxy_timeout_observed",
+          "request_id": "driver",
+          "ns": 68944424352
+        },
+        {
+          "kind": "begin",
+          "request_id": "peer0",
+          "ns": 68944928859
+        },
+        {
+          "kind": "end",
+          "request_id": "peer0",
+          "ns": 68944929985
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 68945130253
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 68945131975
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 68945354458
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 68945873580
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 68945874555
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 68946034541
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "first_transport_status": 504,
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:22 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:23 +0000] \"GET /work?id=first HTTP/1.1\" 504 176 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:23 +0000] \"GET /work?id=peer0 HTTP/1.1\" 200 19 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:23 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:22 [notice] 2604#2604: using the \"epoll\" event method\n2026/12/06 04:32:22 [notice] 2604#2604: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:22 [notice] 2604#2604: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:22 [notice] 2604#2604: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:22 [notice] 2604#2604: start worker processes\n2026/12/06 04:32:22 [notice] 2604#2604: start worker process 2605\n2026/12/06 04:32:23 [error] 2605#2605: *4 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 127.0.0.1, server: fixture, request: \"GET /work?id=first HTTP/1.1\", upstream: \"http://127.0.0.1:41313/work?id=first\", host: \"fixture\"\n2026/12/06 04:32:23 [notice] 2604#2604: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:23 [notice] 2605#2605: exiting\n2026/12/06 04:32:23 [notice] 2605#2605: exit\n2026/12/06 04:32:23 [notice] 2604#2604: signal 17 (SIGCHLD) received from 2605\n2026/12/06 04:32:23 [notice] 2604#2604: worker process 2605 exited with code 0\n2026/12/06 04:32:23 [notice] 2604#2604: exit\n"
+    },
+    {
+      "rep": 2,
+      "arm": "client_abort_off",
+      "ignore_client_abort": "off",
+      "proxy_read_timeout": "6s",
+      "config_sha256": "fda0a0651685b72d6a2d9cdc07226bb796b18a7acb16684074f857ba03106510",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-_0q7ankj/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-_0q7ankj/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-_0q7ankj/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:36823;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort off;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 6s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:35205;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 69461813362
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 69461834719
+        },
+        {
+          "kind": "client_closed",
+          "request_id": "driver",
+          "ns": 69461855190
+        },
+        {
+          "kind": "proxy_request_terminal_observed",
+          "request_id": "driver",
+          "ns": 69461923033
+        },
+        {
+          "kind": "begin",
+          "request_id": "peer0",
+          "ns": 69462204882
+        },
+        {
+          "kind": "end",
+          "request_id": "peer0",
+          "ns": 69462205902
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 69462415205
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 69462417066
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 69462428409
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 69462896403
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 69462897126
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 69463064336
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /work?id=first HTTP/1.1\" 499 0 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /work?id=peer0 HTTP/1.1\" 200 19 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:24 [notice] 2611#2611: using the \"epoll\" event method\n2026/12/06 04:32:24 [notice] 2611#2611: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:24 [notice] 2611#2611: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:24 [notice] 2611#2611: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:24 [notice] 2611#2611: start worker processes\n2026/12/06 04:32:24 [notice] 2611#2611: start worker process 2612\n2026/12/06 04:32:24 [notice] 2611#2611: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:24 [notice] 2612#2612: exiting\n2026/12/06 04:32:24 [notice] 2612#2612: exit\n2026/12/06 04:32:24 [notice] 2611#2611: signal 17 (SIGCHLD) received from 2612\n2026/12/06 04:32:24 [notice] 2611#2611: worker process 2612 exited with code 0\n2026/12/06 04:32:24 [notice] 2611#2611: exit\n"
+    },
+    {
+      "rep": 3,
+      "arm": "upstream_timeout_on",
+      "ignore_client_abort": "on",
+      "proxy_read_timeout": "1s",
+      "config_sha256": "0b75b8afb97a1fc5101d43a36a0daf643c8c5f03cd8554eadc48419e9dafda23",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-qj8nn3f1/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-qj8nn3f1/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-qj8nn3f1/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:52287;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort on;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 1s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:37929;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 69978085636
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 69978111445
+        },
+        {
+          "kind": "proxy_timeout_observed",
+          "request_id": "driver",
+          "ns": 70978384185
+        },
+        {
+          "kind": "begin",
+          "request_id": "peer0",
+          "ns": 70979152226
+        },
+        {
+          "kind": "end",
+          "request_id": "peer0",
+          "ns": 70979153291
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 70979372380
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 70979374733
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 70979410082
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 70980079458
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 70980080533
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 70980275085
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "first_transport_status": 504,
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:24 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:25 +0000] \"GET /work?id=first HTTP/1.1\" 504 176 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:25 +0000] \"GET /work?id=peer0 HTTP/1.1\" 200 19 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:25 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:24 [notice] 2618#2618: using the \"epoll\" event method\n2026/12/06 04:32:24 [notice] 2618#2618: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:24 [notice] 2618#2618: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:24 [notice] 2618#2618: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:24 [notice] 2618#2618: start worker processes\n2026/12/06 04:32:24 [notice] 2618#2618: start worker process 2619\n2026/12/06 04:32:25 [error] 2619#2619: *4 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 127.0.0.1, server: fixture, request: \"GET /work?id=first HTTP/1.1\", upstream: \"http://127.0.0.1:37929/work?id=first\", host: \"fixture\"\n2026/12/06 04:32:25 [notice] 2618#2618: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:25 [notice] 2619#2619: exiting\n2026/12/06 04:32:25 [notice] 2619#2619: exit\n2026/12/06 04:32:25 [notice] 2618#2618: signal 17 (SIGCHLD) received from 2619\n2026/12/06 04:32:25 [notice] 2618#2618: worker process 2619 exited with code 0\n2026/12/06 04:32:25 [notice] 2618#2618: exit\n"
+    },
+    {
+      "rep": 3,
+      "arm": "client_abort_off",
+      "ignore_client_abort": "off",
+      "proxy_read_timeout": "6s",
+      "config_sha256": "d688ecf2df7d33ff83809239accd88970846daa6181101e9555a82bffdaa0073",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-qmovpvqj/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-qmovpvqj/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-qmovpvqj/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:41827;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort off;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 6s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:34249;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 71496285285
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 71496307855
+        },
+        {
+          "kind": "client_closed",
+          "request_id": "driver",
+          "ns": 71496328377
+        },
+        {
+          "kind": "proxy_request_terminal_observed",
+          "request_id": "driver",
+          "ns": 71496403209
+        },
+        {
+          "kind": "begin",
+          "request_id": "peer0",
+          "ns": 71496672008
+        },
+        {
+          "kind": "end",
+          "request_id": "peer0",
+          "ns": 71496673008
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 71496889040
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 71496891148
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 71496912308
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 71497362622
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 71497363256
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 71497527930
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 200
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=first HTTP/1.1\" 499 0 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=peer0 HTTP/1.1\" 200 19 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:26 [notice] 2626#2626: using the \"epoll\" event method\n2026/12/06 04:32:26 [notice] 2626#2626: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:26 [notice] 2626#2626: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:26 [notice] 2626#2626: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:26 [notice] 2626#2626: start worker processes\n2026/12/06 04:32:26 [notice] 2626#2626: start worker process 2627\n2026/12/06 04:32:26 [notice] 2626#2626: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:26 [notice] 2627#2627: exiting\n2026/12/06 04:32:26 [notice] 2627#2627: exit\n2026/12/06 04:32:26 [notice] 2626#2626: signal 17 (SIGCHLD) received from 2627\n2026/12/06 04:32:26 [notice] 2626#2626: worker process 2627 exited with code 0\n2026/12/06 04:32:26 [notice] 2626#2626: exit\n"
+    },
+    {
+      "rep": 3,
+      "arm": "client_abort_on",
+      "ignore_client_abort": "on",
+      "proxy_read_timeout": "6s",
+      "config_sha256": "93a589b3e3c2f061da6657eb1b5a0ceefbb75d064d96f95bce08e285e2575d2c",
+      "config": "\ndaemon off;\nworker_processes 1;\npid /tmp/rep-capacity-nginx-i1vl9plm/nginx.pid;\nerror_log /tmp/rep-capacity-nginx-i1vl9plm/error.log notice;\nevents { worker_connections 64; }\nhttp {\n    access_log /tmp/rep-capacity-nginx-i1vl9plm/access.log;\n    limit_conn_zone $server_name zone=one:32k;\n    server {\n        listen 127.0.0.1:38457;\n        server_name fixture;\n        location = /ready { return 200 'ready'; }\n        location = /work {\n            limit_conn one 1;\n            limit_conn_status 429;\n            proxy_ignore_client_abort on;\n            proxy_connect_timeout 1s;\n            proxy_send_timeout 2s;\n            proxy_read_timeout 6s;\n            proxy_buffering off;\n            proxy_pass http://127.0.0.1:42327;\n        }\n    }\n}\n",
+      "events": [
+        {
+          "kind": "begin",
+          "request_id": "first",
+          "ns": 72012430685
+        },
+        {
+          "kind": "first_observed_running",
+          "request_id": "driver",
+          "ns": 72012450363
+        },
+        {
+          "kind": "client_closed",
+          "request_id": "driver",
+          "ns": 72012467483
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer0",
+          "ns": 72012650916
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer1",
+          "ns": 72012773086
+        },
+        {
+          "kind": "peer_response_observed",
+          "request_id": "peer2",
+          "ns": 72012883195
+        },
+        {
+          "kind": "release_first",
+          "request_id": "driver",
+          "ns": 72012884573
+        },
+        {
+          "kind": "end",
+          "request_id": "first",
+          "ns": 72012908574
+        },
+        {
+          "kind": "begin",
+          "request_id": "after",
+          "ns": 72013419890
+        },
+        {
+          "kind": "end",
+          "request_id": "after",
+          "ns": 72013420928
+        },
+        {
+          "kind": "after_response_observed",
+          "request_id": "driver",
+          "ns": 72013599610
+        }
+      ],
+      "probe_statuses": [
+        {
+          "id": "peer0",
+          "status": 429
+        },
+        {
+          "id": "peer1",
+          "status": 429
+        },
+        {
+          "id": "peer2",
+          "status": 429
+        }
+      ],
+      "error": null,
+      "preflight_statuses": [
+        200,
+        200
+      ],
+      "backend_running_before_release": true,
+      "after_terminal_status": 200,
+      "access_log": "127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /ready HTTP/1.1\" 200 5 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=peer0 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=peer1 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=peer2 HTTP/1.1\" 429 178 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=first HTTP/1.1\" 200 0 \"-\" \"-\"\n127.0.0.1 - - [06/Dec/2026:04:32:26 +0000] \"GET /work?id=after HTTP/1.1\" 200 19 \"-\" \"-\"\n",
+      "error_log": "2026/12/06 04:32:26 [notice] 2633#2633: using the \"epoll\" event method\n2026/12/06 04:32:26 [notice] 2633#2633: nginx/1.24.0 (Ubuntu)\n2026/12/06 04:32:26 [notice] 2633#2633: OS: Linux 7.0.0-1018-aws\n2026/12/06 04:32:26 [notice] 2633#2633: getrlimit(RLIMIT_NOFILE): 65536:65536\n2026/12/06 04:32:26 [notice] 2633#2633: start worker processes\n2026/12/06 04:32:26 [notice] 2633#2633: start worker process 2634\n2026/12/06 04:32:26 [error] 2634#2634: *6 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer0 HTTP/1.1\", host: \"127.0.0.1:38457\"\n2026/12/06 04:32:26 [error] 2634#2634: *7 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer1 HTTP/1.1\", host: \"127.0.0.1:38457\"\n2026/12/06 04:32:26 [error] 2634#2634: *8 limiting connections by zone \"one\", client: 127.0.0.1, server: fixture, request: \"GET /work?id=peer2 HTTP/1.1\", host: \"127.0.0.1:38457\"\n2026/12/06 04:32:26 [notice] 2633#2633: signal 15 (SIGTERM) received from 2573, exiting\n2026/12/06 04:32:26 [notice] 2634#2634: exiting\n2026/12/06 04:32:26 [notice] 2634#2634: exit\n2026/12/06 04:32:26 [notice] 2633#2633: signal 17 (SIGCHLD) received from 2634\n2026/12/06 04:32:26 [notice] 2633#2633: worker process 2634 exited with code 0\n2026/12/06 04:32:26 [notice] 2633#2633: exit\n"
+    }
+  ]
+}

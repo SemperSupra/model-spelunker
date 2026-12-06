@@ -1,0 +1,86 @@
+{
+  "claim": "rep-capacity-r0-integration-20261206",
+  "evidence_scope": "native software mechanism and synthetic backend; no model inference or operational acceptance",
+  "candidate": "5f8394e766b31d60ccb4b358bf9e5085013cdd5d",
+  "base": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "tested_merge": "79bbae9712a66352ef69767c0c89b7e80bf3bed2",
+  "candidate_to_tested_merge_changed_files": 0,
+  "run_id": 47608669273,
+  "run_url": "https://github.com/SemperSupra/model-spelunker/actions/runs/47608669273",
+  "jobs": {
+    "native": 145953059475,
+    "source_binding": 145953059649
+  },
+  "artifacts": {
+    "native": {
+      "id": 15970526727,
+      "file": "native-ingress.zip"
+    },
+    "source_binding": {
+      "id": 15969922502,
+      "file": "source-binding.zip"
+    }
+  },
+  "original_files": {
+    "native-ingress.json": {
+      "size": 42031,
+      "sha256": "90bb3e67a03a1dfdd0fbe458da62b3b7693f8946b44a98a4b8427e96aec3e6ec",
+      "git_blob": "df9da26534f511579bbf090b90846867a63aab99"
+    },
+    "native-verdict.json": {
+      "size": 1906,
+      "sha256": "6e819ed35022714b1342f03fca21ec1a965ce5d3fed3e4cf5e9a13aaf0b9f15f",
+      "git_blob": "cb8cef8f06d079fd6c5837b7d40684e0926e397c"
+    },
+    "go-rep-1.log": {
+      "size": 1458,
+      "sha256": "fda8c2587ca335af9dd2688845f6bb228424cba1e31438e722c970913a20570d",
+      "git_blob": "433061235da86d23d1b78fc765fd79a51e18a6e5"
+    },
+    "go-rep-2.log": {
+      "size": 1458,
+      "sha256": "ad0f31436457170dc9275550b220ec38703f81f1abbfc8388d0131898e8d4de1",
+      "git_blob": "966e8de5f894b2b37ed2e0bb3ac2a679258a6f79"
+    },
+    "go-rep-3.log": {
+      "size": 1458,
+      "sha256": "27d74755bc1b8594a13d936b09100fa70f226bdf0cf705cb8795596662cfb6e5",
+      "git_blob": "ea25ee598129ff7c399ad0bcffb31d593c9c8f8a"
+    },
+    "native-ingress.zip": {
+      "size": 5359,
+      "sha256": "4f5bb72ee74663d5a93f8f9c870789fa58801e41a48cc5a027c8dc7b336a6d70",
+      "git_blob": "93588d3846acdac2b04b51b98dbabf217c9d2172"
+    },
+    "source-binding.zip": {
+      "size": 1604,
+      "sha256": "a9418482870743fdc48c27b4eccd8c1def2a49b6f8e6165b4a801870929c2380",
+      "git_blob": "e2e2ab54cada3a27feafd6913e8ca47779f5b7e0"
+    }
+  },
+  "checks": {
+    "source_reps": 3,
+    "source_test_and_subtest_pass_observations": 27,
+    "native_cases": 9,
+    "oracle_mutation_rejections": 9,
+    "archive_sha256": "matched_provider_metadata",
+    "native_replay": "passed",
+    "independent_peer_replay": "pending"
+  },
+  "result": {
+    "abort_off_backend_overlap": 3,
+    "abort_on_within_timeout_backend_overlap": 0,
+    "timeout_on_backend_overlap": 3,
+    "each_arm_reps": 3,
+    "backend_capacity_guarantee": "HOLD",
+    "model_goodput": "NOT_RUN"
+  },
+  "limitations": [
+    "Synthetic token counts prove consistency only",
+    "Caller witnesses are not production authentication",
+    "Native nginx distribution binary recorded; not source-pinned build",
+    "Single-host filesystem journal/lease, not distributed fencing",
+    "No native reasoning harness or model inference",
+    "Finite repeated mechanism observations, not statistical task-quality qualification"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "scope": "native-nginx-synthetic-backend-only",
+  "cases": [
+    {
+      "rep": 1,
+      "arm": "client_abort_off",
+      "max_backend_active": 2,
+      "backend_oversubscription_observed": true
+    },
+    {
+      "rep": 1,
+      "arm": "client_abort_on",
+      "max_backend_active": 1,
+      "backend_oversubscription_observed": false
+    },
+    {
+      "rep": 1,
+      "arm": "upstream_timeout_on",
+      "max_backend_active": 2,
+      "backend_oversubscription_observed": true
+    },
+    {
+      "rep": 2,
+      "arm": "client_abort_on",
+      "max_backend_active": 1,
+      "backend_oversubscription_observed": false
+    },
+    {
+      "rep": 2,
+      "arm": "upstream_timeout_on",
+      "max_backend_active": 2,
+      "backend_oversubscription_observed": true
+    },
+    {
+      "rep": 2,
+      "arm": "client_abort_off",
+      "max_backend_active": 2,
+      "backend_oversubscription_observed": true
+    },
+    {
+      "rep": 3,
+      "arm": "upstream_timeout_on",
+      "max_backend_active": 2,
+      "backend_oversubscription_observed": true
+    },
+    {
+      "rep": 3,
+      "arm": "client_abort_off",
+      "max_backend_active": 2,
+      "backend_oversubscription_observed": true
+    },
+    {
+      "rep": 3,
+      "arm": "client_abort_on",
+      "max_backend_active": 1,
+      "backend_oversubscription_observed": false
+    }
+  ],
+  "native_ingress_alone_guarantees_backend_capacity": false,
+  "disposition": "HOLD_FOR_GENERAL_BACKEND_CAPACITY_GUARANTEE",
+  "model_goodput": "NOT_RUN",
+  "rejected_mutations": [
+    "wrong-native-status",
+    "missing-backend-terminal",
+    "duplicate-rep-replacing-arm",
+    "false-inference-claim",
+    "contradictory-running-witness",
+    "duplicate-start",
+    "altered-native-config",
+    "peer-before-proxy-terminal",
+    "unaccounted-backend-work"
+  ],
+  "source_receipt_sha256": "90bb3e67a03a1dfdd0fbe458da62b3b7693f8946b44a98a4b8427e96aec3e6ec"
+}
