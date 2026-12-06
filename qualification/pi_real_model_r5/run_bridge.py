@@ -122,14 +122,28 @@ def main():
                         evidence["denied"].append({"reason":"native-count-error","status":503,"error":type(e).__name__})
                         self.respond(503,"unknown token count");return
                     request_max=obj.get("max_tokens") or obj.get("max_completion_tokens") or 16
-                    if type(request_max)!=int or request_max<1 or count+request_max+64>cap:
+                    # Native engine/template token count is authoritative for
+                    # this exact tiny model. A 64-token reconciliation reserve
+                    # and the reported n_ctx bound every admitted generation.
+                    room=cap-count-64
+                    if type(request_max)!=int or request_max<1 or room<8 or request_max>room:
                         evidence["denied"].append({"reason":"native-over-cap","status":413,"tokens":count})
                         self.respond(413,"native context budget exceeded");return
+                    effective=dict(obj)
+                    budget_key=None
+                    if request_max==1 and obj.get("max_completion_tokens")==1:
+                        # Correct the source-confirmed Pi fixed 4096-token
+                        # reserve bug in this PUBLIC EXPERIMENT only. Do not
+                        # overstate the model's real context window.
+                        budget_key="max_completion_tokens"
+                        effective[budget_key]=min(64,room)
+                    if budget_key is not None and effective[budget_key]<8:
+                        self.respond(413,"no safe answer headroom");return
                     if not lock.acquire(blocking=False):
                         evidence["denied"].append({"reason":"busy","status":429})
                         self.respond(429,"busy");return
                     try:
-                        status,backend_data,kind=api(model_port,"/v1/chat/completions",obj,timeout=40)
+                        status,backend_data,kind=api(model_port,"/v1/chat/completions",effective,timeout=40)
                         if status!=200:raise RuntimeError("model backend rejected Pi request")
                         # Follow-up same-message control is separate inference:
                         # its native usage can be compared, not misattributed to
@@ -141,6 +155,12 @@ def main():
                         answers=usage_json.get("choices",[]) if isinstance(usage_json,dict) else []
                         follow_content=(answers[0].get("message",{}) or {}).get("content") if answers else None
                         evidence["received"].append({"raw_sha256":sha(raw),"bytes":len(raw),"native_count":count,
+                                     "original_max_completion_tokens":obj.get("max_completion_tokens"),
+                                     "forwarded_max_completion_tokens":effective.get("max_completion_tokens"),
+                                     "budget_adaptation_field":budget_key,
+                                     "native_room_after_reserve":room,
+                                     "forwarded_sha256":sha(json.dumps(effective,sort_keys=True,ensure_ascii=False).encode()),
+                                     "original_messages_equal_forwarded":effective.get("messages")==msgs,
                                      "backend_stream_delta_chars":len(streamed),
                                      "backend_stream_delta_sha256":sha(streamed.encode()),
                                      "same_messages_followup_content_chars":len(follow_content) if isinstance(follow_content,str) else None,
@@ -220,6 +240,13 @@ def main():
             if len(evidence["received"])!=before:raise AssertionError("negative controls reached model")
             if len(evidence["received"])!=3 or any(r["same_messages_usage_diff"]!=0 for r in evidence["received"]):
                 raise AssertionError("real native count != same-message model prompt usage")
+            if any(r["original_max_completion_tokens"]!=1 or
+                   r["forwarded_max_completion_tokens"]!=64 or
+                   r["budget_adaptation_field"]!="max_completion_tokens" or
+                   r["native_room_after_reserve"]<64 or
+                   r["original_messages_equal_forwarded"] is not True
+                   for r in evidence["received"]):
+                raise AssertionError("native count-bound intervention drifted from exact one-field trial")
             evidence["transport_passed"]=True
             evidence["backend_text_present"]=all(r["backend_stream_delta_chars"]>0 for r in evidence["received"])
             evidence["client_answer_present"]=all(c["stdout_chars"]>0 for c in evidence["cases"])
