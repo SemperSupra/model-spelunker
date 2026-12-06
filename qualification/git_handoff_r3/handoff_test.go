@@ -112,6 +112,7 @@ func TestGitRepHandoffR3(t *testing.T) {
   aState.Accepted=[]string{"accepted-task-1"}
   aState.Pending=[]string{effectID}
   if err:=verify(aState,1);err!=nil{t.Fatal(err)}
+  write(t,a,aState)
   committedA:=commitState(t,a,"actor-A: accepted work and unresolved effect")
   mustGit(t,a,"push","-q","origin","HEAD:main")
 
@@ -122,6 +123,7 @@ func TestGitRepHandoffR3(t *testing.T) {
   bState.Generation=2
   bState.Accepted=[]string{"contradictory-stale-task"}
   if err:=verify(bState,1);err!=nil{t.Fatal(err)}
+  write(t,b,bState)
   commitState(t,b,"actor-B: stale competing writer")
   rejected,err:=git(b,"push","origin","HEAD:main")
   if err==nil || !(strings.Contains(rejected,"rejected")||strings.Contains(rejected,"fetch first")) {
