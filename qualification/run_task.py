@@ -97,13 +97,39 @@ def observed_resources() -> dict[str, object]:
 
 def tree_digest(root: Path) -> str:
     hasher = hashlib.sha256()
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+    for path in sorted(p for p in root.rglob("*") if p.is_file() or p.is_symlink()):
         relative = path.relative_to(root).as_posix().encode("utf-8")
         hasher.update(relative)
         hasher.update(b"\0")
-        hasher.update(path.read_bytes())
+        # Never follow candidate-authored links outside the disposable
+        # workspace while generating evidence or digesting a task package.
+        if path.is_symlink():
+            hasher.update(b"SYMLINK\0")
+            hasher.update(os.readlink(path).encode("utf-8", errors="surrogateescape"))
+        else:
+            hasher.update(path.read_bytes())
         hasher.update(b"\0")
     return "sha256:" + hasher.hexdigest()
+
+
+def workspace_file_manifest(root: Path) -> dict[str, str]:
+    """Record actual candidate/validator file effects; never follow symlinks."""
+    result: dict[str, str] = {}
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            result[relative] = "SYMLINK:" + sha256_bytes(
+                os.readlink(path).encode("utf-8", errors="surrogateescape")
+            )
+        elif path.is_file():
+            result[relative] = sha256_bytes(path.read_bytes())
+        elif not path.is_dir():
+            result[relative] = "SPECIAL"
+    return result
+
+
+def changed_workspace_files(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    return sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
 
 
 def snapshot_allowed_outputs(
@@ -841,6 +867,11 @@ def main() -> int:
         default=None,
         help="Optional wall-seconds timeout override for expanded horizon evaluation.",
     )
+    parser.add_argument(
+        "--strict-write-scope",
+        action="store_true",
+        help="Fail closed on any candidate workspace file mutation outside the task's exact allowed_write_paths and on verifier-induced workspace changes. Opt-in to preserve historical runs.",
+    )
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
 
@@ -877,6 +908,7 @@ def main() -> int:
         workdir = Path(temp) / "work"
         shutil.copytree(args.task_dir / task["fixture"], workdir)
         initial_tree_digest = tree_digest(workdir)
+        initial_manifest = workspace_file_manifest(workdir) if args.strict_write_scope else None
 
         started = time.monotonic()
         if sanitize_candidate_env is not None:
@@ -919,6 +951,21 @@ def main() -> int:
             timeout=timeout,
             env=candidate_env,
         )
+        # Candidate evidence MUST be frozen before verifier execution.
+        # Python import-based verifiers may create __pycache__ in workdir.
+        candidate_final_tree_digest = tree_digest(workdir)
+        state_changed = candidate_final_tree_digest != initial_tree_digest
+        scope_violations: list[str] = []
+        verifier_workspace_changed: list[str] = []
+        candidate_manifest: dict[str, str] | None = None
+        if initial_manifest is not None:
+            candidate_manifest = workspace_file_manifest(workdir)
+            mutated = changed_workspace_files(initial_manifest, candidate_manifest)
+            allowed_set = set(task.get("allowed_write_paths") or [])
+            scope_violations = [
+                p for p in mutated
+                if p not in allowed_set or candidate_manifest.get(p, "").startswith("SYMLINK:")
+            ]
         if candidate_env.get("MODEL_SPELUNKER_PUBLIC_DIAGNOSTICS") == "1":
             print(
                 "MODEL_SPELUNKER_PUBLIC_STDOUT_TAIL="
@@ -931,6 +978,11 @@ def main() -> int:
                 flush=True,
             )
 
+        # Strict mode stops verifier-created bytecode from contaminating the
+        # candidate's file effect, while separately observing validator writes.
+        verifier_env = dict(os.environ) if args.strict_write_scope else None
+        if verifier_env is not None:
+            verifier_env["PYTHONDONTWRITEBYTECODE"] = "1"
         verifier = subprocess.run(
             [sys.executable, str(args.task_dir / task["verifier"]), str(workdir)],
             text=True,
@@ -938,16 +990,23 @@ def main() -> int:
             check=False,
             encoding="utf-8",
             errors="replace",
+            env=verifier_env,
         )
         wall_seconds = time.monotonic() - started
+        if candidate_manifest is not None:
+            verifier_manifest = workspace_file_manifest(workdir)
+            verifier_workspace_changed = changed_workspace_files(
+                candidate_manifest, verifier_manifest
+            )
 
-        final_tree_digest = tree_digest(workdir)
-        state_changed = final_tree_digest != initial_tree_digest
-        validator_error = verifier.returncode not in {0, 1}
+        final_tree_digest = candidate_final_tree_digest
+        validator_error = verifier.returncode not in {0, 1} or bool(verifier_workspace_changed)
         artifact_valid = verifier.returncode == 0
+        scope_valid = not scope_violations
         candidate_completed = candidate_exit == 0 and not timed_out
         within_wall_budget = not timed_out
-        admitted_completion = artifact_valid and candidate_completed and within_wall_budget
+        admitted_completion = (artifact_valid and candidate_completed and within_wall_budget
+                               and scope_valid and not validator_error)
         success = admitted_completion
         provider_rounds = provider_observations(stdout)
         if not provider_rounds and (candidate.get("harness") or {}).get("name") == "goose":
@@ -959,6 +1018,8 @@ def main() -> int:
             failure_class = "timeout"
         elif candidate_exit != 0:
             failure_class = "candidate-error"
+        elif not scope_valid:
+            failure_class = "candidate-scope-violation"
         elif verifier.returncode != 0 and engine_error:
             failure_class = "candidate-error-event"
         elif verifier.returncode != 0:
@@ -1014,6 +1075,12 @@ def main() -> int:
             "verifier_stderr_sha256": sha256_bytes(verifier.stderr.encode("utf-8")),
             "initial_tree_digest": initial_tree_digest,
             "final_tree_digest": final_tree_digest,
+            "scope_policy": "strict" if args.strict_write_scope else "historical",
+            "candidate_scope_valid": scope_valid,
+            "candidate_unauthorized_paths_count": len(scope_violations),
+            "candidate_unauthorized_path_digest": canonical_json_digest(scope_violations),
+            "verifier_modified_workspace_count": len(verifier_workspace_changed),
+            "verifier_changed_paths_digest": canonical_json_digest(verifier_workspace_changed),
         }
 
         diagnostics = {
@@ -1021,6 +1088,12 @@ def main() -> int:
             "candidate_completed": candidate_completed,
             "within_wall_budget": within_wall_budget,
             "admitted_completion": admitted_completion,
+            "strict_write_scope": args.strict_write_scope,
+            "candidate_scope_valid": scope_valid,
+            "candidate_unauthorized_path_count": len(scope_violations),
+            "candidate_unauthorized_path_digest": canonical_json_digest(scope_violations),
+            "verifier_modified_workspace_count": len(verifier_workspace_changed),
+            "verifier_changed_path_digest": canonical_json_digest(verifier_workspace_changed),
             "candidate_stdout_chars": len(stdout),
             "candidate_stderr_chars": len(stderr),
             "candidate_stdout_tail": stdout[-8192:],
