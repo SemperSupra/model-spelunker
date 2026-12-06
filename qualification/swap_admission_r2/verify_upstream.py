@@ -14,9 +14,7 @@ EXPECTED = {
     "internal/server/server.go": "3b43d1ec34a17435f8cc48db3f45fdb5a61b6b1c",
     "internal/server/concurrency.go": "8b61c93daa280410ac980d0067fb6dcd457490ae",
     "internal/server/inflight.go": "40f8c5da631b254fee376b62ba5aaacea3194d22",
-    "internal/server/props.go": "5c1bf210-invalid-temporary",
 }
-EXPECTED.pop("internal/server/props.go")
 
 def git_blob(data):
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
@@ -27,6 +25,8 @@ def assess(server: str, limiter: str, inflight: str):
     upstream = routes.split("upstreamChain := apiChain.Append(", 1)[1].split("mux.Handle(\"/upstream/", 1)[0]
     if "CreateConcurrencyLimitMiddleware(s.cfg.GlobalConcurrencyLimit)" not in model:
         raise ValueError("model-dispatched concurrency limit absent")
+    if "modelChain := chain.New(modelMWs...)" not in routes:
+        raise ValueError("model chain composition changed")
     if "modelChain.Then(dispatch)" not in routes:
         raise ValueError("model-dispatched handler not bound")
     if "CreateConcurrencyLimitMiddleware" in upstream:
