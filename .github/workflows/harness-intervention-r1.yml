@@ -1,0 +1,152 @@
+name: Harness intervention boundary R1
+on:
+  pull_request:
+    paths:
+      - 'qualification/pi_intervention_r1/**'
+      - 'qualification/triz_doe_routing_v5/entrypoint_probe.py'
+      - 'qualification/triz_doe_routing_v5/independent_entrypoint_probe.py'
+      - 'qualification/triz_doe_routing_v5/ENTRYPOINT_PROBE.md'
+      - '.github/workflows/harness-intervention-r1.yml'
+permissions:
+  contents: read
+concurrency:
+  group: harness-intervention-r1-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  direct:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch unchanged public donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a534ea4a0f09832ce08722a2da35145af4b15945
+          path: donor
+          persist-credentials: false
+      - name: Hydrate exact four donor files
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib
+          files = {
+              'qualification/triz_doe_routing_v5/hostroute.py':'17f557b2d2b64aa9f15fe02994d7b265a06c88fa',
+              'qualification/triz_doe_tools_v4/tasks.py':'2ada385279a8d1950d661d3a45edfc4f7c78a0e8',
+              'qualification/triz_doe_tools_v4/ops.py':'5c8fee49afb64312c230aae095d317edaee0d95f',
+              'qualification/triz_doe_tools_v4/oracle.py':'ce61b8cb4b3e056d11f7c23c7aa510ba5bcb5d80',
+          }
+          for name, expected in files.items():
+              raw = (pathlib.Path('donor') / name).read_bytes()
+              if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() != expected:
+                  raise SystemExit('donor blob mismatch: '+name)
+              target=pathlib.Path(name);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
+          print('Four exact public donor blobs verified')
+          PY
+      - name: Prepare syscall observer
+        run: |
+          if ! command -v strace >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends strace
+          fi
+          python3 --version
+          strace --version | head -1
+      - name: Observe and independently verify direct entrypoint
+        run: |
+          python3 qualification/triz_doe_routing_v5/independent_entrypoint_probe.py \
+            --candidate qualification/triz_doe_routing_v5/entrypoint_probe.py \
+            --evidence "$RUNNER_TEMP/entrypoint-evidence"
+      - name: Retain compressed evidence in free job logs
+        if: always()
+        env:
+          EVIDENCE_DIR: ${{ runner.temp }}/entrypoint-evidence
+        run: |
+          python3 - <<'PYCODE'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ['EVIDENCE_DIR'])
+          files=sorted(p for p in root.rglob('*') if p.is_file()) if root.exists() else []
+          if not files:
+              print('RDTE_EVIDENCE_UNAVAILABLE: no evidence files')
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>8*1024*1024:
+              raise SystemExit('evidence exceeds bounded log allowance')
+          stream=io.BytesIO()
+          with tarfile.open(fileobj=stream,mode='w') as archive:
+              for p in files: archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(stream.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>1024*1024: raise SystemExit('compressed evidence exceeds log allowance')
+          print('RDTE_BUNDLE_BEGIN '+json.dumps({'name':'direct-entrypoint-r1','sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'files':len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240): print('RDTE_B64 '+encoded[i:i+240])
+          print('RDTE_BUNDLE_END')
+          PYCODE
+
+  pi:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install locked public Pi package
+        run: |
+          mkdir -p "$RUNNER_TEMP/pi-install" "$RUNNER_TEMP/pi-evidence"
+          cp qualification/pi_intervention_r1/package.json qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/pi-install/"
+          npm ci --prefix "$RUNNER_TEMP/pi-install" --ignore-scripts --no-audit --no-fund
+          node --version
+          npm --version
+          "$RUNNER_TEMP/pi-install/node_modules/.bin/pi" --version
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          lock=json.loads((root/'pi-install/package-lock.json').read_text())
+          package=lock['packages']['node_modules/@earendil-works/pi-coding-agent']
+          expected='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          if package['version']!='1.6.0' or package['integrity']!=expected:
+              raise SystemExit('Pi package identity drift')
+          receipt={'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                   'package':'@earendil-works/pi-coding-agent','version':package['version'],
+                   'integrity':package['integrity'],'node':subprocess.check_output(['node','--version'],text=True).strip(),
+                   'lock_sha256':hashlib.sha256((root/'pi-install/package-lock.json').read_bytes()).hexdigest()}
+          (root/'pi-evidence/package-identity.json').write_text(json.dumps(receipt,indent=2))
+          print(json.dumps(receipt))
+          PY
+      - name: Run native input and guarded failure reps
+        run: |
+          python3 qualification/pi_intervention_r1/run_pi.py \
+            --pi "$RUNNER_TEMP/pi-install/node_modules/.bin/pi" \
+            --out "$RUNNER_TEMP/pi-evidence" --reps 3 --guarded
+      - name: Independently judge raw observations and critic controls
+        run: |
+          python3 qualification/pi_intervention_r1/verify_pi.py \
+            --receipt "$RUNNER_TEMP/pi-evidence/observations.json" \
+            --expectations "$RUNNER_TEMP/pi-evidence/expectations.json" \
+            --output "$RUNNER_TEMP/pi-evidence/independent-verdict.json"
+      - name: Retain compressed evidence in free job logs
+        if: always()
+        env:
+          EVIDENCE_DIR: ${{ runner.temp }}/pi-evidence
+        run: |
+          python3 - <<'PYCODE'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ['EVIDENCE_DIR'])
+          files=sorted(p for p in root.rglob('*') if p.is_file()) if root.exists() else []
+          if not files:
+              print('RDTE_EVIDENCE_UNAVAILABLE: no evidence files')
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>8*1024*1024:
+              raise SystemExit('evidence exceeds bounded log allowance')
+          stream=io.BytesIO()
+          with tarfile.open(fileobj=stream,mode='w') as archive:
+              for p in files: archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(stream.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>1024*1024: raise SystemExit('compressed evidence exceeds log allowance')
+          print('RDTE_BUNDLE_BEGIN '+json.dumps({'name':'pi-intervention-r1','sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'files':len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240): print('RDTE_B64 '+encoded[i:i+240])
+          print('RDTE_BUNDLE_END')
+          PYCODE
