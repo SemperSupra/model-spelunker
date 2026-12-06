@@ -37,6 +37,20 @@ class NativeDailyQuota(unittest.TestCase):
         r=extract_free_model_daily(reply(used=50,limit=50,remaining=0),observed_at=NOW)
         self.assertEqual(r["remaining"],0)
         self.assertFalse(r["authorizes_inference"])
+    def test_provider_observed_overlimit_is_exhausted_not_malformed(self):
+        # Official provider docs include used>limit; remaining floors at 0.
+        observed=extract_free_model_daily(
+            reply(used=1004,limit=1000,remaining=0),observed_at=NOW)
+        self.assertEqual(observed["used"],1004)
+        self.assertEqual(observed["remaining"],0)
+        self.assertFalse(observed["authorizes_inference"])
+        with self.assertRaises(QuotaObservationHold):
+            extract_free_model_daily(
+                reply(used=1004,limit=1000,remaining=1),observed_at=NOW)
+        with self.assertRaises(QuotaObservationHold):
+            extract_free_model_daily(
+                reply(used=1004,limit=1000,remaining=1000),observed_at=NOW)
+
     def test_incomplete_or_missing_counter_is_hold(self):
         for value in (None, {}, {"used":0,"limit":50},
                        {"used":0,"limit":50,"remaining":False},
@@ -46,7 +60,7 @@ class NativeDailyQuota(unittest.TestCase):
             with self.assertRaises(QuotaObservationHold):
                 extract_free_model_daily(x,observed_at=NOW)
     def test_corrupted_balances_held(self):
-        for used,limit,remaining in ((50,50,1),(51,50,0),(0,0,0),(-1,50,51),
+        for used,limit,remaining in ((50,50,1),(51,50,1),(0,0,0),(-1,50,51),
                                        (0,-1,50),(5,50,-1),(0,50,51)):
             with self.assertRaises(QuotaObservationHold):
                 extract_free_model_daily(reply(used=used,limit=limit,remaining=remaining),

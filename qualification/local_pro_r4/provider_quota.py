@@ -34,9 +34,11 @@ def extract_free_model_daily(
         if type(value) is not int or value < 0:
             raise QuotaObservationHold("FREE_MODEL_COUNTER_INVALID_"+key.upper())
         counts[key] = value
-    if counts["limit"] <= 0 or counts["used"] > counts["limit"] or (
-        counts["remaining"] > counts["limit"]
-        or counts["used"] + counts["remaining"] != counts["limit"]
+    # Provider usage can exceed the tier ceiling (official Limits example
+    # reports used=1004 against limit=1000). Remaining is floored at zero.
+    # This still records exhausted capacity and NEVER authorizes inference.
+    if counts["limit"] <= 0 or counts["remaining"] != max(
+        0, counts["limit"] - counts["used"]
     ):
         raise QuotaObservationHold("FREE_MODEL_COUNTER_INCONSISTENT")
     if observed_at.tzinfo is None or observed_at.utcoffset() is None:
