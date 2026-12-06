@@ -17,3 +17,7 @@ This test does not implement a production scheduler; a test double controls synt
 `cd upstream && go test -race -v -count=3 ./internal/server -run '^TestRepLifetimeR3$'`
 
 Model inference, local hardware, CPE canonical promotion and accepted task goodput are NOT_RUN.
+
+## CI admission
+
+The initial source branch ended with a `[skip ci]` documentation commit, so no workflow was launched. This revision explicitly requests the scoped public CPU experiment; a skipped workflow is NOT_RUN, not PASS. Preserve the skipped head and record the eventual actual job outcome.
