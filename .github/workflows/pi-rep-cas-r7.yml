@@ -1,0 +1,64 @@
+name: R7 native Pi source-bound GitHub CAS rep handoff
+on:
+  pull_request:
+    paths:
+      - 'qualification/pi_rep_cas_r7/**'
+      - '.github/workflows/pi-rep-cas-r7.yml'
+permissions:
+  contents: read
+jobs:
+  native-rep-cas:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          ref: 2ef3cd2d066b604ff782567a6f46111166ecc14b
+          path: cas-donor
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - name: Acquire exact Pi source and R5 GitHub synthetic CAS state
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r7cas/pi" "$RUNNER_TEMP/r7cas/evidence"
+          cp qualification/pi_intervention_r1/package.json qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r7cas/pi/"
+          npm ci --prefix "$RUNNER_TEMP/r7cas/pi" --ignore-scripts --no-audit --no-fund
+          test "$(git -C cas-donor rev-parse HEAD)" = '2ef3cd2d066b604ff782567a6f46111166ecc14b'
+          test "$(git -C cas-donor hash-object qualification/dle_live_r5/state.json)" = '593902d4e15c1ffc28c29fa8f2b9f790c3bca23b'
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'r7cas/pi/package-lock.json'
+          d=json.loads(p.read_text())['packages']['node_modules/@earendil-works/pi-coding-agent']
+          assert d['version']=='1.6.0'
+          assert d['integrity']=='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          PY
+      - name: Execute actual Pi RPC renewal from source-bound durable accepted state
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qualification/pi_rep_cas_r7/run.py qualification/pi_rep_cas_r7/verify.py
+          python3 qualification/pi_rep_cas_r7/run.py \
+            --pi "$RUNNER_TEMP/r7cas/pi/node_modules/.bin/pi" \
+            --source cas-donor/qualification/dle_live_r5/state.json \
+            --out "$RUNNER_TEMP/r7cas/evidence/observations.json" \
+            2>&1 | tee "$RUNNER_TEMP/r7cas/evidence/driver-console.log"
+          python3 qualification/pi_rep_cas_r7/verify.py \
+            --receipt "$RUNNER_TEMP/r7cas/evidence/observations.json" \
+            --out "$RUNNER_TEMP/r7cas/evidence/independent-verdict.json" \
+            2>&1 | tee "$RUNNER_TEMP/r7cas/evidence/oracle-console.log"
+      - name: Preserve source-bound original and failure evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: r7-pi-rep-cas
+          path: ${{ runner.temp }}/r7cas/evidence/
+          retention-days: 1
+          if-no-files-found: warn
