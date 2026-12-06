@@ -62,5 +62,13 @@
     47653718889,
     47653718892,
     47653718884
-  ]
+  ],
+  "independent_binary_custody": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently compute SHA256 with positive-control-tested pure JavaScript implementation; match original cloud job log digest, byte count and Git blob",
+    "sha256": "b14af9d7e12db5f7857f66ee35e9ef1a7a0d01be3af507675221fa20b480b58b",
+    "bytes": 1295,
+    "blob": "a141fe7a1af3ff386919a8bb804b03415606051f",
+    "matches": true
+  }
 }
