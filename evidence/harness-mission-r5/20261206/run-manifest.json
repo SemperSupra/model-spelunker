@@ -89,7 +89,65 @@
     "Protected effect owner is same-host reference; no cryptographic grant, remote atomicity, full crash window/TOCTOU security proof.",
     "Missing/throwing Pi handlers still dispatch to synthetic provider (four requests total) and are correctly not accepted tasks.",
     "Small screening sample (two repetitions per case), distinct direct/Pi cold setups and no model inference, so no end-to-end goodput superiority claim.",
-    "Raw log archive digest from provider logs must be independently read back before strong cryptographic custody claim.",
     "Do not merge/promote automatically; existing DLE/AD/CPE owners retain admission and semantic authority."
-  ]
+  ],
+  "independent_custody": {
+    "status": "PASS",
+    "method": "Read original job log bundles as base64 from public GHA; created Git blob; independently fetched each archive as base64 from GitHub source commit and SHA-256 hashed decoded bytes using a positive-control-tested pure JS SHA-256 implementation",
+    "records": [
+      {
+        "iteration": "r0",
+        "blob": "fec23affc2827655a0a36963d8894ea659bed28e",
+        "sha256": "b5ca6c4fb67ee446b8876cbe8193e2b148feb219ce46639a329a4e268afcbcc6",
+        "bytes": 3990,
+        "matched": true
+      },
+      {
+        "iteration": "r1",
+        "blob": "6ea430d083995d742edabd33335b92705a658396",
+        "sha256": "181ecf634f541e1d52342c4c448f8cae88dd7d8f5e6e4e86356faacdc0437991",
+        "bytes": 4392,
+        "matched": true
+      },
+      {
+        "iteration": "r2",
+        "blob": "ab9bcc305c92270c0a3b5e1cc6d601107d44ae6e",
+        "sha256": "b2cc35ca45328e337873f35f2525826b59b4f275f0924a1353a9ce58998aa521",
+        "bytes": 4440,
+        "matched": true
+      }
+    ]
+  },
+  "qualified_source_companion_checks": [
+    {
+      "name": "Qualification Contract Check",
+      "run_id": 47620870959,
+      "conclusion": "success"
+    },
+    {
+      "name": "Qualification Portability Rehearsal",
+      "run_id": 47620870957,
+      "conclusion": "success"
+    },
+    {
+      "name": "Harness Artifact Portability",
+      "run_id": 47620870995,
+      "conclusion": "success"
+    }
+  ],
+  "observed_all_attempt_accounting": {
+    "native_experiment_cases": 22,
+    "actual_actor_process_invocations": 28,
+    "accepted_unique_task_outcomes": 8,
+    "expected_held_or_rejected_cases": 14,
+    "raw_synthetic_provider_requests": 4,
+    "sum_of_case_wall_seconds": 8.6949,
+    "mean_case_wall_by_arm_seconds": {
+      "direct": 0.0493,
+      "native_pi_valid": 0.3598,
+      "native_pi_interrupt_with_recovery": 0.7106,
+      "native_pi_duplicate_with_replay": 0.5965
+    },
+    "comparison_limit": "single fixed fixture, fixed execution order per seed, direct and Pi cost different, not cross-actor causal goodput/operational performance"
+  }
 }
