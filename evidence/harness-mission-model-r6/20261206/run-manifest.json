@@ -37,5 +37,30 @@
     "Strict output format was preregistered. Multiline response can be independently evaluated as an alternative research intervention, not as evidence the original task contract passed.",
     "No paid model or private files. Not a production actor, credential, host, or unconditional prompt rewrite."
   ],
-  "custody": "Raw original job log compressed base64 bundle copied to its own evidence-only branch; independent readback pending."
+  "custody": "Independent original GitHub archive readback and SHA256 PASS",
+  "independent_binary_readback": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently calculate SHA256 using a positive-control-tested pure JavaScript SHA256 implementation; verify Git blob SHA, bytes and job-log digest",
+    "sha256": "04143f99cb1f10140f66923890c0a97ef20ff90894196a99c5032af968a4110d",
+    "bytes": 4682,
+    "blob": "c8f32ca4c7471c7a12785ed05a0a3eb9d7a305ec",
+    "matches": true
+  },
+  "companion_public_workflows": [
+    {
+      "run_id": 47627766757,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47627766739,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47627766712,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
 }
