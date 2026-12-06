@@ -2,7 +2,7 @@
   "schema": "github-cas-rep-handoff-r5/v1",
   "mode": "PUBLIC_SYNTHETIC_ONLY",
   "scope": "r5-cas-fixture",
-  "generation": 2,
+  "generation": 3,
   "protected_core": {
     "identity": "R5 public synthetic controlling core v1",
     "sha256": "96c548e7319222a5ed40f41f4a6514468e4cffc16a34305149c2cead6ec1264b"
@@ -11,10 +11,10 @@
     "task-A-test-only"
   ],
   "effects": {
-    "pending": [
+    "pending": [],
+    "acknowledged": [
       "effect-X-unknown"
-    ],
-    "acknowledged": []
+    ]
   },
-  "witness": "FIRST_ACTOR_ACCEPTED_WITH_OPEN_EFFECT"
+  "witness": "SYNTHETIC_RECONCILIATION_NOT_THIRD_PARTY_EFFECT"
 }
