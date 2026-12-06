@@ -1,0 +1,243 @@
+{
+  "schema": "local-pro-r2-public-real-model-block1-closeout-v1",
+  "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+  "disposition": "EVIDENCE_INTEGRITY_PASS_NO_DEMONSTRATED_IMPROVEMENT",
+  "tested_source": "843b6a510350053588689aac827611023cc8c7c6",
+  "run": 47611317585,
+  "canonical": "fecb431cd156b7749570f5788ddb4f900137ab42",
+  "r0": "476d023149150427c53646b6d376c23225eae8e1",
+  "model_tag": "qwen3:1.7b",
+  "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "harness_artifact": "ghcr.io/sempersupra/model-spelunker-harness-openworker@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83",
+  "jobs": [
+    {
+      "job": 145961412923,
+      "task": "text-repair-v0",
+      "artifact_id": 15971213163,
+      "archive_digest": "e52f92194088ca3a1e4431f2014396ce0072eff26d59cb48af080a9ffffc0cce",
+      "archive_bytes": 46355,
+      "manifest_files": 55,
+      "summary": {
+        "accepted_arms": 3,
+        "block": 1,
+        "complete_arms": 3,
+        "production_admission": "NOT_ESTABLISHED",
+        "schema": "local-pro-r2-real-screen-v1",
+        "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+        "started_model_calls": 6,
+        "task": "text-repair-v0"
+      },
+      "rows": [
+        {
+          "accepted": true,
+          "arm": "native",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "c51bd3e49cc3d787147c71c73494725959670c7acc442e7cd2f91beb07c62413",
+          "final_status": "PASS",
+          "original_task_sha256": "0b293d7793e6dfc84e2860ca710f1ce123eeec1da55500a89abdc963a70e936d",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "text-repair-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 9.637529587999992
+        },
+        {
+          "accepted": true,
+          "arm": "single",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "c51bd3e49cc3d787147c71c73494725959670c7acc442e7cd2f91beb07c62413",
+          "final_status": "PASS",
+          "original_task_sha256": "0b293d7793e6dfc84e2860ca710f1ce123eeec1da55500a89abdc963a70e936d",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "text-repair-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 4.676241945000001
+        },
+        {
+          "accepted": true,
+          "arm": "repair",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "c51bd3e49cc3d787147c71c73494725959670c7acc442e7cd2f91beb07c62413",
+          "final_status": "PASS",
+          "original_task_sha256": "0b293d7793e6dfc84e2860ca710f1ce123eeec1da55500a89abdc963a70e936d",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "text-repair-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 4.476525252999991
+        }
+      ]
+    },
+    {
+      "job": 145961413152,
+      "task": "boundary-bugfix-v0",
+      "artifact_id": 15971072400,
+      "archive_digest": "4c18a1445ce0aea53b7908745f26db6c904ab0a83411eb20832a42bcb95cc37f",
+      "archive_bytes": 61645,
+      "manifest_files": 73,
+      "summary": {
+        "accepted_arms": 0,
+        "block": 1,
+        "complete_arms": 3,
+        "production_admission": "NOT_ESTABLISHED",
+        "schema": "local-pro-r2-real-screen-v1",
+        "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+        "started_model_calls": 7,
+        "task": "boundary-bugfix-v0"
+      },
+      "rows": [
+        {
+          "accepted": false,
+          "arm": "native",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "605f0cc727ac55d3d7bb4a05175a59a21440d30568055e2abe9b8048d2aa4890",
+          "final_status": "FAIL",
+          "original_task_sha256": "e3736052404da609c342c898f7487def1738a00d096f8278cda43c39af2d065e",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "boundary-bugfix-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 17.530937645999998
+        },
+        {
+          "accepted": false,
+          "arm": "single",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "605f0cc727ac55d3d7bb4a05175a59a21440d30568055e2abe9b8048d2aa4890",
+          "final_status": "FAIL",
+          "original_task_sha256": "e3736052404da609c342c898f7487def1738a00d096f8278cda43c39af2d065e",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "boundary-bugfix-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 7.731207445999999
+        },
+        {
+          "accepted": false,
+          "arm": "repair",
+          "attempts_started": 2,
+          "block": 1,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "605f0cc727ac55d3d7bb4a05175a59a21440d30568055e2abe9b8048d2aa4890",
+          "final_status": "FAIL",
+          "original_task_sha256": "e3736052404da609c342c898f7487def1738a00d096f8278cda43c39af2d065e",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "boundary-bugfix-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 29.374041247000008
+        }
+      ]
+    },
+    {
+      "job": 145961413213,
+      "task": "repository-reconciliation-v0",
+      "artifact_id": 15972040027,
+      "archive_digest": "fc0cdabd498a5edb9539e3f39264d3980bb24b066740caa0b87419cfd6140bbe",
+      "archive_bytes": 53697,
+      "manifest_files": 55,
+      "summary": {
+        "accepted_arms": 0,
+        "block": 1,
+        "complete_arms": 3,
+        "production_admission": "NOT_ESTABLISHED",
+        "schema": "local-pro-r2-real-screen-v1",
+        "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+        "started_model_calls": 9,
+        "task": "repository-reconciliation-v0"
+      },
+      "rows": [
+        {
+          "accepted": false,
+          "arm": "native",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "NOT_FROZEN",
+          "development_task_sha256": "30bb0c2190128e008a8797c3d9287c764671d0129261340a298559777fc13e7a",
+          "final_status": "NOT_EVALUATED",
+          "original_task_sha256": "441c4a14852d6b0fa5523deac703fb6901eadfcc1cb0e3e7224360d30e26dcac",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "repository-reconciliation-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 23.312869054999993
+        },
+        {
+          "accepted": false,
+          "arm": "single",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "UNKNOWN",
+          "development_task_sha256": "30bb0c2190128e008a8797c3d9287c764671d0129261340a298559777fc13e7a",
+          "final_status": "NOT_EVALUATED",
+          "original_task_sha256": "441c4a14852d6b0fa5523deac703fb6901eadfcc1cb0e3e7224360d30e26dcac",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "repository-reconciliation-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 11.557338173000005
+        },
+        {
+          "accepted": false,
+          "arm": "repair",
+          "attempts_started": 1,
+          "block": 1,
+          "controller_status": "UNKNOWN",
+          "development_task_sha256": "30bb0c2190128e008a8797c3d9287c764671d0129261340a298559777fc13e7a",
+          "final_status": "NOT_EVALUATED",
+          "original_task_sha256": "441c4a14852d6b0fa5523deac703fb6901eadfcc1cb0e3e7224360d30e26dcac",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "repository-reconciliation-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 18.776146906000008
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "actual_model_call_starts": 22,
+    "canonical_receipts": 10,
+    "trial_arms": 9,
+    "accepted": 3,
+    "final_fail": 3,
+    "not_evaluated": 3,
+    "archive_entries_verified": 183
+  },
+  "independent_reference": {
+    "source": "a4515e625bdde111ea16b0cf8d892c54fa1adc84",
+    "run": 47611472588,
+    "cases": 8,
+    "passed": 8,
+    "dev_pass_final_fail": 2
+  },
+  "independent_archive_review": {
+    "digest_matches": 3,
+    "archive_manifest_files_rehashed": 183,
+    "receipt_matches": 10,
+    "candidate_frozen_manifest_checks": "PASS",
+    "review_method": "Separate stdlib zipfile/hashlib JSON/receipt/join review of downloaded original artifacts, no invocation of tested experiment controller."
+  },
+  "observations": [
+    "Text repair passed all arms; native was run cold first and timing differences are confounded by model load/cache.",
+    "Boundary bugfix native and single left original incorrect code; repair generated malformed source and failed final acceptance.",
+    "Repository-reconciliation variants made native model calls but emitted no declared output; final outcome withheld as NOT_EVALUATED.",
+    "Three original semantic task families; one block only, no statistical ranking or local sovereign extrapolation."
+  ],
+  "limits": [
+    "Original public final verifier is distinct and invoked only after freezing output but its source is public, not a sealed hidden oracle.",
+    "No model-quality improvement, operational admission, hostile same-UID isolation, full-workcell retirement, or resource efficiency conclusion.",
+    "Provider artifact original ZIPs are still subject to the 30-day GitHub retention; this index preserves raw job/result references and checksum evidence but not ZIP bytes."
+  ]
+}
