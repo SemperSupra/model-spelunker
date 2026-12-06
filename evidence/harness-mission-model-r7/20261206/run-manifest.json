@@ -1,0 +1,74 @@
+{
+  "schema": "harness-r7-heldout-evidence/v1",
+  "date": "2026-12-06",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "draft_source_pr": "https://github.com/SemperSupra/model-spelunker/pull/503",
+  "source_commit": "f0a7577e74172ae7fda943791f470946a7e33dce",
+  "workflow_run": 47652762722,
+  "source_job": 146092296035,
+  "native_job": 146092295695,
+  "source_job_result": {
+    "status": "success",
+    "structural_controls": {
+      "total": 26,
+      "passed": 26
+    },
+    "runner_sha256": "1340c7c157d5179a02a65efe46ed952d3826df123aaef8732a4d6c04ef32dcda",
+    "oracle_sha256": "19f4c727d714e7edb40738aa03a3deb10ce34449fc8a5fb32ad82161a5d64948"
+  },
+  "native_job_result": {
+    "status": "failure",
+    "native_inference_calls": 4,
+    "model": "qwen3:1.7b",
+    "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "pi_version": "@earendil-works/pi-coding-agent@1.6.0",
+    "strict_task_judgments": 2,
+    "normalized_task_judgments": 2,
+    "unique_task_accepted_in_model_screen": 2,
+    "successful_task": "median_three (two independent replays)",
+    "failed_task": "positive_triples (two independent replays)",
+    "model_call_wall_seconds_sum": 166.1455,
+    "pi_actor_wall_seconds_sum": 167.6903,
+    "total_driver_wall_seconds": 168.0354,
+    "mutated_receipts": {
+      "reported": 11,
+      "rejected": 10,
+      "missed": 1,
+      "missed_label": "false_strict",
+      "failure_cause": "Critic assigned CANDIDATE to strict first cell already CANDIDATE, so no actual data mutation occurred; original critic correctly did not reject unchanged receipt."
+    },
+    "independent_overall_evidence_complete": false
+  },
+  "companion_runs": [
+    {
+      "run": 47652762688,
+      "name": "Qualification Portability Rehearsal",
+      "conclusion": "success"
+    },
+    {
+      "run": 47652762653,
+      "name": "Qualification Contract Check",
+      "conclusion": "success"
+    },
+    {
+      "run": 47652762649,
+      "name": "Harness Artifact Portability",
+      "conclusion": "success"
+    }
+  ],
+  "original_cloud_bundle": {
+    "path": "r7-original-failed-critic.tar.gz",
+    "git_blob": "3b737c1b23213746d9ab1ca2f96a92d5c0488341",
+    "sha256": "db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb",
+    "bytes": 3115,
+    "files": 2
+  },
+  "limits": [
+    "This failed native job is original source/record, not independently accepted full qualification until separate corrected critic evaluates frozen observations.",
+    "Model-proposal output was not altered, no retries or incremental model calls.",
+    "Normalized arm shared raw model outputs; two source tasks both succeeded under strict and normalized, so zero marginal normalizer gain.",
+    "Two task families/two repeats and one public native model: exploratory, not causal/statistical generalization.",
+    "Token/energy costs not measured; no private GHA, AD credentials or sovereign host actor admission.",
+    "Correction to independent witness must never retroactively conceal original failed job."
+  ]
+}
