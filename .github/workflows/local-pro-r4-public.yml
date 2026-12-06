@@ -29,6 +29,10 @@ jobs:
         run: python3 qualification/local_pro_r4/test_live_screen.py -v
       - name: Test first real actor interview model and credential gate
         run: python3 qualification/local_pro_r4/test_single_model.py -v
+      - name: Test ephemeral child credential rules without live provider
+        run: python3 qualification/local_pro_r4/test_trusted_gate.py -v
+      - name: Test same-run mint and cleanup with dummy provider
+        run: python3 qualification/local_pro_r4/test_trusted_gate_runtime.py -v
       - name: Qualify task-bound actor identity and failure predicates
         run: python3 qualification/local_pro_r4/test_actor_qualification.py -v
       - name: Materialize reviewed actor task-interview plan from public fixtures
