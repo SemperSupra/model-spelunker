@@ -1,0 +1,229 @@
+{
+  "canonical_commit": "4763567bdadf5a192b73f195e5a5d66185300de0",
+  "checks_passed": 1925,
+  "limits": [
+    "Public synthetic controller mechanics only; one semantic task family, zero actual model calls.",
+    "Synthetic candidate emits authored usage markers; token/provider-round fields are not measured model consumption.",
+    "Timing prefixes exclude stated final serialization; no whole-lifecycle throughput gain inferred.",
+    "Process cleanup is not hostile whole-workcell retirement; no model, route, host or operational admission.",
+    "Original red defects remain recorded and are expected negative controls, never operational successes."
+  ],
+  "method": "Read ZIPs without extracting or importing tested implementation. Independently checked safe unique members, archive/provider digests, complete campaign manifests, exact provenance and reviewed source hashes, strict JSON, native receipt/diagnostic/runner-stdout joins, reconstructed task digests, snapshot/frozen artifact bytes, repair state/feedback, independent acceptance and complete negative-result census. Deadline test source and actual entered-witness assertions inspected; all 41 method names matched hosted logs with no skips.",
+  "negative_commit": "998e8df479b74b4a250e4af84147de41d07eb243",
+  "provider_state_independently_read": {
+    "archive_digests_match_provider": true,
+    "artifacts": 3,
+    "conclusion": "success",
+    "jobs": 3,
+    "status": "completed"
+  },
+  "reps": [
+    {
+      "accepted_artifacts": 3,
+      "archive_bytes": 74813,
+      "archive_sha256": "c5cf764998ca0572d72d567a6b91867d989a9f368f263be01abb56b5df95b045",
+      "arm_outcomes_verified": 6,
+      "artifact_id": 15969853434,
+      "campaign_manifest_members": 84,
+      "campaign_to_result_seconds": 0.971313877,
+      "canonical_calls_verified": 7,
+      "corrected_replay_cases": 3,
+      "job_id": 145953981344,
+      "not_evaluated": 2,
+      "red_replay_cases": 3,
+      "rejected_artifacts": 1,
+      "rep": 1,
+      "states": [
+        {
+          "accepted": true,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "already_correct",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": true,
+          "arm": "repair_enabled",
+          "attempts": 1,
+          "case": "already_correct",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": false,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "wrong_then_grounded_repair",
+          "final_status": "FAIL"
+        },
+        {
+          "accepted": true,
+          "arm": "repair_enabled",
+          "attempts": 2,
+          "case": "wrong_then_grounded_repair",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": false,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "unknown_first",
+          "final_status": "NOT_EVALUATED"
+        },
+        {
+          "accepted": false,
+          "arm": "repair_enabled",
+          "attempts": 1,
+          "case": "unknown_first",
+          "final_status": "NOT_EVALUATED"
+        }
+      ],
+      "test_methods_passed": 41,
+      "verification": "PASS",
+      "zip_members": 90
+    },
+    {
+      "accepted_artifacts": 3,
+      "archive_bytes": 74817,
+      "archive_sha256": "8453531862b43f6eecbc5134e4873b199a922f6a97d09abe85d8488413cf1de2",
+      "arm_outcomes_verified": 6,
+      "artifact_id": 15970018651,
+      "campaign_manifest_members": 84,
+      "campaign_to_result_seconds": 0.7938824439999976,
+      "canonical_calls_verified": 7,
+      "corrected_replay_cases": 3,
+      "job_id": 145953981253,
+      "not_evaluated": 2,
+      "red_replay_cases": 3,
+      "rejected_artifacts": 1,
+      "rep": 2,
+      "states": [
+        {
+          "accepted": true,
+          "arm": "repair_enabled",
+          "attempts": 1,
+          "case": "already_correct",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": true,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "already_correct",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": true,
+          "arm": "repair_enabled",
+          "attempts": 2,
+          "case": "wrong_then_grounded_repair",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": false,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "wrong_then_grounded_repair",
+          "final_status": "FAIL"
+        },
+        {
+          "accepted": false,
+          "arm": "repair_enabled",
+          "attempts": 1,
+          "case": "unknown_first",
+          "final_status": "NOT_EVALUATED"
+        },
+        {
+          "accepted": false,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "unknown_first",
+          "final_status": "NOT_EVALUATED"
+        }
+      ],
+      "test_methods_passed": 41,
+      "verification": "PASS",
+      "zip_members": 90
+    },
+    {
+      "accepted_artifacts": 3,
+      "archive_bytes": 74759,
+      "archive_sha256": "19abda6973452acc3c7748a1008df9a1010ce0daefbcc554dc37bdf0842ec626",
+      "arm_outcomes_verified": 6,
+      "artifact_id": 15970681968,
+      "campaign_manifest_members": 84,
+      "campaign_to_result_seconds": 1.352703537,
+      "canonical_calls_verified": 7,
+      "corrected_replay_cases": 3,
+      "job_id": 145953981398,
+      "not_evaluated": 2,
+      "red_replay_cases": 3,
+      "rejected_artifacts": 1,
+      "rep": 3,
+      "states": [
+        {
+          "accepted": true,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "already_correct",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": true,
+          "arm": "repair_enabled",
+          "attempts": 1,
+          "case": "already_correct",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": false,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "wrong_then_grounded_repair",
+          "final_status": "FAIL"
+        },
+        {
+          "accepted": true,
+          "arm": "repair_enabled",
+          "attempts": 2,
+          "case": "wrong_then_grounded_repair",
+          "final_status": "PASS"
+        },
+        {
+          "accepted": false,
+          "arm": "baseline",
+          "attempts": 1,
+          "case": "unknown_first",
+          "final_status": "NOT_EVALUATED"
+        },
+        {
+          "accepted": false,
+          "arm": "repair_enabled",
+          "attempts": 1,
+          "case": "unknown_first",
+          "final_status": "NOT_EVALUATED"
+        }
+      ],
+      "test_methods_passed": 41,
+      "verification": "PASS",
+      "zip_members": 90
+    }
+  ],
+  "reviewer_role": "independent source and artifact reviewer",
+  "schema": "local-pro-r0-independent-hosted-verification-v1",
+  "source_commit": "476d023149150427c53646b6d376c23225eae8e1",
+  "status": "PASS",
+  "totals": {
+    "accepted_artifacts": 9,
+    "arm_outcomes": 18,
+    "canonical_calls": 21,
+    "defect_replay_observations": 18,
+    "frozen_artifacts": 12,
+    "manifest_members": 252,
+    "not_evaluated": 6,
+    "rejected_artifacts": 3,
+    "test_method_observations": 123
+  },
+  "verified_at_utc": "2026-12-06T04:39:06.374167+00:00",
+  "workflow_attempt": 1,
+  "workflow_run": 47608964433
+}

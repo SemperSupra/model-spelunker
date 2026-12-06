@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "base_commit": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "changed_paths": [
+    "qualification/local_pro_r0/**",
+    ".github/workflows/local-pro-r0-public.yml"
+  ],
+  "workflow_headers_inspected": 130,
+  "blob_sha_matches": 130,
+  "matching_existing_pull_request_workflows": [
+    {
+      "path": ".github/workflows/qualification-contract.yml",
+      "jobs": 4,
+      "runners": [
+        "ubuntu-latest",
+        "windows-2022",
+        "ubuntu-24.04-arm",
+        "macos-15"
+      ],
+      "timeout_minutes": 5
+    },
+    {
+      "path": ".github/workflows/qualification-artifact-portability.yml",
+      "jobs": 4,
+      "runners": [
+        "ubuntu-24.04"
+      ],
+      "timeout_minutes": 12,
+      "permissions": {
+        "contents": "read",
+        "packages": "read"
+      },
+      "token_use": "github.token for immutable GHCR artifact fetch; no model provider key"
+    },
+    {
+      "path": ".github/workflows/qualification-portability-rehearsal.yml",
+      "jobs": 1,
+      "runners": [
+        "ubuntu-24.04"
+      ],
+      "timeout_minutes": 10,
+      "container_network": "none"
+    }
+  ],
+  "matching_existing_push_workflows": [],
+  "scope": "Header event/path review of all130; complete source review of3matches and1truncatedheader. Existing branchpushpatterns excluded for newlocalprobranch. Source audit, not an execution result.",
+  "source_capture_sha256": "ae57d2ae3d2b818ac0bb3ceb377bcdbf2cf55fc6be4f5c0ccd75ae64782e06ee"
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "local-pro-r0-hosted-closeout-v1",
+  "disposition": "PUBLIC_SYNTHETIC_MECHANICS_PASS_DRAFT_UNMERGED",
+  "source_repository": "SemperSupra/model-spelunker",
+  "pull_request": 473,
+  "source_commit": "476d023149150427c53646b6d376c23225eae8e1",
+  "negative_commit": "998e8df479b74b4a250e4af84147de41d07eb243",
+  "intermediate_commit": "3985e0c984fc8a1fa11dc2277cf1b78bf309bafd",
+  "canonical_producer_commit": "4763567bdadf5a192b73f195e5a5d66185300de0",
+  "workflow": {
+    "id": 47608964433,
+    "url": "https://github.com/SemperSupra/model-spelunker/actions/runs/47608964433",
+    "jobs": [
+      145953981344,
+      145953981253,
+      145953981398
+    ],
+    "conclusion": "success"
+  },
+  "companion_workflows": [
+    {
+      "id": 47608964403,
+      "jobs": 4,
+      "conclusion": "success"
+    },
+    {
+      "id": 47608964419,
+      "jobs": 1,
+      "conclusion": "success"
+    },
+    {
+      "id": 47608964388,
+      "jobs": 4,
+      "conclusion": "success"
+    }
+  ],
+  "observations": {
+    "test_methods_per_rep": 41,
+    "reps": 3,
+    "passing_test_method_observations": 123,
+    "scripted_conditions": 3,
+    "arms_per_condition": 2,
+    "campaign_arms": 18,
+    "expected_outcomes_matched": 18,
+    "campaign_canonical_calls": 21,
+    "independent_accepts": 9,
+    "independent_rejects": 3,
+    "withheld_after_execution_error": 6,
+    "frozen_artifact_sets": 12,
+    "rehash_campaign_members": 252,
+    "real_model_calls": 0,
+    "semantic_task_families": 1
+  },
+  "defects_corrected": [
+    "portable Windows-drive paths accepted on Linux",
+    "started attempts omitted after executor exception",
+    "snapshot bytes not bound to prior digest",
+    "acceptor CLI overwrote evaluated artifact",
+    "aggregate budget widened original task time limit"
+  ],
+  "fixture_corrections": [
+    "unsupported engine-error marker replaced with documented event",
+    "timeout controls now require actual process-entry witnesses"
+  ],
+  "source_files_verified": 14,
+  "independent_verification_sha256": "9d63f15ee193b15bcd1b174c91403bfdbec9a89bc803f89951a1366c2f52eed1",
+  "archives": [
+    {
+      "rep": 1,
+      "path": "evidence/local-pro-r0/20261206-run47608964433/rep-1.zip",
+      "sha": "12e123dad344a4032ce922ce24bdc3e847e46f75",
+      "sha256": "c5cf764998ca0572d72d567a6b91867d989a9f368f263be01abb56b5df95b045",
+      "size": 74813
+    },
+    {
+      "rep": 2,
+      "path": "evidence/local-pro-r0/20261206-run47608964433/rep-2.zip",
+      "sha": "1d624e04f88b3610de05e4c4c241b2c903111103",
+      "sha256": "8453531862b43f6eecbc5134e4873b199a922f6a97d09abe85d8488413cf1de2",
+      "size": 74817
+    },
+    {
+      "rep": 3,
+      "path": "evidence/local-pro-r0/20261206-run47608964433/rep-3.zip",
+      "sha": "aec3ca5668f54a0b3fc54d794e3461983d50d87c",
+      "sha256": "19abda6973452acc3c7748a1008df9a1010ce0daefbcc554dc37bdf0842ec626",
+      "size": 74759
+    }
+  ],
+  "limits": [
+    "No real model inference or model quality estimate",
+    "No raw native-harness baseline comparison",
+    "No local hardware or whole-lifecycle throughput claim",
+    "No hostile same-UID isolation or whole-workcell retirement proof",
+    "Synthetic usage markers are authored fixture data",
+    "No source merge, release or operational admission"
+  ],
+  "next_ready": [
+    "Independent native harness integration against frozen public synthetic provider",
+    "Use unchanged native baseline and adapter controls as separate arms",
+    "Add independent task families and EN/DE/TH coverage before generalization",
+    "Consume exact reviewed R37 correction under existing owner"
+  ]
+}
