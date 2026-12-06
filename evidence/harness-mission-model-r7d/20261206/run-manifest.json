@@ -74,5 +74,13 @@
     "No new model calls, no production host/credential/AD authority, no private source, no paid inference, no normalizer/canonical ontology promotion.",
     "Original first R7 job remains failed for a no-op critic control; independent R7R replay separately qualified the frozen task outcome.",
     "Generalization needs new preregistered heldout task families and model/actor evidence before consumer adoption."
-  ]
+  ],
+  "independent_binary_custody": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently compute SHA256 with positive-control-tested pure JavaScript implementation; match original cloud job log digest, byte count and Git blob",
+    "sha256": "f96a3ee2bfe78f9996d5eea2627ae66698ed4cf02c14de5a461d6a00518bd981",
+    "bytes": 1915,
+    "blob": "8d6eaa21f6e6fa4068d26159da0372b056331cd3",
+    "matches": true
+  }
 }
