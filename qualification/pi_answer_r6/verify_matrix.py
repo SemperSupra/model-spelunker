@@ -62,6 +62,43 @@ def assess(root):
             errors.append("provider identity drift")
         if rec.get("requested_stream") is not True:
             errors.append("provider request did not stream")
+        # Validate ORIGINAL native Pi JSON and the exact one-field intervention.
+        try:
+            original_bytes=base64.b64decode(rec.get("request_original_b64"),validate=True)
+            effective_bytes=base64.b64decode(rec.get("request_effective_b64"),validate=True)
+            original_obj=json.loads(original_bytes)
+            effective_obj=json.loads(effective_bytes)
+            if hashlib.sha256(original_bytes).hexdigest()!=rec.get("request_sha256"):
+                errors.append("original request digest mismatch")
+            if hashlib.sha256(effective_bytes).hexdigest()!=rec.get("request_effective_sha256"):
+                errors.append("effective request digest mismatch")
+            budget=root.get("real_budget_treatment")
+            if budget is not None and (type(budget)!=int or not 8<=budget<=128):
+                errors.append("invalid experimental budget")
+            if rec.get("arm")=="real" and budget is not None:
+                key=rec.get("real_budget_field")
+                if key not in ("max_tokens","max_completion_tokens"):
+                    errors.append("invalid controlled generation-budget field")
+                else:
+                    if key not in effective_obj or effective_obj[key]!=budget:
+                        errors.append("generation budget not applied")
+                    control=dict(effective_obj)
+                    if key in original_obj:control[key]=original_obj[key]
+                    else:control.pop(key,None)
+                    if control!=original_obj:
+                        errors.append("request mutation modified more than one field")
+                    if original_obj==effective_obj:
+                        errors.append("budget treatment had no actual effect")
+            elif original_obj!=effective_obj or rec.get("real_budget_field") is not None:
+                errors.append("untreated native request mutated")
+            if (rec.get("original_generation_fields") or {})!={k:v for k,v in original_obj.items()
+                if k in ("max_tokens","max_completion_tokens","n_predict")}:
+                errors.append("original generation controls not reported")
+            if (rec.get("effective_generation_fields") or {})!={k:v for k,v in effective_obj.items()
+                if k in ("max_tokens","max_completion_tokens","n_predict")}:
+                errors.append("forwarded generation controls not reported")
+        except Exception:
+            errors.append("native request provenance unavailable")
         response=rec.get("response") or {}
         try:
             raw=base64.b64decode(response.get("raw_sse_b64"),validate=True)
@@ -124,6 +161,8 @@ def test_corruptions(root):
     reject("event-missing-done",lambda c:c["observations"][0]["response"].update(done=False))
     reject("wrong-provider-model",lambda c:c["observations"][0].update(request_model="different"))
     reject("rpc-unsettled",lambda c:next(x for x in c["cases"] if x["mode"]=="rpc").update(agent_end=False))
+    reject("forged-forwarded-request-hash",lambda c:c["observations"][0].update(request_effective_sha256="wrong"))
+    reject("silent-generation-parameter-removal",lambda c:next(x for x in c["observations"] if x["arm"]=="real").update(effective_generation_fields={}))
     return found
 
 def main():

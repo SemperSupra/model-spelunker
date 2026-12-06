@@ -231,6 +231,8 @@ def main():
     parser.add_argument("--server",type=Path,required=True)
     parser.add_argument("--model",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--real-max-tokens",type=int,default=None,
+                        help="R6-B experiment: set only effective real-model generation budget")
     args=parser.parse_args()
     args.out.parent.mkdir(parents=True,exist_ok=True)
     if not all(p.is_file() for p in (args.pi,args.server,args.model)):
@@ -238,7 +240,10 @@ def main():
     if sha(args.model.read_bytes())!=GGUF_SHA:
         raise RuntimeError("native GGUF digest mismatch")
     port=free_port()
+    if args.real_max_tokens is not None and not 8<=args.real_max_tokens<=128:
+        raise ValueError("experimental generation limit must be bounded")
     evidence={"schema":"pi-answer-r6/v1","model_sha256":GGUF_SHA,
+              "real_budget_treatment":args.real_max_tokens,
               "llama_binary_sha256":sha(args.server.read_bytes()),
               "pi_package":"@earendil-works/pi-coding-agent@1.6.0",
               "mode":"public-synthetic-cpu", "cases":[],"errors":[]}
@@ -275,19 +280,39 @@ def main():
                     try:obj=json.loads(request)
                     except (ValueError,UnicodeError):self.send_error(400);return
                     arm=active["arm"]
+                    original_obj=dict(obj)
+                    effective_obj=dict(obj)
+                    treatment_key=None
+                    if arm=="real" and args.real_max_tokens is not None:
+                        # Change one GENERATION BUDGET field only, while keeping
+                        # the system/user messages, model and stream flag intact.
+                        treatment_key=("max_completion_tokens" if "max_completion_tokens" in effective_obj
+                            else "max_tokens")
+                        effective_obj[treatment_key]=args.real_max_tokens
+                    forwarded=(json.dumps(effective_obj,ensure_ascii=False,
+                              separators=(",",":")).encode()
+                              if treatment_key is not None else request)
                     try:
                         if arm=="synthetic":
                             raw=synthetic_sse()
                             status=200
                         elif arm=="real":
                             req=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",
-                                    data=request,headers={"Content-Type":"application/json"})
+                                    data=forwarded,headers={"Content-Type":"application/json"})
                             with urllib.request.urlopen(req,timeout=40) as response:
                                 status=response.status
                                 raw=response.read(65536)
                         else:raise RuntimeError("unexpected provider arm")
                         record={"case_id":active["case_id"],"arm":arm,
                               "request_sha256":sha(request),"request_model":obj.get("model"),
+                              "request_original_b64":base64.b64encode(request).decode("ascii"),
+                              "request_effective_b64":base64.b64encode(forwarded).decode("ascii"),
+                              "request_effective_sha256":sha(forwarded),
+                              "original_generation_fields":{k:v for k,v in original_obj.items()
+                                    if k in ("max_tokens","max_completion_tokens","n_predict")},
+                              "effective_generation_fields":{k:v for k,v in effective_obj.items()
+                                    if k in ("max_tokens","max_completion_tokens","n_predict")},
+                              "real_budget_field":treatment_key,
                               "requested_max_tokens":obj.get("max_tokens"),
                               "requested_stream":obj.get("stream"),
                               "response":parse_sse(raw)}
