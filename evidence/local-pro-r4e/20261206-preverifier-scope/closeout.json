@@ -1,0 +1,104 @@
+{
+  "schema": "semper-supra.r4e-candidate-preverifier-scope-source-evidence.v1",
+  "date": "2026-12-06",
+  "status": "NATIVE_CANONICAL_PREVERIFIER_SCOPE_PASS; SOURCE_DRAFT_UNMERGED; MODEL_INFERENCE_NOT_RUN",
+  "source": {
+    "repo": "SemperSupra/model-spelunker",
+    "source_pr": 496,
+    "head": "3cce7a3bec6df884b5856cd81e046ef594fcff02",
+    "base_main": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+    "scope": [
+      "qualification/run_task.py",
+      "qualification/candidate_scope_r4e/native_reps.py",
+      ".github/workflows/candidate-scope-r4e-public.yml"
+    ],
+    "merged": false
+  },
+  "native_ci": {
+    "run_id": 47627954784,
+    "job_id": 146013641002,
+    "status": "SUCCESS",
+    "native_os": "ubuntu-24.04",
+    "six_real_python_candidate_subprocesses": true,
+    "original_task": "boundary-bugfix-v0",
+    "original_hidden_verifier": true,
+    "model_calls": 0,
+    "credentials_used": false
+  },
+  "provider_artifact": {
+    "name": "r4e-preverifier-scope-native",
+    "id": 15978830091,
+    "zip_bytes": 705,
+    "zip_sha256": "4d9d75386ddf1f6d21ad8ccec3cf43a63ee2ca0313a0a742f8b9f40722a5531a",
+    "member": "native-reps.json",
+    "member_sha256": "ee604f3c0778cf04f0d193439c2254f73f2a9cb206f99555f1270c7ce10e8df2",
+    "independent_zip_sha_crc_json": "PASS"
+  },
+  "cases": [
+    {
+      "name": "good",
+      "task_verifier_pass": true,
+      "actor_success": true,
+      "candidate_state_changed": true,
+      "strict_scope": true,
+      "model_calls": 0
+    },
+    {
+      "name": "noedit",
+      "task_verifier_pass": false,
+      "actor_success": false,
+      "candidate_state_changed": false,
+      "strict_scope": true,
+      "model_calls": 0
+    },
+    {
+      "name": "outscope",
+      "task_verifier_pass": true,
+      "actor_success": false,
+      "failure_class": "candidate-scope-violation",
+      "termination_class": "execution-error",
+      "out_of_scope_mutations": 1,
+      "strict_scope": true,
+      "model_calls": 0
+    },
+    {
+      "name": "symlink",
+      "task_verifier_pass": false,
+      "actor_success": false,
+      "failure_class": "candidate-scope-violation",
+      "out_of_scope_mutations": 1,
+      "strict_scope": true,
+      "model_calls": 0
+    },
+    {
+      "name": "validator",
+      "task_verifier_pass": true,
+      "actor_success": false,
+      "failure_class": "validator-error",
+      "verifier_workspace_mutations": 1,
+      "strict_scope": true,
+      "model_calls": 0
+    },
+    {
+      "name": "legacy",
+      "task_verifier_pass": true,
+      "actor_success": true,
+      "strict_scope": false,
+      "original_permissive_behavior_preserved": true,
+      "model_calls": 0
+    }
+  ],
+  "corrections": [
+    "Candidate final_tree_digest and state_changed measured BEFORE running independent verifier",
+    "Optional --strict-write-scope refuses all changed files outside task.allowed_write_paths and unauthorized symlinks",
+    "Strict verifier emits separate side-effect observation and validator-error on file mutation",
+    "Original task correctness and candidate scope/authority are independent acceptance dimensions",
+    "Unauthorized file mutations get execution-error termination, not semantic-model-failure"
+  ],
+  "limitations": [
+    "Opt-in strict write-scope checks workdir filesystem effects at process exit only; a candidate able to mutate/restore before snapshot may elude detection",
+    "Does not prove kernel process isolation or writes outside workdir",
+    "No LLM actor or provider call was made in native tests",
+    "Source is draft/unmerged; R4 PR478 and private AD PR947/950 are pinned to other runner revisions; no silent repin"
+  ]
+}
