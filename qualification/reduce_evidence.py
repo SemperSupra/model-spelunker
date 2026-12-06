@@ -68,7 +68,27 @@ def ksa_state(successes: int, failures: int) -> str:
 
 def terminal_outcome(receipt: dict[str, Any]) -> str:
     obs = receipt["observation"]
-    if bool(obs.get("success")):
+    # A success claim cannot override explicit terminal evidence. Keep legacy
+    # receipts that omit these fields compatible; missing evidence is not proof
+    # that an older producer observed no error (source admission remains separate).
+    success = obs.get("success")
+    if type(success) is not bool:
+        return "incomplete"
+    if success:
+        signals = set(obs.get("failure_signals") or [])
+        termination = obs.get("termination_class")
+        if obs.get("timed_out") or "timeout" in signals or termination == "timeout-censored":
+            return "censored"
+        exits = (obs.get("candidate_exit_code"), obs.get("verifier_exit_code"))
+        contradictory = (
+            bool(obs.get("engine_error_types"))
+            or bool(signals & {"engine-error-event", "validator-error"})
+            or obs.get("failure_class") is not None
+            or termination not in {None, "semantic-success"}
+            or any(value is not None and (type(value) is not int or value != 0) for value in exits)
+        )
+        if contradictory:
+            return "incomplete"
         return "pass"
 
     termination = obs.get("termination_class")
