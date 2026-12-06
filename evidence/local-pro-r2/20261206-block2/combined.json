@@ -1,0 +1,35 @@
+{
+  "schema": "local-pro-r2-two-block-exploratory-reduction-v1",
+  "source_block1": "843b6a510350053588689aac827611023cc8c7c6",
+  "source_block2": "6b55b54a1db81acd9075b85f1eb9c8b89e4b80fa",
+  "workflow_block1": 47611317585,
+  "workflow_block2": 47611674026,
+  "real_model_call_starts": 45,
+  "canonical_task_executions": 20,
+  "trial_arm_observations": 18,
+  "independently_accepted": 6,
+  "failed_final_acceptance": 6,
+  "not_evaluated": 6,
+  "archive_manifest_files_rehashed": 367,
+  "archive_count": 6,
+  "semantic_task_families": 3,
+  "blocks_per_family": 2,
+  "accepted_by_task": {
+    "text-repair-v0": 6,
+    "boundary-bugfix-v0": 0,
+    "repository-reconciliation-v0": 0
+  },
+  "accepted_by_arm": {
+    "native": 2,
+    "single": 2,
+    "repair": 2
+  },
+  "experimental_decision": "REJECT_UNCHANGED_EXTRA_REPAIR_AS_QUALITY_GAIN_FOR_THIS_TASK_SAMPLE; NO GENERAL CLAIM",
+  "confounds": [
+    "first arm cold in each independent runner; run order affects prefix wall and observed token accounting",
+    "only two blocks per task family and one public fixture per family",
+    "R0 profile vs native baseline includes deterministic overhead; treated within task only",
+    "public final verifier not sealed"
+  ],
+  "next_ready": "test task-neutral inspection guidance as a distinct within-cohort intervention on the two difficult task families; preserve R2 exact unchanged heads and negative evidence"
+}

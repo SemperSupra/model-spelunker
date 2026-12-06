@@ -1,0 +1,238 @@
+{
+  "schema": "local-pro-r2-real-model-block2-closeout-v1",
+  "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+  "disposition": "EVIDENCE_INTEGRITY_PASS_NO_DEMONSTRATED_IMPROVEMENT",
+  "tested_source": "6b55b54a1db81acd9075b85f1eb9c8b89e4b80fa",
+  "code_equivalent_to_block1_source": "843b6a510350053588689aac827611023cc8c7c6",
+  "change": "workflow matrix block [1] -> [2]; code+protocol unchanged",
+  "run": 47611674026,
+  "canonical": "fecb431cd156b7749570f5788ddb4f900137ab42",
+  "r0": "476d023149150427c53646b6d376c23225eae8e1",
+  "model_tag": "qwen3:1.7b",
+  "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "jobs": [
+    {
+      "job": 145962534538,
+      "task": "text-repair-v0",
+      "artifact_id": 15971343154,
+      "archive_digest": "3e82406a6cc4b74607783c77082d37c74fc62e74d79e390ee18118eddaecd769",
+      "archive_bytes": 46323,
+      "manifest_files": 55,
+      "summary": {
+        "accepted_arms": 3,
+        "block": 2,
+        "complete_arms": 3,
+        "production_admission": "NOT_ESTABLISHED",
+        "schema": "local-pro-r2-real-screen-v1",
+        "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+        "started_model_calls": 6,
+        "task": "text-repair-v0"
+      },
+      "rows": [
+        {
+          "accepted": true,
+          "arm": "single",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "c51bd3e49cc3d787147c71c73494725959670c7acc442e7cd2f91beb07c62413",
+          "final_status": "PASS",
+          "original_task_sha256": "0b293d7793e6dfc84e2860ca710f1ce123eeec1da55500a89abdc963a70e936d",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "text-repair-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 10.049716527000001
+        },
+        {
+          "accepted": true,
+          "arm": "repair",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "c51bd3e49cc3d787147c71c73494725959670c7acc442e7cd2f91beb07c62413",
+          "final_status": "PASS",
+          "original_task_sha256": "0b293d7793e6dfc84e2860ca710f1ce123eeec1da55500a89abdc963a70e936d",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "text-repair-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 5.136211895000002
+        },
+        {
+          "accepted": true,
+          "arm": "native",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "c51bd3e49cc3d787147c71c73494725959670c7acc442e7cd2f91beb07c62413",
+          "final_status": "PASS",
+          "original_task_sha256": "0b293d7793e6dfc84e2860ca710f1ce123eeec1da55500a89abdc963a70e936d",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "text-repair-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 4.983521039999999
+        }
+      ]
+    },
+    {
+      "job": 145962534529,
+      "task": "boundary-bugfix-v0",
+      "artifact_id": 15971418253,
+      "archive_digest": "bcc5ed74aff12a90cfb579f90c18611bac773c7e5d428a6965d2e3e6409893a8",
+      "archive_bytes": 61368,
+      "manifest_files": 73,
+      "summary": {
+        "accepted_arms": 0,
+        "block": 2,
+        "complete_arms": 3,
+        "production_admission": "NOT_ESTABLISHED",
+        "schema": "local-pro-r2-real-screen-v1",
+        "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+        "started_model_calls": 7,
+        "task": "boundary-bugfix-v0"
+      },
+      "rows": [
+        {
+          "accepted": false,
+          "arm": "single",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "605f0cc727ac55d3d7bb4a05175a59a21440d30568055e2abe9b8048d2aa4890",
+          "final_status": "FAIL",
+          "original_task_sha256": "e3736052404da609c342c898f7487def1738a00d096f8278cda43c39af2d065e",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "boundary-bugfix-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 11.989331618000008
+        },
+        {
+          "accepted": false,
+          "arm": "repair",
+          "attempts_started": 2,
+          "block": 2,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "605f0cc727ac55d3d7bb4a05175a59a21440d30568055e2abe9b8048d2aa4890",
+          "final_status": "FAIL",
+          "original_task_sha256": "e3736052404da609c342c898f7487def1738a00d096f8278cda43c39af2d065e",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "boundary-bugfix-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 27.458198822
+        },
+        {
+          "accepted": false,
+          "arm": "native",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "FROZEN",
+          "development_task_sha256": "605f0cc727ac55d3d7bb4a05175a59a21440d30568055e2abe9b8048d2aa4890",
+          "final_status": "FAIL",
+          "original_task_sha256": "e3736052404da609c342c898f7487def1738a00d096f8278cda43c39af2d065e",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "boundary-bugfix-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 6.351073775999993
+        }
+      ]
+    },
+    {
+      "job": 145962534388,
+      "task": "repository-reconciliation-v0",
+      "artifact_id": 15971667602,
+      "archive_digest": "c779f0174dd7b09f9a2e82703962538d280c39141484552f5369b437b579a1ff",
+      "archive_bytes": 49105,
+      "manifest_files": 56,
+      "summary": {
+        "accepted_arms": 0,
+        "block": 2,
+        "complete_arms": 3,
+        "production_admission": "NOT_ESTABLISHED",
+        "schema": "local-pro-r2-real-screen-v1",
+        "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+        "started_model_calls": 10,
+        "task": "repository-reconciliation-v0"
+      },
+      "rows": [
+        {
+          "accepted": false,
+          "arm": "single",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "ERROR",
+          "development_task_sha256": "30bb0c2190128e008a8797c3d9287c764671d0129261340a298559777fc13e7a",
+          "final_status": "NOT_EVALUATED",
+          "original_task_sha256": "441c4a14852d6b0fa5523deac703fb6901eadfcc1cb0e3e7224360d30e26dcac",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "repository-reconciliation-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 45.216095120000006
+        },
+        {
+          "accepted": false,
+          "arm": "repair",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "UNKNOWN",
+          "development_task_sha256": "30bb0c2190128e008a8797c3d9287c764671d0129261340a298559777fc13e7a",
+          "final_status": "NOT_EVALUATED",
+          "original_task_sha256": "441c4a14852d6b0fa5523deac703fb6901eadfcc1cb0e3e7224360d30e26dcac",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "repository-reconciliation-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 30.799651198000007
+        },
+        {
+          "accepted": false,
+          "arm": "native",
+          "attempts_started": 1,
+          "block": 2,
+          "controller_status": "NOT_FROZEN",
+          "development_task_sha256": "30bb0c2190128e008a8797c3d9287c764671d0129261340a298559777fc13e7a",
+          "final_status": "NOT_EVALUATED",
+          "original_task_sha256": "441c4a14852d6b0fa5523deac703fb6901eadfcc1cb0e3e7224360d30e26dcac",
+          "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+          "task": "repository-reconciliation-v0",
+          "task_wall_cap_seconds": 45,
+          "trial_budget_seconds": 100,
+          "wall_prefix_seconds": 45.22308090999999
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "actual_model_call_starts": 23,
+    "canonical_receipts": 10,
+    "trial_arms": 9,
+    "accepted": 3,
+    "final_fail": 3,
+    "not_evaluated": 3,
+    "archive_entries_verified": 184
+  },
+  "independent_archive_review": {
+    "digest_matches": 3,
+    "manifest_files_rehashed": 184,
+    "receipt_matches": 10,
+    "candidate_frozen_manifest_checks": "PASS",
+    "review_method": "Separate stdlib zipfile/hashlib JSON/receipt/join review of downloaded original artifacts, no invocation of tested experiment controller."
+  },
+  "observations": [
+    "Rotated arm order: single, repair, native. Text repair first single 10.05s, later native 4.98s; reverses block1 baseline-first cold order.",
+    "Boundary bugfix all three arms fail final acceptance again, repair consumes two attempts with no acceptance.",
+    "Reconciliation final evaluation withheld for all arms; single had 45s censored task attempt.",
+    "One block per three semantic tasks with distinct job/venue warm states; no causal timing ranking."
+  ],
+  "limits": [
+    "No model-quality/quality-adjusted throughput gain demonstrated.",
+    "Public final oracle source; no sealed evaluator proof.",
+    "No sovereign host execution, operational source or CPE promotion.",
+    "Archives verified/downloaded but remain in 30-day provider artifact retention, not committed to this branch."
+  ]
+}
