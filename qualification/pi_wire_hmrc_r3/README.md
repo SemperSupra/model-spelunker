@@ -19,3 +19,7 @@ New Go bridge uses the unchanged existing `capacity.Evaluate` and existing `tele
 ## Reproduce after checking out both pinned source candidates
 
 Copy `qualification/rep_capacity_r0` from exact R1 candidate #470 into the working qualification directory, then run `python3 qualification/pi_rep_renew_r0/run_native.py --pi <pinned-pi> --out <observations.json> --reps 3` followed by the independent native verifier. Set `PI_R3_WIRE_RECEIPT` to the actual observations path, `cd qualification/pi_wire_hmrc_r3`, then run `go vet ./...` and `go test -race -v -count=3 ./...`.
+
+## CI admission
+
+The initial source branch ended with a `[skip ci]` documentation commit, so no workflow was launched. This revision explicitly requests the scoped public CPU experiment; a skipped workflow is NOT_RUN, not PASS. Preserve the skipped head and record the eventual actual job outcome.
