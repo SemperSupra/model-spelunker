@@ -1,0 +1,207 @@
+{
+  "artifacts": {
+    "native-ingress.zip": {
+      "artifact_id": 15970563025,
+      "provider_digest": "sha256:18adf8ef852d50dadb045028a1a438c84cfcf098416fb357ebc50162ce91ca81"
+    },
+    "source-binding.zip": {
+      "artifact_id": 15969749638,
+      "provider_digest": "sha256:7b9ab5e3f7a6aea23c5dc49a66f220b5337a681ee23a87ce952e7a44f12141b6"
+    }
+  },
+  "candidate_and_tested_merge_tree": "60513268b2fcede5635c690355a0f2b0bfac9aba",
+  "claim_comment": 7451663100,
+  "companion_success_runs": [
+    47609418861,
+    47609418872,
+    47609418871
+  ],
+  "compare_changed_files": 0,
+  "current_candidate": "805f433fb605b5e1c6711eb210b4a20914cd74a8",
+  "disposition": "HOLD_FOR_GENERAL_BACKEND_CAPACITY_GUARANTEE",
+  "draft_pr": 470,
+  "independent_review": "pending separate owner issue receipt; not asserted by this custody manifest",
+  "jobs": {
+    "native": 145955424089,
+    "source_binding": 145955424370
+  },
+  "local_replay_byte_equal": true,
+  "model_goodput": "NOT_RUN",
+  "native_binary_sha256": "6fa7bcff852a5498e63940784fb42f1419e7a54ac4272ea470bec9c46f2fb254",
+  "native_cases": [
+    {
+      "arm": "client_abort_off",
+      "backend_oversubscription_observed": true,
+      "max_backend_active": 2,
+      "observed_probe_offsets_ns": [],
+      "observed_response_offsets_ns": [],
+      "rep": 1
+    },
+    {
+      "arm": "client_abort_on",
+      "backend_oversubscription_observed": false,
+      "max_backend_active": 1,
+      "observed_probe_offsets_ns": [
+        250077203,
+        1000063820,
+        2000076903
+      ],
+      "observed_response_offsets_ns": [
+        250395159,
+        1000435887,
+        2000434018
+      ],
+      "rep": 1
+    },
+    {
+      "arm": "upstream_timeout_on",
+      "backend_oversubscription_observed": true,
+      "max_backend_active": 2,
+      "observed_probe_offsets_ns": [],
+      "observed_response_offsets_ns": [],
+      "rep": 1
+    },
+    {
+      "arm": "client_abort_on",
+      "backend_oversubscription_observed": false,
+      "max_backend_active": 1,
+      "observed_probe_offsets_ns": [
+        250076928,
+        1000077696,
+        2000078807
+      ],
+      "observed_response_offsets_ns": [
+        250348294,
+        1000465877,
+        2000575511
+      ],
+      "rep": 2
+    },
+    {
+      "arm": "upstream_timeout_on",
+      "backend_oversubscription_observed": true,
+      "max_backend_active": 2,
+      "observed_probe_offsets_ns": [],
+      "observed_response_offsets_ns": [],
+      "rep": 2
+    },
+    {
+      "arm": "client_abort_off",
+      "backend_oversubscription_observed": true,
+      "max_backend_active": 2,
+      "observed_probe_offsets_ns": [],
+      "observed_response_offsets_ns": [],
+      "rep": 2
+    },
+    {
+      "arm": "upstream_timeout_on",
+      "backend_oversubscription_observed": true,
+      "max_backend_active": 2,
+      "observed_probe_offsets_ns": [],
+      "observed_response_offsets_ns": [],
+      "rep": 3
+    },
+    {
+      "arm": "client_abort_off",
+      "backend_oversubscription_observed": true,
+      "max_backend_active": 2,
+      "observed_probe_offsets_ns": [],
+      "observed_response_offsets_ns": [],
+      "rep": 3
+    },
+    {
+      "arm": "client_abort_on",
+      "backend_oversubscription_observed": false,
+      "max_backend_active": 1,
+      "observed_probe_offsets_ns": [
+        250074825,
+        1000080109,
+        2000077763
+      ],
+      "observed_response_offsets_ns": [
+        250310698,
+        1000571795,
+        2000548246
+      ],
+      "rep": 3
+    }
+  ],
+  "native_planned_send_offsets_ns": [
+    250000000,
+    1000000000,
+    2000000000
+  ],
+  "native_schema": "rep-capacity-native-ingress-r1",
+  "native_tokenizer": "NOT_RUN",
+  "original_files": {
+    "go-rep-1.log": {
+      "bytes": 1458,
+      "git_blob": "1a5858c08d31f345b5829d00f942352d509e3aad",
+      "sha256": "e66a217fa5973cd753d3f32b47ef26e89167c7d013e1e5a3a91d9217f44d1fa4"
+    },
+    "go-rep-2.log": {
+      "bytes": 1458,
+      "git_blob": "2dd22f59f4f189fa9229dd8623db6be306201492",
+      "sha256": "be94bb03f913e076f3e76e04e865600816ec608809494b36c5005e42a746f8cb"
+    },
+    "go-rep-3.log": {
+      "bytes": 1458,
+      "git_blob": "b09253cd63c0cdec06617c1e96af65fedd20513a",
+      "sha256": "4f260b5b4a4c6350e009a21d47797a669f37fb493d85e51762873a7eb4a08f2a"
+    },
+    "native-ingress.json": {
+      "bytes": 46051,
+      "git_blob": "dffc8697b074970119344759b65b1f1337d061a0",
+      "sha256": "3581bfd28043d4f96d9fcf1f660e1635547640ad5c54f6da66067007fcc5f09d"
+    },
+    "native-ingress.zip": {
+      "bytes": 5938,
+      "git_blob": "7623508c35a712c2313bfebee9a7f7692b49eb63",
+      "sha256": "18adf8ef852d50dadb045028a1a438c84cfcf098416fb357ebc50162ce91ca81"
+    },
+    "native-verdict.json": {
+      "bytes": 3089,
+      "git_blob": "cc46535475dd3141d2afef6d2be78805ca4c63c4",
+      "sha256": "ab9510053df59cd2bab66e54a56849689e8b635cbc0b6b2b22c67c0420b7287c"
+    },
+    "source-binding.zip": {
+      "bytes": 1604,
+      "git_blob": "37a000da2261506e92a1f08607bcf6a4d2077b90",
+      "sha256": "7b9ab5e3f7a6aea23c5dc49a66f220b5337a681ee23a87ce952e7a44f12141b6"
+    }
+  },
+  "owner_issue": 306,
+  "r0_immutable_candidate": "5f8394e766b31d60ccb4b358bf9e5085013cdd5d",
+  "r0_immutable_evidence_commit": "e36c4d3a1428939ead707202f5e9d8029fac809d",
+  "recorded_date_utc": "2026-12-06",
+  "rejected_mutations": [
+    "wrong-native-status",
+    "missing-backend-terminal",
+    "duplicate-rep-replacing-arm",
+    "false-inference-claim",
+    "contradictory-running-witness",
+    "duplicate-start",
+    "altered-native-config",
+    "peer-before-proxy-terminal",
+    "unaccounted-backend-work",
+    "early-disconnect-probe",
+    "altered-prospective-timing"
+  ],
+  "repository": "SemperSupra/model-spelunker",
+  "run_id": 47609418920,
+  "schema": "rep-capacity-r1-evidence-custody-v1",
+  "scope": "native-nginx-synthetic-backend-only",
+  "serving_admission": "NOT_GRANTED",
+  "source_binding_pass_observations": 27,
+  "source_binding_reps": 3,
+  "source_sha256": {
+    ".github/workflows/rep-capacity-r0-public.yml": "7a3a4d700dceba8b694df149a8fc3998ed6dec80d34ab707c20e28f98b2b50a4",
+    "qualification/rep_capacity_r0/README.md": "b642093e9f2f9a5ec297da6c295f5d062de6fd300421ee07ece2b6deb5397c6b",
+    "qualification/rep_capacity_r0/binding.go": "aa4d8b2c519997632a2a7af92760f64dec175ee33aac07fbe8e91cb4248e742f",
+    "qualification/rep_capacity_r0/binding_test.go": "cd5a130c1f8976a084263dadc45bd71767a462fc9b1e65e08dde57a77edd0623",
+    "qualification/rep_capacity_r0/go.mod": "a6fe5aab6ed7512f5e6e6a78d45ce1ead53655917a5d0d98171955699c049288",
+    "qualification/rep_capacity_r0/native_ingress.py": "6f8470bb58df574be7c2108df894691ef758a27eb2a20092e3408b97769347a0",
+    "qualification/rep_capacity_r0/verify_ingress.py": "33172d80f4a867cf208db57e66fbca90c041a5196641a667e6951bb8e648f354"
+  },
+  "tested_pull_request_merge": "2d1ed72e95c5b44da93fbc9525f38c6bf5977c69"
+}
