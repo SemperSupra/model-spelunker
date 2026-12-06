@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "scope": "LIVE_PUBLIC_CPU_QWEN17_TASK_NEUTRAL_TOOL_HINT_SCREEN",
+  "source_branch": "test/local-pro-r3-hint-20261206",
+  "donor": "qualification/adapters/tool_hint.py@077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "reference_runner": "openworker-prebuilt-ollama-qualification.yml@077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "task_families": [
+    "boundary-bugfix-v0",
+    "repository-reconciliation-v0"
+  ],
+  "hint_modes": [
+    "none",
+    "inspect-before-claim-v1"
+  ],
+  "model": "qwen3:1.7b",
+  "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "harness_artifact": "ghcr.io/sempersupra/model-spelunker-harness-openworker@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83",
+  "max_iterations": 4,
+  "reasoning_effort": "none",
+  "planned_jobs": 4,
+  "replication": "one screening rep per task-hint cell, four jobs; no significance test",
+  "hypothesis": "Adding task-neutral inspection guidance improves actual file-read/write completion and original task verifier acceptance enough to outweigh additional model/tool rounds.",
+  "counter_hypothesis": "Prompt overhead, irrelevant guidance and capacity saturation increase resource use or fail to improve accepted task outcomes.",
+  "metrics": [
+    "original task verifier success",
+    "candidate terminal class",
+    "model call starts",
+    "actual model/provider rounds",
+    "response usage present vs unknown",
+    "observed tool result events",
+    "candidate wall seconds",
+    "total job and infrastructure overhead"
+  ],
+  "guardrails": [
+    "Do not use hidden evaluator feedback as prompt input.",
+    "Native tool authority and task source unchanged; only the declared tool hint varies within task.",
+    "Public code and task fixtures only, no secrets other than default GHCR read token.",
+    "This is a distinct native actor screen, not matched directly to R2 controller arms.",
+    "No strong statistical conclusion, model parity, production/source promotion or sovereign placement claims.",
+    "No free tier API or model-token billing: local Ollama CPU in public GHA."
+  ]
+}
