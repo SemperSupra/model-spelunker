@@ -1,0 +1,9 @@
+# R4-A — actual native Pi request meets pre-dispatch structural guard
+
+Owner Model Spelunker #306/#139/#316. Native pinned Pi 1.6.0 calls a test-only Go loopback OpenAI-compatible provider. The receiver checks the **actual final request bytes** for bounded payload size, supported synthetic model, and required governing-core text BEFORE starting any synthetic backend job or taking a capacity credit. A one-permit atomic admission gate records real HTTP status and one work terminal. This is native integration against a SYNTHETIC model backend, not a local-model implementation or a new serving scheduler.
+
+Predicted: actual Pi request admitted and held; four wrong/malformed/oversized/missing-core requests denied before backend, second valid request denied while slot held, killing the native Pi client does not free credit or backend slot, second valid request still denied, explicit synthetic backend-terminal releases credit; next valid request accepted. Peak backend work <=1 and original digest retained. Run three Go race-checked public CPU repetitions; no skipped native Pi when PI_NATIVE_BIN is absent.
+
+Native semantic tokenizer, full actual model template token count, real engine epoch/capacity grants, physical KV, causal external effects, production authorization and independently accepted task work are UNKNOWN or NOT_RUN. The test only enforces structural request bounds, selected fixture model identity and receiver-owned synthetic terminal. No accepted engineering goodput claim.
+
+Source stacked on pinned native Pi baseline #472, no prior source mutation. No user prompts, API keys, paid model, private source, local host, production deployment or policy promotion.
