@@ -174,6 +174,9 @@ export default function(pi: any) {
                     receipt["cases"].append(row)
                     print(json.dumps({"case_id": case_id, "exit": code, "hook_seen": hook is not None,
                                       "typed_result_present": typed is not None}), flush=True)
+                    if code is None:
+                        receipt["abort_reason"] = "native_timeout"
+                        raise RuntimeError("Native Pi timeout; partial evidence retained")
         positive_control("after")
     finally:
         server.shutdown()

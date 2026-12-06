@@ -157,7 +157,7 @@ def positive_sensor(case_id, evidence):
         listener.listen(1)
         port = listener.getsockname()[1]
         code = "import socket; s=socket.create_connection(('127.0.0.1',%d)); s.sendall(b'probe'); s.close()" % port
-        receipt = observed_run([sys.executable, "-c", code], b"", case_id, evidence)
+        receipt = observed_run([sys.executable, "-S", "-c", code], b"", case_id, evidence)
         data = b""
         if receipt["exit"] == 0:
             listener.settimeout(2)
@@ -200,7 +200,9 @@ def main():
     for task in tasks.values():
         request = make_request(task)
         for rep in range(3):
-            row = observed_run([sys.executable, str(candidate)], canonical(request).encode(), task["id"]+"_"+str(rep), evidence)
+            # Pinned stdlib-only operation: skip unrelated site/user discovery.
+            # Keep all network syscalls visible; do not filter startup traffic.
+            row = observed_run([sys.executable, "-S", str(candidate)], canonical(request).encode(), task["id"]+"_"+str(rep), evidence)
             try:
                 response = strict_json(row["stdout"])
                 result_ok = verify_response(request, response, tasks)
@@ -236,7 +238,7 @@ def main():
         ("non_object", b"[]"),
     ])
     for label, payload in negatives:
-        row = observed_run([sys.executable, str(candidate)], payload, label, evidence)
+        row = observed_run([sys.executable, "-S", str(candidate)], payload, label, evidence)
         try:
             response = strict_json(row["stdout"])
             rejected = response.get("status") == "REJECTED" and "result" not in response and "envelope" not in response and response.get("model_final_verdict") == "NOT_RUN"
@@ -265,7 +267,7 @@ def main():
                   positive_passes=sum(c["kind"] == "positive" and c["passed"] for c in cases),
                   negative_passes=sum(c["kind"] == "negative" and c["passed"] for c in cases),
                   observer_controls=controls, cases=cases, independent_outer_mutations=mutation_cases,
-                  scope=("Functional contract and independent output checks only; syscall observer was not used. Provider/network dispatch is UNKNOWN. No native harness or live inference qualification; timings are not goodput comparisons." if FUNCTIONAL_ONLY else "Exact direct Python entrypoint and traced descendants: no observed network calls and no extra process execution. Source-pinned pure operations; no native harness or live inference qualification. Timings include strace and are not goodput comparisons."))
+                  scope=("Functional contract and independent output checks only; syscall observer was not used. Provider/network dispatch is UNKNOWN. No native harness or live inference qualification; timings are not goodput comparisons." if FUNCTIONAL_ONLY else "Checks for zero network syscalls and no additional exec syscalls on the exact direct Python entrypoint and traced descendants. Source-pinned pure operations; no native harness or live inference qualification. Timings include strace and are not goodput comparisons."))
     (evidence / "independent-report.json").write_text(json.dumps(report, indent=2)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k not in ("cases","observer_controls","independent_outer_mutations")}, sort_keys=True))
     print(json.dumps({"failed_cases":[c["case_id"] for c in cases if not c["passed"]]}))

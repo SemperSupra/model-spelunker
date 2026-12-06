@@ -26,7 +26,7 @@ is rewritten.
 
 ## Invocation and contract
 
-Run `python3 qualification/triz_doe_routing_v5/entrypoint_probe.py`, supplying
+Run `python3 -S qualification/triz_doe_routing_v5/entrypoint_probe.py`, supplying
 one UTF-8 JSON request on standard input, for example:
 
 ```json
@@ -65,3 +65,9 @@ processes.
 
 No inference cost comparison, semantic prompt-equivalence result, actor
 admission, or generalized security claim follows from these deterministic reps.
+
+The observed invocation uses Python `-S` to skip automatic `site` initialization.
+The first public run, without that flag under a sparse environment, returned
+correct results but made four unsuccessful local name-service socket calls per
+case. That run remains a strict network-gate failure. The following candidate
+changes the invocation, preserving the all-network-syscall observer and gate.
