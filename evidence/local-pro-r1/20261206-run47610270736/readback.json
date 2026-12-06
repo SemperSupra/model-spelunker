@@ -1,0 +1,1567 @@
+{
+  "schema": "local-pro-r1-hosted-readback-v1",
+  "disposition": "PASS_SCRIPTED_NATIVE_MECHANICS_ONLY_DRAFT_UNMERGED",
+  "source_commit": "7f44632bda7b8c1c2ee9132c45dbf5b473c8a744",
+  "r0": "476d023149150427c53646b6d376c23225eae8e1",
+  "canonical_r37": "fecb431cd156b7749570f5788ddb4f900137ab42",
+  "workflow_run": 47610270736,
+  "jobs": [
+    {
+      "rep": 1,
+      "id": 145958103064,
+      "artifact": 15970709378,
+      "bytes": 493334,
+      "sha256": "9495bd7ccf17b0aeecf5150d0222843d3370a8ff962005912423635cb9a41c72",
+      "manifest_files_independently_rehashed": 632,
+      "trials": 27,
+      "canonical_receipts": 30,
+      "scripted_http_exchanges": 72
+    },
+    {
+      "rep": 2,
+      "id": 145958102814,
+      "artifact": 15970744376,
+      "bytes": 493198,
+      "sha256": "0354a3b14a5b044bee4fe08a45df81f99ac41c2e5edb0f05a53289a05810ced1",
+      "manifest_files_independently_rehashed": 632,
+      "trials": 27,
+      "canonical_receipts": 30,
+      "scripted_http_exchanges": 72
+    },
+    {
+      "rep": 3,
+      "id": 145958103018,
+      "artifact": 15970888518,
+      "bytes": 493306,
+      "sha256": "672a6edd99f37deeffaad4e8b2862840ad8b9ad447ece2bfa788a634e72d5ece",
+      "manifest_files_independently_rehashed": 632,
+      "trials": 27,
+      "canonical_receipts": 30,
+      "scripted_http_exchanges": 72
+    }
+  ],
+  "total": {
+    "trials": 81,
+    "canonical_receipts": 90,
+    "scripted_http_exchanges": 216,
+    "manifest_files_rehashed": 1896,
+    "frozen_sets_verified": 54,
+    "accepted": 36,
+    "rejected": 18,
+    "withheld_after_terminal_error": 27,
+    "real_model_calls": 0,
+    "semantic_task_families": 1
+  },
+  "candidate_configuration_digest": "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+  "review": {
+    "method": "Separate archive-byte readback in analysis environment: ZIP SHA-256 and length against provider, CRC, unique/safe entries, full manifest census/size/hash, actual receipt/stdout and profile joins, raw SSE reassembly and native tool-message transaction IDs, exact original and derived task instructions, prior artifact read, snapshot/freeze/final hashes, terminal error veto, all trial dispositions. Independently reduced hosted logs and matched unique run IDs. No external model inference.",
+    "budget_recording_discrepancy": {
+      "profile_trials": 54,
+      "min_seconds": 0.00008002800000639354,
+      "max_seconds": 0.00024387699999550705,
+      "disposition": "Request saved before serialization, effective allowance then reduced. Actual profile receipt contains smaller limit. No deadline failure observed; distinguish pre-serialization from effective request next revision."
+    }
+  },
+  "companion_workflows": [
+    {
+      "id": 47610270730,
+      "name": "Qualification Contract Check",
+      "conclusion": "success"
+    },
+    {
+      "id": 47610270695,
+      "name": "Qualification Portability Rehearsal",
+      "conclusion": "success"
+    },
+    {
+      "id": 47610270840,
+      "name": "Harness Artifact Portability",
+      "conclusion": "success"
+    }
+  ],
+  "archive_custody": "Original archives downloaded and verified; provider retention 30 days. This durable index retains digests and raw logged trial rows, not archive ZIP bytes.",
+  "limitations": [
+    "One public text-repair semantic family; EN/DE/TH transport variants, not independent families or language reasoning qualification.",
+    "Scripted provider; native harness/tool/transport path real, model responses authored.",
+    "Public final oracle; no sealed evaluator or hostile-process isolation qualification.",
+    "No model-quality, goodput, sovereign placement, source promotion or operational admission claim."
+  ],
+  "rows": [
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2968927650000026,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045219Z-d4b06410"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.309584583000003,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045220Z-492a20ce"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3218317649999989,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045221Z-fda81e35"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3114315420000011,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045223Z-7784b887"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.694202781999998,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045224Z-6a646248",
+        "20261206T045225Z-febd56e9"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3549006010000042,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045227Z-67ff4359"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3350681870000045,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045228Z-9c1b063c"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3184283289999996,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045229Z-f32758c9"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3346370940000014,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045231Z-f6d96bb4"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.361073773000001,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045232Z-e999f0b6"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3140403879999951,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045233Z-a9a20393"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.310164107999995,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045235Z-5af4e90b"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.310452350999995,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045236Z-957ed4dc"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.6384041310000015,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045237Z-65ae0e9b",
+        "20261206T045239Z-54753ef0"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3143003919999927,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045240Z-c39097a6"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2831894569999918,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045241Z-96638a29"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2798409649999911,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045243Z-0bc6a233"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.276430825999995,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045244Z-42015740"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3476496030000078,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045245Z-139fbbf2"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.313812709000004,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045247Z-e73c0202"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3098044789999932,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045248Z-ba2781b1"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.306302266000003,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045249Z-d50d84b3"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.578254104999999,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045250Z-a886d7ec",
+        "20261206T045252Z-16171cb6"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2639413130000037,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045253Z-1ab21ae9"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2803849209999925,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045254Z-4d566918"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.272757693999992,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045256Z-15024f3c"
+      ]
+    },
+    {
+      "rep": 1,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2788408190000098,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045257Z-32c8aa64"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0359539640000008,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045218Z-502d6fdf"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0859964110000035,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045219Z-a58291f2"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0495866629999995,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045220Z-cf127526"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.044902927999999,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045221Z-4938d4b2",
+        "20261206T045222Z-f36ca7d0"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0090675510000011,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045223Z-a6c3ba24"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.032302362000003,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045224Z-8e976072"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0288567859999986,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045225Z-25c7e1f0"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0115866139999952,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045226Z-81b25a30"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0216662999999997,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045227Z-9a0405ba"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0438368830000044,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045228Z-0f0a8518"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0336826149999965,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045229Z-d734743d"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0572227610000056,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045230Z-61a2f29d"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.0855982189999978,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045231Z-ce81b9cb",
+        "20261206T045232Z-7034a364"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.058081934999997,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045233Z-9c269979"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0260861590000019,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045234Z-95bb6976"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0725076400000049,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045235Z-1f308ed5"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0576015870000006,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045236Z-bfd39152"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0702614600000047,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045238Z-2bcd98a2"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0771623250000033,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045239Z-ddf668df"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0859962820000035,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045240Z-d540a27c"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0044528679999942,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045241Z-059a7519"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.033225281,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045242Z-d8d884a2",
+        "20261206T045243Z-3f905bb4"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0514071819999984,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045244Z-d26de7b2"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0447918119999997,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045245Z-5927296b"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0255079059999943,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045246Z-907ed705"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.0091831710000037,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045247Z-ce071551"
+      ]
+    },
+    {
+      "rep": 2,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.020749273000007,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045248Z-c7a3caed"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2748835589999956,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045220Z-1b31bbce"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2610682039999972,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045222Z-377fc23e"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3096535580000008,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045223Z-d52df229"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3521575699999957,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045224Z-4ee1ce28"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.368086188999996,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045226Z-d16c7fa4"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.6833884260000005,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045227Z-a2dc378a",
+        "20261206T045228Z-3d746b92"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3303903429999977,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045230Z-3483983c"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.2908276299999955,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045231Z-5763c9f9"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3229030170000016,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "th",
+      "passed": true,
+      "run_ids": [
+        "20261206T045232Z-15a1e514"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3062571540000008,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045234Z-b13d6a94"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3515200149999984,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045235Z-b64ae376"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3725349890000018,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045236Z-e94aa99c"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3649604040000014,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045238Z-57610c7d"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3105200030000006,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045239Z-62bedb3c"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.690077316,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045240Z-8b83a6da",
+        "20261206T045242Z-95c23365"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3447769730000019,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045243Z-6813b82e"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.334552818000006,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045245Z-565ca995"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3204070090000073,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "en",
+      "passed": true,
+      "run_ids": [
+        "20261206T045246Z-db853b01"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3564282589999976,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045247Z-c16922e7"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "native",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3137276100000008,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045248Z-ba0d378d"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "single",
+      "attempts": 1,
+      "case": "clean",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.309576077999992,
+      "final": "PASS",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045250Z-dc8aab8f"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3096652249999892,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045251Z-af5128e4"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3123660310000105,
+      "final": "FAIL",
+      "http_requests": 2,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045252Z-8b2fc08e"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": true,
+      "arm": "repair",
+      "attempts": 2,
+      "case": "wrong",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb",
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 2.786818624999995,
+      "final": "PASS",
+      "http_requests": 5,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045254Z-386594a9",
+        "20261206T045255Z-ce5ef2d9"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "single",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3907553199999967,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045257Z-0d47afde"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "repair",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.331331333999998,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045258Z-b723b830"
+      ]
+    },
+    {
+      "rep": 3,
+      "accepted": false,
+      "arm": "native",
+      "attempts": 1,
+      "case": "terminal_repeat",
+      "configuration_digests": [
+        "sha256:95ec6e50242547e1a2214f24fd9e6c7461bcd0d72f6a306cbd98ae2c70a6a8fb"
+      ],
+      "elapsed_to_checks_seconds": 1.3232299870000048,
+      "final": "NOT_EVALUATED",
+      "http_requests": 3,
+      "language": "de",
+      "passed": true,
+      "run_ids": [
+        "20261206T045259Z-945aabde"
+      ]
+    }
+  ]
+}
