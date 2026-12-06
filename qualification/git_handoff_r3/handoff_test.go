@@ -64,8 +64,7 @@ func write(t *testing.T, repo string, s state) {
   t.Helper()
   b,e:=json.MarshalIndent(s,"","  ")
   if e!=nil {t.Fatal(e)}
-  if e=os.WriteFile(filepath.Join(repo,"state.json"),append(b,'
-'),0600);e!=nil{t.Fatal(e)}
+  if e=os.WriteFile(filepath.Join(repo,"state.json"),append(b,byte(10)),0600);e!=nil{t.Fatal(e)}
 }
 func verify(s state, previousGeneration int) error {
   if s.Scope!=scope || s.ProtectedDigest!=coreDigest() || s.Generation<previousGeneration+1 {
