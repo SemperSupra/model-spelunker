@@ -34,6 +34,20 @@ def native_count(port,messages):
     if status!=200 or not isinstance(ids,list) or not ids or any(type(t)!=int for t in ids):
         raise RuntimeError("native tokenizer returned untrusted result")
     return len(ids),sha(prompt.encode())
+def sse_generated(raw):
+    fragments=[]
+    for line in raw.decode("utf-8",errors="replace").splitlines():
+        if not line.startswith("data: "):continue
+        value=line[6:].strip()
+        if not value.startswith("{"):continue
+        try:frame=json.loads(value)
+        except ValueError:continue
+        for choice in frame.get("choices",[]):
+            delta=choice.get("delta",{})
+            part=delta.get("content") if isinstance(delta,dict) else None
+            if isinstance(part,str):fragments.append(part)
+    return "".join(fragments)
+
 def free_port():
     with socket.socket() as s:s.bind(("127.0.0.1",0));return s.getsockname()[1]
 def main():
@@ -123,7 +137,13 @@ def main():
                         alternate=dict(obj);alternate["stream"]=False;alternate["max_tokens"]=1
                         follow_status,usage_json=json_api(model_port,"/v1/chat/completions",alternate,timeout=30)
                         reported=usage_json.get("usage",{}).get("prompt_tokens") if follow_status==200 else None
+                        streamed=sse_generated(backend_data)
+                        answers=usage_json.get("choices",[]) if isinstance(usage_json,dict) else []
+                        follow_content=(answers[0].get("message",{}) or {}).get("content") if answers else None
                         evidence["received"].append({"raw_sha256":sha(raw),"bytes":len(raw),"native_count":count,
+                                     "backend_stream_delta_chars":len(streamed),
+                                     "backend_stream_delta_sha256":sha(streamed.encode()),
+                                     "same_messages_followup_content_chars":len(follow_content) if isinstance(follow_content,str) else None,
                                      "prompt_sha256":rendered_hash,
                                      "same_messages_followup_prompt_usage":reported,
                                      "same_messages_usage_diff":reported-count if type(reported)==int else None,
@@ -157,7 +177,10 @@ def main():
                     result=subprocess.run(cmd,cwd=temp,env=env,capture_output=True,text=True,timeout=35)
                     evidence["cases"].append({"language":lang,"native_exit":result.returncode,
                          "backend_requests_added":len(evidence["received"])-before,
-                         "output_sha256":sha(result.stdout.encode()),"stderr_tail":result.stderr[-500:]})
+                         "output_sha256":sha(result.stdout.encode()),
+                         "stdout_chars":len(result.stdout),"stderr_chars":len(result.stderr),
+                         "stdout_sample":result.stdout[:120],
+                         "stderr_tail":result.stderr[-500:]})
                     if result.returncode!=0 or len(evidence["received"])!=before+1:
                         raise RuntimeError(f"real Pi/model integration failed for {lang}")
                     save()
@@ -183,7 +206,12 @@ def main():
             if len(evidence["received"])!=before:raise AssertionError("negative controls reached model")
             if len(evidence["received"])!=3 or any(r["same_messages_usage_diff"]!=0 for r in evidence["received"]):
                 raise AssertionError("real native count != same-message model prompt usage")
-            evidence["passed"]=True
+            evidence["transport_passed"]=True
+            evidence["backend_text_present"]=all(r["backend_stream_delta_chars"]>0 for r in evidence["received"])
+            evidence["client_answer_present"]=all(c["stdout_chars"]>0 for c in evidence["cases"])
+            evidence["passed"]=evidence["transport_passed"] and evidence["backend_text_present"] and evidence["client_answer_present"]
+            if not evidence["passed"]:
+                raise RuntimeError("OUTPUT_ORACLE_HOLD: transport success without verified model text and client output")
         except Exception as e:
             evidence["errors"].append(type(e).__name__+":"+str(e))
             raise
