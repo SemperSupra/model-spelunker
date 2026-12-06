@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Prove phase-separated management/actor/cleanup with fake API, no secrets."""
+from __future__ import annotations
+import datetime as dt,json,os,tempfile,types,unittest
+from pathlib import Path
+import trusted_phases as phases
+
+class FakeProvider:
+    def __init__(self):self.created=0;self.disabled=0;self.inspected=0;self.disabled_observed=True
+    def mint_once(self,**kwargs):
+        self.created+=1
+        data={"key_hash":"a"*64,"metadata":{"limit":0.01,"disabled":False,
+            "expires_at":(dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=15)).isoformat()}}
+        kwargs["receipt_path"].write_text(json.dumps(data))
+        child=kwargs["child_key_path"]
+        child.write_text("sk-or-v1-DUMMY_TEST_NOT_REAL\n")
+        child.chmod(0o600)
+        return data
+    def disable_key(self,**kwargs):
+        self.disabled+=1
+    def inspect_key(self,**kwargs):
+        self.inspected+=1
+        return {"hash":"a"*64,"disabled":self.disabled_observed}
+
+class FakeReader:
+    def __init__(self,conflict=False):self.conflict=conflict
+    def build_report(self,*a):
+        return {"status":"PASS","matching_keys":[{"hash":"old"}] if self.conflict else []}
+
+class PhaseTests(unittest.TestCase):
+    def setUp(self):
+        self.old=dict(os.environ)
+        os.environ.update({"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
+                           "OPENROUTER_MANAGEMENT_KEY":"ONLY_FAKE_MANAGEMENT_CREDENTIAL"})
+        self.tmp=tempfile.TemporaryDirectory()
+        self.root=Path(self.tmp.name)
+        self.args=types.SimpleNamespace(run_id="47619891989",subject=self.root,
+          canonical=self.root,donor=self.root,preflight=self.root,
+          expected_subject_sha="b"*40,native_python=self.root/"venv/bin/python",
+          temporary=self.root/"run")
+        self.save_admit=phases._admit_sources
+        phases._admit_sources=lambda *_:None
+        self.provider=FakeProvider()
+    def tearDown(self):
+        phases._admit_sources=self.save_admit
+        os.environ.clear();os.environ.update(self.old)
+        self.tmp.cleanup()
+    def mint(self,conflict=False):
+        return phases.mint(self.args,key_module=self.provider,read_module=FakeReader(conflict))
+    def actor(self,valid=True,invoke_error=False):
+        os.environ.pop("OPENROUTER_MANAGEMENT_KEY",None)
+        def run(cmd,root,env):
+            self.assertNotIn("OPENROUTER_MANAGEMENT_KEY",env)
+            self.assertNotIn("GITHUB_TOKEN",env)
+            self.assertNotIn("OPENAI_API_KEY",env)
+            self.assertEqual(env["OPENROUTER_API_KEY"],"sk-or-v1-DUMMY_TEST_NOT_REAL")
+            if invoke_error:raise RuntimeError("DON'T PRINT ANY SECRET")
+            path=self.args.temporary/"r4-interview"
+            path.mkdir()
+            (path/"summary.json").write_text(json.dumps({"status":"SCREEN_COMPLETE" if valid else "SCREEN_CENSORED",
+                "observed_model_call_starts":2,"case_results":[{},{}]}))
+            return types.SimpleNamespace(returncode=0)
+        return phases.actor(self.args,invoke=run)
+    def cleanup(self):
+        os.environ["OPENROUTER_MANAGEMENT_KEY"]="ONLY_FAKE_MANAGEMENT_CREDENTIAL"
+        return phases.cleanup(self.args,key_module=self.provider)
+    def test_exact_three_process_lifetimes_and_verified_cleanup(self):
+        m=self.mint()
+        self.assertEqual(m["state"],"CHILD_MINTED_VERIFIED")
+        self.assertTrue((self.args.temporary/"r4-inference-private.key").exists())
+        a=self.actor()
+        self.assertEqual(a["status"],"SCREEN_COMPLETE")
+        self.assertFalse(a["management_key_present"])
+        c=self.cleanup()
+        self.assertEqual(c["state"],"DISABLED_VERIFIED")
+        self.assertEqual((self.provider.created,self.provider.disabled,self.provider.inspected),(1,1,1))
+        self.assertFalse((self.args.temporary/"r4-inference-private.key").exists())
+        self.assertFalse((self.args.temporary/"r4-child-state-private.json").exists())
+        for file in ("r4-actor-phase-allowlisted.json","r4-child-final-allowlisted.json"):
+            body=(self.args.temporary/file).read_text()
+            self.assertNotIn("ONLY_FAKE_MANAGEMENT",body)
+            self.assertNotIn("DUMMY_TEST_NOT_REAL",body)
+    def test_actor_failure_still_allows_management_cleanup_later(self):
+        self.mint()
+        a=self.actor(invoke_error=True)
+        self.assertEqual(a["status"],"ACTOR_ERROR_CENSORED")
+        self.assertEqual(self.provider.disabled,0)
+        c=self.cleanup()
+        self.assertEqual(c["state"],"DISABLED_VERIFIED")
+    def test_actor_cannot_start_with_management_env(self):
+        self.mint()
+        with self.assertRaises(phases.Boundary):phases.actor(self.args,invoke=lambda *_:None)
+        self.assertEqual(self.cleanup()["state"],"DISABLED_VERIFIED")
+    def test_same_run_credential_state_does_not_double_mint(self):
+        self.mint()
+        with self.assertRaises(phases.Boundary):self.mint()
+        self.assertEqual(self.provider.created,1)
+        self.cleanup()
+    def test_conflict_preflight_never_mints(self):
+        with self.assertRaises(phases.Boundary):self.mint(conflict=True)
+        self.assertEqual(self.provider.created,0)
+    def test_nonmain_rejected_before_provider_mutation(self):
+        os.environ["GITHUB_REF"]="refs/heads/feature"
+        with self.assertRaises(phases.Boundary):self.mint()
+        self.assertEqual(self.provider.created,0)
+    def test_disabled_report_must_be_verified_not_inferred(self):
+        self.mint()
+        self.provider.disabled_observed=False
+        c=self.cleanup()
+        self.assertEqual(c["state"],"DISABLE_UNVERIFIED")
+        self.assertFalse((self.args.temporary/"r4-inference-private.key").exists())
+        self.assertEqual((self.provider.disabled,self.provider.inspected),(1,1))
+    def test_ambiguous_mint_no_hash_must_remain_unknown(self):
+        self.args.temporary.mkdir()
+        (self.args.temporary/"r4-child-state-private.json").write_text(
+            json.dumps({"state":"UNKNOWN_CREATE_OUTCOME","run_id":"r4-47619891989"}))
+        c=self.cleanup()
+        self.assertEqual(c["state"],"UNKNOWN_CREATE_NO_HASH")
+        self.assertEqual(self.provider.disabled,0)
+    def test_no_mint_is_not_fake_cleanup_success(self):
+        c=self.cleanup()
+        self.assertEqual(c["state"],"NOT_MINTED")
+        self.assertEqual(self.provider.created,0)
+    def test_child_without_receipt_is_orphan_and_deleted(self):
+        self.args.temporary.mkdir()
+        f=self.args.temporary/"r4-inference-private.key"
+        f.write_text("sk-or-v1-DUMMY_TEST_NOT_REAL\n")
+        c=self.cleanup()
+        self.assertEqual(c["state"],"ORPHAN_CHILD_WITHOUT_RECEIPT")
+        self.assertFalse(f.exists())
+if __name__=="__main__":unittest.main(verbosity=2)

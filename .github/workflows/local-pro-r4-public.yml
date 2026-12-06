@@ -33,6 +33,8 @@ jobs:
         run: python3 qualification/local_pro_r4/test_trusted_gate.py -v
       - name: Test same-run mint and cleanup with dummy provider
         run: python3 qualification/local_pro_r4/test_trusted_gate_runtime.py -v
+      - name: Test separate credential, actor and cleanup process phases
+        run: python3 qualification/local_pro_r4/test_trusted_phases.py -v
       - name: Qualify task-bound actor identity and failure predicates
         run: python3 qualification/local_pro_r4/test_actor_qualification.py -v
       - name: Materialize reviewed actor task-interview plan from public fixtures
