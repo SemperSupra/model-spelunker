@@ -53,5 +53,30 @@
     "No new actual model calls, no operational actor or sovereign model qualification.",
     "All effects are disposable public Git worktrees; no security/production authority.",
     "No automatic adoption or merge from this candidate."
+  ],
+  "independent_binary_readback": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently calculate SHA256 using a positive-control-tested pure JavaScript SHA256 implementation; verify Git blob SHA, bytes and job-log digest",
+    "sha256": "8289d5448d3706d831a06b737c0016531168a075f22add1004e59baf68b49473",
+    "bytes": 1855,
+    "blob": "f17f4d500b027c0ae17f165dbbb7c7af1fdc5384",
+    "matches": true
+  },
+  "companion_public_workflows": [
+    {
+      "run_id": 47628082914,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47628082905,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47628082913,
+      "status": "completed",
+      "conclusion": "success"
+    }
   ]
 }
