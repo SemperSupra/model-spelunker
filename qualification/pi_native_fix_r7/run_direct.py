@@ -10,10 +10,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import re
 import socket
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.request
 import urllib.error
@@ -86,6 +88,43 @@ def main():
             cap=(props.get("default_generation_settings") or {}).get("n_ctx") if isinstance(props,dict) else None
             if type(cap)!=int or cap!=1024:raise RuntimeError("actual backend effective capacity unexpected")
             findings["native_n_ctx"]=cap
+            # R7-A R1 observational probe. It transparently forwards the
+            # unchanged exact HTTP body, to distinguish a modified source
+            # module from the effective Pi provider request. R0 direct
+            # original/adapted results remain separately preserved.
+            wire=[]
+            class Observer(BaseHTTPRequestHandler):
+                def log_message(self,*_):pass
+                def do_POST(self):
+                    if self.path!="/v1/chat/completions":
+                        self.send_error(404);return
+                    size=int(self.headers.get("Content-Length","0") or "0")
+                    if not 1<=size<=65536:self.send_error(413);return
+                    raw=self.rfile.read(size)
+                    try:
+                        body=json.loads(raw)
+                        max_fields={k:body.get(k) for k in ("max_tokens","max_completion_tokens","n_predict")}
+                        record={"sha256":sha(raw),"bytes":len(raw),"original_generation_fields":max_fields,
+                                "body_forwarded_unchanged":True}
+                        wire.append(record)
+                        r=urllib.request.Request(f"http://127.0.0.1:{pp}/v1/chat/completions",
+                          data=raw,headers={"Content-Type":"application/json"})
+                        with urllib.request.urlopen(r,timeout=35) as ans:
+                            status=ans.status;data=ans.read(1500000)
+                            media=ans.headers.get("Content-Type","text/event-stream")
+                        self.send_response(status)
+                        self.send_header("Content-Type",media)
+                        self.send_header("Content-Length",str(len(data)))
+                        self.end_headers();self.wfile.write(data)
+                    except Exception as exc:
+                        wire.append({"error":type(exc).__name__+":"+str(exc)})
+                        try:self.send_error(502)
+                        except OSError:pass
+            observer=ThreadingHTTPServer(("127.0.0.1",0),Observer)
+            observer.daemon_threads=True
+            observer_thread=threading.Thread(target=observer.serve_forever,daemon=True)
+            observer_thread.start()
+            findings["wire"]=wire
             # This prescreen ensures only the declared text-only small requests
             # are considered; no tool/media/native inference without preflight.
             for lang,text in CASES:
@@ -103,7 +142,7 @@ def main():
                 with tempfile.TemporaryDirectory(prefix="r7-pi-direct-") as root:
                     home=Path(root)/"home";agent=Path(root)/"agent"
                     home.mkdir();agent.mkdir()
-                    models={"providers":{"fixture":{"baseUrl":f"http://127.0.0.1:{pp}/v1",
+                    models={"providers":{"fixture":{"baseUrl":f"http://127.0.0.1:{observer.server_port}/v1",
                              "api":"openai-completions","apiKey":"test-only-not-secret",
                              "models":[{"id":"fixture","contextWindow":1024,"maxTokens":64}]}}}
                     (agent/"models.json").write_text(json.dumps(models))
@@ -115,10 +154,13 @@ def main():
                           "--provider","fixture","--model","fixture","--system-prompt",CORE,"--",text]
                     t=time.monotonic()
                     result=subprocess.run(cmd,cwd=root,env=env,capture_output=True,text=True,timeout=30)
+                    if len(wire)!=len(findings["cases"])+1:
+                        raise RuntimeError("actual provider outbound observer did not record exactly one request")
                     item={"arm":arm,"language":lang,"exit":result.returncode,
                           "stdout":result.stdout[-300:],"stdout_chars":len(result.stdout),
                           "stderr_tail":result.stderr[-500:],"elapsed_seconds":round(time.monotonic()-t,3),
-                          "independent_arithmetic_accept":result.stdout.strip()=="4" and result.returncode==0}
+                          "independent_arithmetic_accept":result.stdout.strip()=="4" and result.returncode==0,
+                          "observed_generation_fields":wire[-1].get("original_generation_fields",{})}
                     findings["cases"].append(item)
                     save()
                     print(json.dumps({k:item[k] for k in ("arm","language","exit","stdout_chars","independent_arithmetic_accept")}),flush=True)
@@ -132,12 +174,16 @@ def main():
             findings["baseline_accepted"]=sum(x["independent_arithmetic_accept"] for x in findings["cases"] if x["arm"]=="original")
             findings["adapted_accepted"]=sum(x["independent_arithmetic_accept"] for x in findings["cases"] if x["arm"]=="adapted")
             findings["status"]="PASS_BOUNDED" if findings["adapted_accepted"]==3 else "HOLD"
+            findings["observer_completeness"]=len(wire)==6 and all(w.get("body_forwarded_unchanged") for w in wire)
         except Exception as e:
             findings["errors"].append(type(e).__name__+": "+str(e))
             raise
         finally:
             # Put original upstream source bytes back even though this job's
             # ephemeral package is discarded. Proves no silent persist-through.
+            if "observer" in locals():
+                observer.shutdown();observer.server_close()
+                observer_thread.join(timeout=3)
             args.module.write_bytes(original)
             findings["original_source_restored"]=sha(args.module.read_bytes())==MODULE_SHA
             proc.terminate()
