@@ -76,9 +76,7 @@ func(g *gate)ServeHTTP(w http.ResponseWriter,r *http.Request){
   `data: {"id":"fixture","object":"chat.completion.chunk","created":1,"model":"fixture","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
 
 `,
-  "data: [DONE]
-
-",
+  "data: [DONE]\n\n",
  }{_,_=io.WriteString(w,f)}
 }
 func bodyFor(model,sys string)[]byte{b,_:=json.Marshal(map[string]any{"model":model,"messages":[]map[string]string{{"role":"system","content":sys},{"role":"user","content":"synthetic"}}, "stream":true});return b}
