@@ -1,0 +1,129 @@
+{
+  "baseline_source_ref": "4763567bdadf5a192b73f195e5a5d66185300de0",
+  "candidate_commit": "fecb431cd156b7749570f5788ddb4f900137ab42",
+  "candidate_reducer_blob": "8f9b80a1c3da5874983336bcd05ac2467778322c",
+  "cli": {
+    "baseline_direct": {
+      "errno": 13,
+      "help_seen": false,
+      "returncode": null
+    },
+    "baseline_python": {
+      "errno": null,
+      "help_seen": true,
+      "returncode": 0,
+      "stdout_sha256": "02c16a1474ae8a24c3b2d54710cf64528cd1e950442d50c8187374eec88df2cc"
+    },
+    "candidate_direct": {
+      "errno": null,
+      "help_seen": true,
+      "returncode": 0,
+      "stdout_sha256": "02c16a1474ae8a24c3b2d54710cf64528cd1e950442d50c8187374eec88df2cc"
+    },
+    "candidate_python": {
+      "errno": null,
+      "help_seen": true,
+      "returncode": 0,
+      "stdout_sha256": "02c16a1474ae8a24c3b2d54710cf64528cd1e950442d50c8187374eec88df2cc"
+    }
+  },
+  "limits": [
+    "three deterministic repetitions are not independent model/task trials",
+    "legacy receipts omitting errors still require source/raw-evidence admission",
+    "type controls are defense in depth, not a complete schema validator"
+  ],
+  "local_file_replay": false,
+  "reps": [
+    {
+      "control_count": 22,
+      "native": {
+        "altered_success_copy": {
+          "after": "incomplete",
+          "before": "pass",
+          "schema_pass": true
+        },
+        "clean": {
+          "outcome": "pass",
+          "sha256": "abce6af7076b5d9ff08ab96db38f2e7a7e557f671a29c3a737b6ea31e2f678c2"
+        },
+        "error": {
+          "outcome": "incomplete",
+          "sha256": "39cec1cd6c1d77b6caa8f59494a5fa101352d18ec0bea680c5edd38ae6f9b03b"
+        },
+        "nonzero": {
+          "outcome": "incomplete",
+          "sha256": "69a50e9b2a7b18548bb5dd53cd27db8b5dee484d8a170f57f6a16b7610c03fed"
+        },
+        "wrong": {
+          "outcome": "fail",
+          "sha256": "531c883bc8d611429d6c194a8e73633b3d13e61c1ef2fcf46d2a6744d4773efd"
+        }
+      },
+      "order_seed": 3701,
+      "red_passes_rejected": 15,
+      "rep": 1
+    },
+    {
+      "control_count": 22,
+      "native": {
+        "altered_success_copy": {
+          "after": "incomplete",
+          "before": "pass",
+          "schema_pass": true
+        },
+        "clean": {
+          "outcome": "pass",
+          "sha256": "3e17cf966d47c023b682518ab77a2cf7bf85ebb0daf0a78f1abaeb71de56d18e"
+        },
+        "error": {
+          "outcome": "incomplete",
+          "sha256": "9334625452e285c9214a27e082fc78ff65640c3736b045433657bc19abd90970"
+        },
+        "nonzero": {
+          "outcome": "incomplete",
+          "sha256": "ef8298f241aa320d04a1fc7f7f1af93910e9fbfdb6d6d9131643803196d13000"
+        },
+        "wrong": {
+          "outcome": "fail",
+          "sha256": "a1146826302ae82e085345216266b9d6bb936bf8dabcfecf400381a073542b19"
+        }
+      },
+      "order_seed": 3702,
+      "red_passes_rejected": 15,
+      "rep": 2
+    },
+    {
+      "control_count": 22,
+      "native": {
+        "altered_success_copy": {
+          "after": "incomplete",
+          "before": "pass",
+          "schema_pass": true
+        },
+        "clean": {
+          "outcome": "pass",
+          "sha256": "d507d976bac530a93f618ce0b549083b8b3a3a54184485deb692fb0c1ac128e5"
+        },
+        "error": {
+          "outcome": "incomplete",
+          "sha256": "1bc48d8877fe8a9002215de46cb67f204c3eca859115f5de69c83753454c49a3"
+        },
+        "nonzero": {
+          "outcome": "incomplete",
+          "sha256": "2a6ad3b6d2677c4eea9992587b34f165d53bbfa53c36c88b667d802360387dc6"
+        },
+        "wrong": {
+          "outcome": "fail",
+          "sha256": "359a5e3b6fd388389271eb9fbe4917c2a4a4a1a8a09e6fe87983b43d08c3c017"
+        }
+      },
+      "order_seed": 3703,
+      "red_passes_rejected": 15,
+      "rep": 3
+    }
+  ],
+  "runner_blob": "d31c6258ac4ffd8da6075f311a6bd7705d5f345a",
+  "scope": "finite synthetic consumer/CLI qualification; no model or operational admission",
+  "status": "EXECUTED_PASSED",
+  "task_source_ref": "fecb431cd156b7749570f5788ddb4f900137ab42"
+}

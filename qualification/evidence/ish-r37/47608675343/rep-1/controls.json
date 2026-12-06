@@ -1,0 +1,375 @@
+[
+  {
+    "after": "incomplete",
+    "before": "incomplete",
+    "case": "engine-incomplete",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [
+        "R37_ERROR"
+      ],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": false,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": false
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "verifier-rejection",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 1
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "fail",
+    "before": "fail",
+    "case": "known-semantic-failure",
+    "expected": "fail",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": false,
+      "termination_class": "semantic-failure",
+      "timed_out": false,
+      "verifier_exit_code": 1
+    },
+    "requires_red_pass": false
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "validator-marker",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [
+        "validator-error"
+      ],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "validator-class",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": "validator-error",
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "pass",
+    "before": "pass",
+    "case": "legacy-success",
+    "expected": "pass",
+    "input": {
+      "success": true
+    },
+    "requires_red_pass": false
+  },
+  {
+    "after": "censored",
+    "before": "pass",
+    "case": "timeout-flag",
+    "expected": "censored",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": true,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "truthy-string-success",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": "false",
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "boolean-verifier-exit",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": false
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "engine-marker",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [
+        "engine-error-event"
+      ],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "verifier-error-exit",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 2
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "fail",
+    "case": "missing-success",
+    "expected": "incomplete",
+    "input": {},
+    "requires_red_pass": false
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "execution-error",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "execution-error",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "engine-type",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [
+        "R37_ERROR"
+      ],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "censored",
+    "before": "pass",
+    "case": "timeout-marker",
+    "expected": "censored",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [
+        "timeout"
+      ],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "boolean-candidate-exit",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": false,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "pass",
+    "before": "pass",
+    "case": "canonical-success",
+    "expected": "pass",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": false
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "candidate-error-exit",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 7,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "pass",
+    "before": "pass",
+    "case": "deterministic-no-model",
+    "expected": "pass",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0,
+      "workload": {
+        "model_rounds": 0
+      }
+    },
+    "requires_red_pass": false
+  },
+  {
+    "after": "incomplete",
+    "before": "pass",
+    "case": "candidate-failure-class",
+    "expected": "incomplete",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": "candidate-error",
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "censored",
+    "before": "pass",
+    "case": "timeout-class",
+    "expected": "censored",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [],
+      "success": true,
+      "termination_class": "timeout-censored",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": true
+  },
+  {
+    "after": "pass",
+    "before": "pass",
+    "case": "nonterminal-diagnostic",
+    "expected": "pass",
+    "input": {
+      "candidate_exit_code": 0,
+      "engine_error_types": [],
+      "failure_class": null,
+      "failure_signals": [
+        "invalid-tool"
+      ],
+      "success": true,
+      "termination_class": "semantic-success",
+      "timed_out": false,
+      "verifier_exit_code": 0
+    },
+    "requires_red_pass": false
+  }
+]

@@ -1,0 +1,4 @@
+PASS evidence reducer
+PASS duplicate and validator-error reducer controls
+PASS characterization censoring and uncertainty controls
+PASS in-flight timeout censoring
