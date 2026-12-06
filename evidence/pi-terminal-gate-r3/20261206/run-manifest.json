@@ -64,7 +64,26 @@
     "Native provider-facing synthetic proxy, not authenticated production security boundary",
     "One-use permit file is same-host experimental fixture; not atomic downstream effect",
     "No real inference, model goodput, safety/refusal quality or actor admission",
-    "R4 native late handler observed but did not change outbound user text; denial is due mismatched experimental permit, not a proven late mutation",
-    "Source-log SHA256 must be independently read back before strong custody claim"
-  ]
+    "R4 native late handler observed but did not change outbound user text; denial is due mismatched experimental permit, not a proven late mutation"
+  ],
+  "independent_raw_bundle_readback": {
+    "status": "PASS",
+    "method": "Read back GitHub binary blob as base64; decoded raw gzip bytes; SHA-256 independently computed by tested pure-JS FIPS-180-4 implementation (abc reference positive control); matched exact original job-log digest, Git blob identity and byte count.",
+    "verification": [
+      {
+        "path": "r3-failed.tar.gz",
+        "bytes": 4243,
+        "git_blob": "745ddecbc2c8391757ce7343bdbb91ce92ec7206",
+        "sha256": "cd501819c35e6fa04dc1c32a175ee469f9dd32abe8bbb53e28f501dde8b6723f",
+        "matched": true
+      },
+      {
+        "path": "r4-passed.tar.gz",
+        "bytes": 4361,
+        "git_blob": "d16ae0e1baeab92527ae25112b5766508d56194e",
+        "sha256": "6c047cb8180fe494b64061ce5d53c50d03673c10570dcd93d1c31ec4667dc722",
+        "matched": true
+      }
+    ]
+  }
 }
