@@ -1,0 +1,39 @@
+name: R3 Git-native rep handoff and fencing
+on:
+  pull_request:
+    paths:
+      - 'qualification/git_handoff_r3/**'
+      - '.github/workflows/git-handoff-r3.yml'
+permissions:
+  contents: read
+jobs:
+  git-handoff:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Run three process-isolated Git source recovery and stale-writer reps
+        working-directory: qualification/git_handoff_r3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/git-handoff-evidence"
+          git --version
+          go version
+          go vet ./...
+          go test -race -v -count=3 ./... 2>&1 | tee "$RUNNER_TEMP/git-handoff-evidence/source-handoff.log"
+      - name: Retain original execution and failure evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: git-handoff-r3
+          path: ${{ runner.temp }}/git-handoff-evidence/
+          retention-days: 1
+          if-no-files-found: warn
