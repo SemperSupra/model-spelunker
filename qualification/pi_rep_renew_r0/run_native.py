@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import hashlib
+import base64
 import json
 import os
 from pathlib import Path
@@ -31,8 +32,11 @@ def perform(pi: str, rep: int, arm: str) -> dict:
                 size = int(self.headers.get("Content-Length", "0"))
                 if self.path != "/v1/chat/completions" or not 1 <= size <= 65536:
                     self.send_error(400); return
-                payload = json.loads(self.rfile.read(size))
-                wire.append({"phase": phase["value"], "received_ns": time.monotonic_ns(), "payload": payload})
+                raw = self.rfile.read(size)
+                payload = json.loads(raw)
+                wire.append({"phase": phase["value"], "received_ns": time.monotonic_ns(), "payload": payload,
+                             "raw_body_b64": base64.b64encode(raw).decode("ascii"),
+                             "raw_body_sha256": digest(raw)})
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.end_headers()
