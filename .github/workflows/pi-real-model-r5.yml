@@ -39,9 +39,9 @@ jobs:
           LLAMA_SERVER_BINARY="$(find "$RUNNER_TEMP/r5join/bin" -type f -name llama-server -print -quit)"
           test -x "$LLAMA_SERVER_BINARY"
           echo "LLAMA_SERVER_BINARY=$LLAMA_SERVER_BINARY" >> "$GITHUB_ENV"
-          curl -fL --retry 2 --connect-timeout 15 --max-time 190 -o "$RUNNER_TEMP/r5join/model.gguf" \
-            'https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf?download=true'
-          echo '2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d  '"$RUNNER_TEMP/r5join/model.gguf" | sha256sum --check
+          curl -fL --retry 2 --connect-timeout 15 --max-time 260 -o "$RUNNER_TEMP/r5join/model.gguf" \
+            'https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/41ba88dbac95fed2528c92514c131d73eb5a174b/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf?download=true'
+          echo '6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653  '"$RUNNER_TEMP/r5join/model.gguf" | sha256sum --check
           echo "LLAMA_MODEL_PATH=$RUNNER_TEMP/r5join/model.gguf" >> "$GITHUB_ENV"
           cp donor/qualification/pi_intervention_r1/package.json donor/qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r5join/pi/"
           npm ci --prefix "$RUNNER_TEMP/r5join/pi" --ignore-scripts --no-audit --no-fund
