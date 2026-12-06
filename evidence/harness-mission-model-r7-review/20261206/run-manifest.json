@@ -49,7 +49,31 @@
     "Two accepted median-of-three tasks on two repeats; both positive-triples rejected. Sample does not establish model ranking or generalization.",
     "No normalized incremental success; raw responses reused, so strictly no added model calls for normalization but no proof of positive goodput.",
     "Model wall 166.1455s and Pi process wall 167.6903s under public CPU, no token/energy measurement, setup context cannot be conflated with inference.",
-    "Source and participant qualification limited to pinned public synthetic task and public runner. No operational actor/credential/host admission.",
-    "Review artifact checksum readback not yet performed; original host log SHA256 recorded separately."
+    "Source and participant qualification limited to pinned public synthetic task and public runner. No operational actor/credential/host admission."
+  ],
+  "independent_binary_custody": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently compute SHA256 with positive-control-tested pure-JS FIPS-180-4 implementation; match original job-log digest, byte count and Git blob",
+    "sha256": "a8143e6262613f21660a2368ed60eee8da3ef2fc8fb17c2cd5bb8f43f86d65bf",
+    "bytes": 1064,
+    "blob": "6b5f66b98d633b6bbfb63fb922ddfbbfc4b26844",
+    "matches": true
+  },
+  "companion_public_workflows": [
+    {
+      "run_id": 47653382500,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47653382537,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47653382585,
+      "status": "completed",
+      "conclusion": "success"
+    }
   ]
 }
