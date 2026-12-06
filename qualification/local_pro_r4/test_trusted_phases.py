@@ -25,7 +25,7 @@ class FakeProvider:
 class FakeReader:
     def __init__(self,conflict=False):self.conflict=conflict
     def build_report(self,*a):
-        return {"status":"PASS","matching_keys":[{"hash":"old"}] if self.conflict else []}
+        return {"status":"PASS","management_credential_present":True,"matching_keys":[{"hash":"old"}] if self.conflict else []}
 
 class PhaseTests(unittest.TestCase):
     def setUp(self):
@@ -65,6 +65,52 @@ class PhaseTests(unittest.TestCase):
     def cleanup(self):
         os.environ["OPENROUTER_MANAGEMENT_KEY"]="ONLY_FAKE_MANAGEMENT_CREDENTIAL"
         return phases.cleanup(self.args,key_module=self.provider)
+    def test_readonly_management_preflight_cannot_mint_or_infer(self):
+        record=phases.preflight(self.args,read_module=FakeReader())
+        self.assertEqual(record["state"],"READ_ONLY_PREFLIGHT_PASS")
+        self.assertTrue(record["management_authenticated_read_only"])
+        self.assertEqual(record["matching_key_count"],0)
+        self.assertEqual(record["management_write_scope"],"UNOBSERVED")
+        self.assertEqual(record["account_free_daily_usage"],"UNOBSERVED")
+        self.assertEqual(record["shared_quota_lease"],"NOT_RESERVED")
+        self.assertFalse(record["mutation_performed"])
+        self.assertEqual(self.provider.created,0)
+        for name in ("r4-inference-private.key","r4-child-state-private.json"):
+            self.assertFalse((self.args.temporary/name).exists())
+        text=(self.args.temporary/"r4-management-preflight-allowlisted.json").read_text()
+        self.assertNotIn("ONLY_FAKE_MANAGEMENT_CREDENTIAL",text)
+        self.assertNotIn('"hash"',text)
+    def test_readonly_inventory_conflict_is_a_reconcile_not_a_mint(self):
+        output=phases.preflight(self.args,read_module=FakeReader(conflict=True))
+        self.assertEqual(output["state"],"EXISTING_KEY_RECONCILE")
+        self.assertEqual(output["matching_key_count"],1)
+        self.assertEqual(self.provider.created,0)
+        text=(self.args.temporary/"r4-management-preflight-allowlisted.json").read_text()
+        self.assertNotIn('"hash"',text)
+        self.assertNotIn("old",text)
+    def test_missing_management_credential_blocks_even_readonly_preflight(self):
+        os.environ.pop("OPENROUTER_MANAGEMENT_KEY",None)
+        with self.assertRaises(phases.Boundary):
+            phases.preflight(self.args,read_module=FakeReader())
+        self.assertEqual(self.provider.created,0)
+    def test_readonly_preflight_replay_does_not_replace_receipt(self):
+        phases.preflight(self.args,read_module=FakeReader())
+        with self.assertRaises(phases.Boundary):
+            phases.preflight(self.args,read_module=FakeReader())
+        self.assertEqual(self.provider.created,0)
+    def test_unverified_management_preflight_fails_closed(self):
+        class Bad:
+            def build_report(self,*a):
+                return {"status":"PASS","matching_keys":[]}
+        with self.assertRaises(phases.Boundary):
+            phases.preflight(self.args,read_module=Bad())
+        self.assertEqual(self.provider.created,0)
+    def test_readonly_preflight_forbidden_on_untrusted_branch(self):
+        os.environ["GITHUB_REF"]="refs/heads/PR_SOURCE"
+        with self.assertRaises(phases.Boundary):
+            phases.preflight(self.args,read_module=FakeReader())
+        self.assertEqual(self.provider.created,0)
+
     def test_exact_three_process_lifetimes_and_verified_cleanup(self):
         m=self.mint()
         self.assertEqual(m["state"],"CHILD_MINTED_VERIFIED")

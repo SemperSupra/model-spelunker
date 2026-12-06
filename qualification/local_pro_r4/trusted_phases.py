@@ -33,6 +33,50 @@ def sanitized_write(path:Path,data:dict):
         json.dump(data,file,sort_keys=True,indent=2,ensure_ascii=False)
         file.write("\n")
 
+def preflight(args,read_module=None)->dict:
+    """Read-only trusted management credential check, NO child key or inference.
+
+    A management key can read the key inventory, but does not confer an
+    inference API key or prove the account's free daily quota, shared lease,
+    reset window, or per-request wire headroom.
+    """
+    admitted()
+    manager=os.environ.get(MGMT,"")
+    if not manager:
+        raise Boundary("MANAGEMENT_KEY_MISSING")
+    _admit_sources(args.subject,args.canonical,args.donor,args.preflight,args.expected_subject_sha)
+    p=plan(args.run_id)
+    if args.temporary.is_symlink():
+        raise Boundary("TEMP_ROOT_SYMLINK")
+    args.temporary.mkdir(parents=True,exist_ok=True)
+    file=args.temporary/"r4-management-preflight-allowlisted.json"
+    if file.exists() or file.is_symlink():
+        raise Boundary("PREFLIGHT_ALREADY_RECORDED")
+    reader=read_module or load(args.preflight/"prototype/sidecar/ops/openrouter_management_preflight.py","r4_readonly_preflight")
+    result=reader.build_report(manager,p["key_name"])
+    if not isinstance(result,dict) or result.get("status")!="PASS" or result.get("management_credential_present") is not True:
+        raise Boundary("MANAGEMENT_READ_ONLY_RESULT_UNVERIFIED")
+    matches=result.get("matching_keys")
+    if not isinstance(matches,list):
+        raise Boundary("MANAGEMENT_MATCHING_KEYS_UNOBSERVED")
+    # Only an allowlisted, count-based record may leave the protected step.
+    # Do NOT persist any key hash, name, label, account id, or raw provider reply.
+    output={
+        "schema":"r4-management-readonly-preflight-v1",
+        "run_id":p["run_id"],
+        "state":"READ_ONLY_PREFLIGHT_PASS" if not matches else "EXISTING_KEY_RECONCILE",
+        "matching_key_count":len(matches),
+        "management_authenticated_read_only":True,
+        "management_write_scope":"UNOBSERVED",
+        "account_free_daily_usage":"UNOBSERVED",
+        "accessible_inference_key":"UNOBSERVED",
+        "shared_quota_lease":"NOT_RESERVED",
+        "mutation_performed":False,
+        "secret_emitted":False,
+    }
+    sanitized_write(file,output)
+    return output
+
 def mint(args,key_module=None,read_module=None,quota_release=None)->dict:
     """Management-key process: no create before independent quota admission."""
     admitted()
@@ -161,7 +205,7 @@ def cleanup(args,key_module=None)->dict:
 
 def main()->int:
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("phase",choices=["mint","actor","cleanup"])
+    ap.add_argument("phase",choices=["preflight","mint","actor","cleanup"])
     ap.add_argument("--run-id",required=True)
     ap.add_argument("--subject",type=Path,required=True)
     ap.add_argument("--canonical",type=Path,required=True)
@@ -175,11 +219,13 @@ def main()->int:
     args.donor=args.donor.resolve();args.preflight=args.preflight.resolve()
     args.temporary=args.temporary.absolute();args.native_python=args.native_python.absolute()
     try:
-        if args.phase=="mint":result=mint(args)
+        if args.phase=="preflight":result=preflight(args)
+        elif args.phase=="mint":result=mint(args)
         elif args.phase=="actor":result=actor(args)
         else:result=cleanup(args)
         print(json.dumps({"phase":args.phase,"state":result.get("state",result.get("status")),
             "secret_emitted":False},sort_keys=True))
+        if args.phase=="preflight":return 0 if result["state"] in ("READ_ONLY_PREFLIGHT_PASS","EXISTING_KEY_RECONCILE") else 2
         if args.phase=="mint":return 0 if result["state"]=="CHILD_MINTED_VERIFIED" else 2
         if args.phase=="actor":return 0 if result["status"]=="SCREEN_COMPLETE" else 2
         return 0 if result["state"] in ("DISABLED_VERIFIED","NOT_MINTED") else 2
