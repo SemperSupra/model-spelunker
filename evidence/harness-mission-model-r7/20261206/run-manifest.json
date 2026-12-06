@@ -70,5 +70,31 @@
     "Two task families/two repeats and one public native model: exploratory, not causal/statistical generalization.",
     "Token/energy costs not measured; no private GHA, AD credentials or sovereign host actor admission.",
     "Correction to independent witness must never retroactively conceal original failed job."
-  ]
+  ],
+  "independent_binary_custody": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently compute SHA256 with positive-control-tested pure-JS FIPS-180-4 implementation; match original job-log digest, byte count and Git blob",
+    "sha256": "db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb",
+    "bytes": 3115,
+    "blob": "3b737c1b23213746d9ab1ca2f96a92d5c0488341",
+    "matches": true
+  },
+  "companion_public_workflows": [
+    {
+      "run_id": 47652762688,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47652762653,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47652762649,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "separate_corrected_critic_review": "https://github.com/SemperSupra/model-spelunker/pull/504"
 }
