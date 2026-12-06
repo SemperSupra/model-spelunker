@@ -4,6 +4,7 @@ on:
     paths:
       - 'qualification/local_pro_r4/**'
       - '.github/workflows/local-pro-r4-public.yml'
+      - '.github/workflows/local-pro-r4-trusted.yml'
 permissions:
   contents: read
 jobs:
@@ -18,6 +19,12 @@ jobs:
         run: python3 qualification/local_pro_r4/test_core.py -v
       - name: Exercise preparation against real public repository fixtures
         run: python3 qualification/local_pro_r4/fixture_test.py
+      - name: Verify native prompt injection transport with dummy key and fake child
+        run: python3 qualification/local_pro_r4/test_native_actor.py -v
+      - name: Prove trusted-secret workflow is main-only
+        run: python3 qualification/local_pro_r4/test_trusted_static.py
+      - name: Verify trusted runner source is syntactically valid
+        run: python3 -m py_compile qualification/local_pro_r4/live_screen.py
   anonymous-catalog:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
