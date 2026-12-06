@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse,datetime,hashlib,json,os,subprocess,sys,time,urllib.request
 from pathlib import Path
 from core import COHORT,Hold,prepare_message,select_model,verify_budget
+from actor_qualification import RUNNER_REV,SUBSTRATE_ID,task_actor_binding,screen_receipt
 
 ROOT=Path(__file__).resolve().parents[2]
 SRC=Path(__file__).resolve().parent
@@ -70,6 +71,8 @@ def run_arm(root,runtime,model,mode,task_id,case):
     task=read_json(original_task/"task.json")
     require(task["id"]==task_id,"TASK_MISMATCH")
     fixture=original_task/task["fixture"]
+    actor=task_actor_binding(model,mode,original_task)
+    save(case/"actor-binding.json",actor)
     # Precompute source identity outside the model; this does not supply
     # expected answer, task verifier or hidden labels.
     context,audit=prepare_message(task["instruction"],fixture,task_id,mode)
@@ -77,11 +80,12 @@ def run_arm(root,runtime,model,mode,task_id,case):
     candidate={"harness":{"name":"openworker",
            "version":"5bc10d928e0b64aae74313349a3b17bd19643ae2",
            "artifact_ref":"ghcr.io/sempersupra/model-spelunker-harness-openworker@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83"},
-       "model":{"provider":"openrouter","id":model,"treatment_kind":"pinned-free-model"},
+       "model":{"provider":"openrouter","id":model,"treatment_kind":"model"},
        "toolset":task["projected_tools"],
        "configuration":{"preparation_mode":mode,"preparation_sha256":audit["output_sha256"],
            "max_iterations":4,"max_tokens":2048,"reasoning_effort":"omit",
-           "tool_repeat_limit":2,"price_class":"zero-token-price","no_paid_fallback":True}}
+           "tool_repeat_limit":2,"price_class":"zero-token-price","no_paid_fallback":True,
+           "actor_binding_id":actor["actor_binding_id"],"actor_template_id":actor["template_id"]}}
     save(case/"candidate.json",candidate)
     env=os.environ.copy()
     env.update({"MODEL_SPELUNKER_MODEL":"openrouter:"+model,
@@ -98,8 +102,8 @@ def run_arm(root,runtime,model,mode,task_id,case):
         env.pop(bad,None)
     cmd=[sys.executable,str(root/"qualification/run_task.py"),
          "--task-commit",subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip(),
-         "--substrate-profile-id","gha-public-openrouter-free-r4",
-         "--substrate-profile-commit","R4_TRUSTED_MAIN_WORKFLOW",
+         "--substrate-profile-id",SUBSTRATE_ID,
+         "--substrate-profile-commit",subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip(),
          "--timeout-override","60",
          "--candidate-env-mode","minimal"]
     for field in ("OPENROUTER_API_KEY","MODEL_SPELUNKER_MODEL","MODEL_SPELUNKER_PREP_MODE",
@@ -121,14 +125,22 @@ def run_arm(root,runtime,model,mode,task_id,case):
     wall=time.monotonic()-start
     path=case/"receipt.json"
     if not path.is_file():
+        actor_result=screen_receipt(actor,None)
         row={"model_id":model,"task_id":task_id,"preparation":mode,"status":"NO_RECEIPT_CENSORED",
+             "actor_template_id":actor["template_id"],"actor_binding_id":actor["actor_binding_id"],
+             "actor_screen_state":actor_result["state"],"actor_screen_reason":actor_result["reason"],
              "controller_return_code":command_exit,"wall_seconds":wall,"model_starts":"UNKNOWN"}
     else:
         raw=read_json(path)
         outcome=verdict(raw,model)
+        actor_result=screen_receipt(actor,raw)
+        if actor_result["state"]=="EVIDENCE_HOLD" and outcome=="TASK_ACCEPTED":
+            outcome="ACTOR_EVIDENCE_HOLD"
         obs=raw.get("observation") or {}
         metrics=obs.get("workload") or {}
         row={"model_id":model,"task_id":task_id,"preparation":mode,
+            "actor_template_id":actor["template_id"],"actor_binding_id":actor["actor_binding_id"],
+            "actor_screen_state":actor_result["state"],"actor_screen_reason":actor_result["reason"],
             "status":outcome,"run_id":raw.get("run_id"),"controller_return_code":command_exit,
             "model_starts":metrics.get("model_calls_started"),
             "model_rounds":metrics.get("model_rounds"),
