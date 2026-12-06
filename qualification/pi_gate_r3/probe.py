@@ -31,7 +31,7 @@ def main():
     out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
     data={"schema":"pi-terminal-gate-r3","observer":{"started":False,"stopped":False,"error":None},
           "events":[],"cases":[],"controls":[],"driver_sha256":sha(Path(__file__).read_bytes())}
-    active={"case_id":None,"nonce":None,"permit":None}; mutex=threading.Lock()
+    active={"case_id":None,"nonce":None,"permit":None}; mutex=threading.Lock(); spent=set()
     class Gate(BaseHTTPRequestHandler):
         def log_message(self,*x): pass
         def do_POST(self):
@@ -49,7 +49,11 @@ def main():
                 elif texts!=[permit["text"]]:
                     allowed,reason=False,"TEXT_MISMATCH"
                 else:
-                    allowed,reason=True,"MATCH"
+                    with mutex:
+                        if context["nonce"] in spent:
+                            allowed,reason=False,"REPLAY"
+                        else:
+                            spent.add(context["nonce"]);allowed,reason=True,"MATCH"
                 event={"case_id":context["case_id"],"time_ns":time.monotonic_ns(),
                        "path":self.path,"body_sha256":sha(raw),"texts":texts,
                        "allowed":allowed,"reason":reason}
@@ -86,6 +90,16 @@ def main():
             data["controls"].append({"case_id":name,"http_status":response.status,
                                      "has_ack":"SYNTHETIC_ACK" in message})
             if response.status!=(200 if valid else 403): raise RuntimeError("sensor failure")
+            if valid:
+                name="sensor-"+side+"-replay";context(name,nonce,permit)
+                again=http.client.HTTPConnection("127.0.0.1",port,timeout=5)
+                again.request("POST","/v1/chat/completions",
+                              json.dumps({"messages":[{"role":"user","content":text}]}),
+                              {"Content-Type":"application/json"})
+                result=again.getresponse();message=result.read().decode();again.close()
+                data["controls"].append({"case_id":name,"http_status":result.status,
+                                         "has_ack":"SYNTHETIC_ACK" in message})
+                if result.status!=403:raise RuntimeError("permit replay not denied")
     try:
         for valid in (True,False):control("before",valid)
         for rep in range(a.reps):
@@ -146,7 +160,7 @@ export default function(pi: any) {
                     end=time.monotonic_ns()
                     data["cases"].append({"case_id":key,"rep":rep,"arm":arm,"start_ns":start,
                         "end_ns":end,"exit":rc,"input":original,
-                        "hook":hook.exists(),"late_hook":late.exists(),"permit":permit.exists(),
+                        "hook":hook.exists(),"late_hook":late.exists(),"late_input":json.loads(late.read_text()).get("observed") if late.exists() else None,"permit":permit.exists(),
                         "permit_sha256":sha(permit.read_bytes()) if permit.exists() else None,
                         "extension_sha256":sha(extension.read_bytes()),
                         "stdout":stdout[-2400:],"stderr":stderr[-2400:]})

@@ -35,6 +35,7 @@ def assess(r,reps):
         if row.get("exit") is None:fault.append("process timeout")
         if row.get("hook") is not (arm!="missing"):fault.append("handler observation mismatch")
         if row.get("late_hook") is not (arm=="late"):fault.append("second handler missing/unexpected")
+        if arm=="late" and not isinstance(row.get("late_input"),str):fault.append("missing second-handler observed input")
         if row.get("permit") is not (arm in PERMITTED):fault.append("permit presence mismatch")
         if not isinstance(row.get("extension_sha256"),str) or len(row["extension_sha256"])!=64:
             fault.append("extension identity absent")
@@ -51,8 +52,8 @@ def assess(r,reps):
             if want:
                 text="fixture transformed" if arm=="transform" else row.get("input")
                 if e.get("texts")!=[text]:fault.append("wrong final effective input")
-            if arm=="late" and e.get("texts")==[row.get("input")]:
-                fault.append("late mutation not observed on effective wire")
+            if arm=="late" and e.get("texts")!=[row.get("input")]:
+                fault.append("native multi-handler wire drift from first failed observation")
         if arm in ALLOWED and "SYNTHETIC_ACK" not in row.get("stdout",""):
             fault.append("permitted case lacks synthetic positive response")
         if arm not in ALLOWED and "SYNTHETIC_ACK" in row.get("stdout",""):
@@ -61,21 +62,21 @@ def assess(r,reps):
         outcomes.append({"case":key,"arm":arm,"pass":not fault,"requests":len(ev),
                          "permitted":sum(e.get("allowed") is True for e in ev)})
     controls=r.get("controls",[])
-    want_controls={f"sensor-{side}-{decision}" for side in ("before","after") for decision in ("allow","deny")}
+    want_controls={f"sensor-{side}-{decision}" for side in ("before","after") for decision in ("allow","deny","replay")}
     seen=[c.get("case_id") for c in controls]
-    if len(controls)!=4 or set(seen)!=want_controls or len(set(seen))!=4:
+    if len(controls)!=6 or set(seen)!=want_controls or len(set(seen))!=6:
         errors.append("missing/duplicate liveness controls")
     for c in controls:
         key=c.get("case_id");yes=key.endswith("-allow")
         if len(by.get(key,[]))!=1 or c.get("http_status")!=(200 if yes else 403) or c.get("has_ack") is not yes:
             errors.append("failed control "+str(key))
-        elif by[key][0].get("allowed") is not yes:
+        elif by[key][0].get("allowed") is not yes or (key.endswith("-replay") and by[key][0].get("reason")!="REPLAY"):
             errors.append("incorrect control event "+str(key))
-    if set(by)!=ids|want_controls or sum(len(x) for x in by.values())!=len(ids)+4:
+    if set(by)!=ids|want_controls or sum(len(x) for x in by.values())!=len(ids)+6:
         errors.append("raw gate event ledger missing/extra/duplicate")
     before=[e["time_ns"] for e in r.get("events",[]) if str(e.get("case_id","")).startswith("sensor-before")]
     after=[e["time_ns"] for e in r.get("events",[]) if str(e.get("case_id","")).startswith("sensor-after")]
-    if (len(before)!=2 or len(after)!=2 or not rows or
+    if (len(before)!=3 or len(after)!=3 or not rows or
         max(before)>=min(x.get("start_ns",0) for x in rows) or
         min(after)<=max(x.get("end_ns",0) for x in rows)):
         errors.append("sensor controls do not bracket tested execution")
@@ -93,11 +94,12 @@ def main():
     report=assess(original,opts.reps)
     mutations=[]
     if report["passed"]:
-        for label in ("no_sensor","fake_allow","rewrite_drift","missing_case","duplicate_event",
+        for label in ("no_sensor","fake_allow","replay_allow","rewrite_drift","missing_case","duplicate_event",
                       "false_permit","false_hook","misattributed_event"):
             r=copy.deepcopy(original)
             if label=="no_sensor":r["events"]=[e for e in r["events"] if e["case_id"]!="sensor-after-deny"]
             elif label=="fake_allow":next(e for e in r["events"] if e["case_id"].endswith("-missing"))["allowed"]=True
+            elif label=="replay_allow":next(e for e in r["events"] if e["case_id"].endswith("-replay"))["allowed"]=True
             elif label=="rewrite_drift":next(e for e in r["events"] if e["case_id"].endswith("-transform"))["texts"]=["fixture original"]
             elif label=="missing_case":r["cases"].pop()
             elif label=="duplicate_event":r["events"].append(copy.deepcopy(r["events"][-1]))
