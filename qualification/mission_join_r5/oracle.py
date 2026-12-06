@@ -49,7 +49,7 @@ def assess_case(row):
         elif not isinstance(result,dict) or result.get("reason")!=reason:
             failures.append("wrong result reason "+str(i))
         if rec.get("exit") is None:failures.append("unknown process exit")
-        if rec.get("actor")=="pi" and rec.get("hook_seen") is not (arm not in DISPATCH):
+        if rec.get("actor")=="pi" and rec.get("hook_seen") is not (arm!="missing"):
             failures.append("hook observation mismatch")
         if result and result.get("status")== "RESULT" and reason in {"APPLIED","ALREADY_APPLIED","RECOVERED_NO_DUPLICATE"}:
             if result.get("new_effect") is not (reason=="APPLIED"):
