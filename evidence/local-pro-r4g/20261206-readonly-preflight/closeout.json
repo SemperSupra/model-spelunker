@@ -1,0 +1,95 @@
+{
+  "schema": "semper-supra.local-pro-r4g-readonly-preflight-bootstrap.v1",
+  "date": "2026-12-06",
+  "status": "READ_ONLY_MANAGEMENT_PREFLIGHT_PREPARED_AND_TESTED; TRUSTED_RUNTIME_NOT_EXECUTED; NO_MODEL_CALLS",
+  "source": {
+    "repo": "SemperSupra/model-spelunker",
+    "scientific_pr": 478,
+    "head": "0618c822a4cead985c00f3e1a8f9f9ad001b025a",
+    "private_stacked_pr": 950,
+    "private_stacked_head": "bc1f732a4448dbb2c4c8af2abdbdc0da762c6595",
+    "private_original_pr": 947,
+    "main_unchanged": true,
+    "all_prs_draft": true
+  },
+  "ci": {
+    "public_run": 47628818400,
+    "source_job": "SUCCESS",
+    "anonymous_catalog_job": "SUCCESS",
+    "source_unit_tests": 73,
+    "companion_contract": "SUCCESS",
+    "companion_portability": "SUCCESS",
+    "companion_harness_artifact": "SUCCESS",
+    "read_only_preflight_tests_added": 6
+  },
+  "original_artifacts": [
+    {
+      "id": 15978666887,
+      "name": "r4-public-actor-task-interview-plan",
+      "sha256": "d7ee77edd4d81a4e3d3fc223d4b799ffc78c944b938a6b6ea4035ad0ffe80370",
+      "bytes": 2307,
+      "member": "actor-interview-plan.json",
+      "member_sha256": "4282dfb34eb64c747726bb008215861479b9814db9791d9b710afbac60149349"
+    },
+    {
+      "id": 15978598086,
+      "name": "r4-public-free-model-catalog",
+      "sha256": "9eb4190a63faccf03572e1e19aef21a8c174dcf9b4840aa2eeb8bdd99996294d",
+      "bytes": 524,
+      "member": "public-catalog.json",
+      "member_sha256": "123180e07db900b8f25e5e956f48ccba436e68709afc2c4f07d669850d9dfc0e"
+    },
+    {
+      "id": 15978482207,
+      "name": "r4-public-canonical-producer-probe",
+      "sha256": "41663a7165c609929beecb49b93f7595b951babdef9f7ccb05cb2d96f515c2fe",
+      "bytes": 963,
+      "member": "canonical-producer-fixture.json",
+      "member_sha256": "b1b593c46e8245da2b9558acd63341eb8b71f965ab754d5f55ba0565d6964b8b"
+    }
+  ],
+  "independent_zip_sha_crc_json": "3/3 PASS in model session; original provider ZIPs remain under GitHub retention",
+  "implemented": [
+    "Explicit read-only preflight phase in R4 trusted_phases does no key mint or model inference, rejects missing/invalid protected credential, and redacts all key hashes/account labels",
+    "Private stacked workcell workflow_dispatch execution_mode defaults to preflight-only, which skips OCI harness hydration, child key creation, model inference and cleanup",
+    "Manual interview option remains source-held before management POST and model call pending AD #20 quota lease and wire attempt permit",
+    "Source and workflow pins are immutable exact commits with private workcell main-only and first run attempt"
+  ],
+  "bootstrap": {
+    "historical_environment": "openrouter-management",
+    "historical_key_name": "OPENROUTER_MANAGEMENT_KEY",
+    "last_historical_live_proof": "2026-09-28",
+    "current_access": "UNKNOWN",
+    "read_only_github_workflow": "R4 first OpenRouter actor interview — trusted GARM",
+    "mode": "preflight-only",
+    "requires_owner_source_promotion": true,
+    "requires_owner_workflow_dispatch": true,
+    "requires_environment_approval_if_configured": true,
+    "management_api": "GET credits and GET paginated keys; no mutation",
+    "plaintext_inference_key_access": "UNKNOWN",
+    "recovery_of_existing_key_plaintext": "not possible from management API; creation returns once",
+    "free_daily_counter": "inference-key authenticated GET /key; without an inference key, quota observation is not possible",
+    "possible_follow_on": "separate owner-approved, metadata-only temporary inference-key bootstrap with hard cap/expiry and zero model requests, disable+verify; NOT YET AUTHORIZED",
+    "shared_AD20_quota_lease": "NOT_RESERVED",
+    "vendor_source": [
+      "https://openrouter.ai/docs/api/api-reference/api-keys/get-current-key",
+      "https://openrouter.ai/docs/api/api-reference/api-keys/create-keys",
+      "https://openrouter.ai/docs/api/api-reference/api-keys/list"
+    ]
+  },
+  "real_execution": {
+    "environment_api_read": false,
+    "runner_status_read": false,
+    "main_workflow_dispatched": false,
+    "management_key_read_in_chat": false,
+    "api_key_created": false,
+    "inference_model_calls": 0,
+    "private_gha_minutes": 0,
+    "merges": 0
+  },
+  "tool_limitations": [
+    "GitHub connector rejects /environments, /actions/runners, /actions/workflows with 400 not allowed public endpoint",
+    "GitHub app in this session has no workflow_dispatch action",
+    "Pandora openai-tunnel grant rejected for unrelated tested delegation, not proof of R4 workcell status"
+  ]
+}
