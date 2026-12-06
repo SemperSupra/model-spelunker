@@ -66,7 +66,7 @@ def _paths(values: Any) -> list[str]:
         raise ValueError("allowed_write_paths must be a nonempty list")
     result: list[str] = []
     for value in values:
-        if not isinstance(value, str) or not value or "\\" in value:
+        if not isinstance(value, str) or not value or "\\" in value or ":" in value:
             raise ValueError("invalid allowed output path")
         path = PurePosixPath(value)
         if path.is_absolute() or any(p in {".", ".."} for p in value.split("/")):
@@ -154,12 +154,37 @@ def classify_attempt(receipt: Any, runner_exit_code: Any) -> tuple[str, str]:
     return "UNKNOWN", "inconsistent or unsupported failure"
 
 
-def _freeze(snapshot: Path, allowed: list[str], output: Path) -> dict[str, str]:
+def _validated_snapshot(snapshot: Path, allowed: list[str], expected: Any = None) -> dict[str, Any]:
+    """Bind declared output bytes to the canonical runner's snapshot evidence."""
+    if snapshot.is_symlink():
+        raise ValueError("snapshot root is a symlink")
+    manifest_path = _regular_file(snapshot, "snapshot_manifest.json")
+    manifest = _read_json(manifest_path)
+    if (not isinstance(manifest, dict) or type(manifest.get("schema_version")) is not int
+            or manifest["schema_version"] != 1 or not isinstance(manifest.get("files"), dict)
+            or set(manifest["files"]) != set(allowed)):
+        raise ValueError("snapshot manifest does not match declared outputs")
+    if expected is not None and canonical_bytes(manifest) != canonical_bytes(expected):
+        raise ValueError("snapshot manifest changed after observation")
+    for relative, item in manifest["files"].items():
+        if (not isinstance(item, dict) or item.get("present") is not True
+                or type(item.get("size_bytes")) is not int or item["size_bytes"] < 0
+                or not isinstance(item.get("sha256"), str)):
+            raise ValueError("incomplete snapshot manifest entry")
+        data = _regular_file(snapshot, relative).read_bytes()
+        if len(data) != item["size_bytes"] or "sha256:" + digest(data) != item["sha256"]:
+            raise ValueError("snapshot bytes contradict canonical manifest")
+    return manifest
+
+
+def _freeze(snapshot: Path, allowed: list[str], output: Path,
+            expected: dict[str, Any]) -> dict[str, str]:
     # Snapshot files are copied, not moved or linked, so later attempts cannot
     # mutate a frozen incumbent through an alias.
     if snapshot.is_symlink():
         raise ValueError("snapshot root is a symlink")
     snapshot = snapshot.resolve(strict=True)
+    _validated_snapshot(snapshot, allowed, expected)
     destination = output / "frozen"
     if _overlap(snapshot, destination):
         raise ValueError("snapshot and frozen artifact overlap")
@@ -170,6 +195,9 @@ def _freeze(snapshot: Path, allowed: list[str], output: Path) -> dict[str, str]:
         for relative in allowed:
             source = _regular_file(snapshot, relative)
             data = source.read_bytes()
+            if ("sha256:" + digest(data) != expected["files"][relative]["sha256"]
+                    or len(data) != expected["files"][relative]["size_bytes"]):
+                raise ValueError("snapshot changed while freezing")
             target = staging / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
@@ -254,11 +282,16 @@ class CanonicalExecutor:
             shutil.copytree(self.task_dir, task_dir)
             fixture = task_dir / str(self.original_task["fixture"])
             snapshot = Path(previous["snapshot_dir"])
+            manifest = _validated_snapshot(snapshot, self.allowed, previous["snapshot_manifest"])
             for relative in self.allowed:
                 source = _regular_file(snapshot, relative)
+                data = source.read_bytes()
+                if ("sha256:" + digest(data) != manifest["files"][relative]["sha256"]
+                        or len(data) != manifest["files"][relative]["size_bytes"]):
+                    raise ValueError("snapshot changed while preparing repair")
                 target = fixture / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(source.read_bytes())
+                target.write_bytes(data)
             task = dict(self.original_task)
             feedback = canonical_bytes(previous.get("feedback", {})).decode("utf-8")
             if len(feedback) > 4096:
@@ -308,6 +341,8 @@ class CanonicalExecutor:
         obs = receipt.get("observation", {}) if isinstance(receipt, dict) else {}
         return {"receipt": receipt, "runner_exit_code": proc.returncode,
                 "snapshot_dir": str(snapshot_dir),
+                "snapshot_manifest": (_read_json(snapshot_dir / "snapshot_manifest.json")
+                                      if (snapshot_dir / "snapshot_manifest.json").is_file() else None),
                 "feedback": {"verifier_exit_code": obs.get("verifier_exit_code"),
                              "failure_class": obs.get("failure_class"),
                              "failure_signals": obs.get("failure_signals")},
@@ -379,24 +414,38 @@ def run_profile(request: dict[str, Any], *, executor: Callable[..., dict[str, An
             if remaining <= 0:
                 result["status"] = "BUDGET_EXHAUSTED"
                 break
-            attempt = executor(index, previous, remaining)
+            attempt_started = clock()
+            retained: dict[str, Any] = {"index": index, "outcome": "UNKNOWN",
+                                        "execution_attempted": True,
+                                        "started_elapsed_seconds": attempt_started - started}
+            result["attempts"].append(retained)
+            try:
+                attempt = executor(index, previous, remaining)
+            except Exception as exc:
+                retained["elapsed_seconds"] = max(0.0, clock() - attempt_started)
+                retained["error"] = {"type": type(exc).__name__, "message": str(exc)}
+                native_path = output / f"attempt-{index}"
+                retained["attempt_directory"] = str(native_path) if native_path.exists() else None
+                raise
             if not isinstance(attempt, dict):
                 raise ValueError("executor result is not an object")
             # Copy the result before retaining it, severing mutable caller aliases.
             attempt = json.loads(canonical_bytes(attempt))
+            retained.update(attempt)
+            retained["index"] = index
+            retained["elapsed_seconds"] = max(0.0, clock() - attempt_started)
             if cancelled():
                 result["status"] = "CANCELLED"
-                result["attempts"].append({"index": index, **attempt, "outcome": "CANCELLED"})
+                retained["outcome"] = "CANCELLED"
                 break
             transport = attempt.get("transport_status")
             if transport is not None:
                 result["status"] = transport if transport in {"CANCELLED", "BUDGET_EXHAUSTED"} else "UNKNOWN"
-                result["attempts"].append({"index": index, **attempt, "outcome": "UNKNOWN"})
+                retained["outcome"] = "UNKNOWN"
                 break
             outcome, reason = classify_attempt(attempt.get("receipt"), attempt.get("runner_exit_code"))
-            retained = {"index": index, **attempt, "outcome": outcome, "reason": reason,
-                        "receipt_sha256": digest(canonical_bytes(attempt.get("receipt")))}
-            result["attempts"].append(retained)
+            retained.update({"outcome": outcome, "reason": reason,
+                             "receipt_sha256": digest(canonical_bytes(attempt.get("receipt")))})
             if clock() - started >= limit - reserve:
                 result["status"] = "BUDGET_EXHAUSTED"
                 break
@@ -405,14 +454,13 @@ def run_profile(request: dict[str, Any], *, executor: Callable[..., dict[str, An
                 break
             # Check every declared output before permitting a repair.
             snapshot = Path(attempt["snapshot_dir"])
-            if snapshot.is_symlink():
-                raise ValueError("snapshot root is a symlink")
-            for relative in allowed:
-                _regular_file(snapshot, relative)
+            retained["snapshot_manifest"] = _validated_snapshot(snapshot, allowed,
+                                                                 attempt.get("snapshot_manifest"))
+            retained["snapshot_manifest_sha256"] = digest(canonical_bytes(retained["snapshot_manifest"]))
             previous = retained
             result["development_status"] = outcome
             if outcome == "PASS" or index + 1 == maximum:
-                result["artifact"] = _freeze(snapshot, allowed, output)
+                result["artifact"] = _freeze(snapshot, allowed, output, retained["snapshot_manifest"])
                 result["status"] = "FROZEN"
                 break
         if cancelled():

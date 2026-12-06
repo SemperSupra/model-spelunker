@@ -173,10 +173,23 @@ def main() -> int:
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    # Validate report publication before starting any evaluator. A report is an
+    # independent artifact, never a rewrite of the bytes it just accepted.
+    output = args.output.absolute()
+    if output.exists() or output.is_symlink():
+        parser.error("acceptance output must be a new file")
+    if any(parent.is_symlink() for parent in output.parents):
+        parser.error("acceptance output parents must not be symlinks")
+    output = output.resolve()
+    protected = [args.artifact.resolve(), args.manifest.resolve(), Path(__file__).resolve()]
+    protected.extend(Path(item).resolve() for item in command if Path(item).is_file())
+    if any(output == item or item in output.parents or output in item.parents for item in protected):
+        parser.error("acceptance output overlaps an artifact, manifest or evaluator source")
     result = evaluate_frozen(args.artifact, json.loads(args.manifest.read_text(encoding="utf-8")),
                              args.manifest_sha256, command, args.budget_seconds)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(result, indent=2, sort_keys=True) + "\n")
     print(json.dumps(result, sort_keys=True))
     return 0 if result["accepted"] else 1
 
