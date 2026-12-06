@@ -1,0 +1,371 @@
+{
+  "schema": "synthetic-screen-evidence-v1",
+  "source_commit": "9e64530c087ecbf2dee7edca996aecd7a5cc41e6",
+  "source_tree": "63c4aa77a87b3e252dfa5da2acae62b0e6638dc6",
+  "source_blob": "df13d0fccb8d6f046cf8a92367977028e3a71216",
+  "source_sha256": "e2c12c46346a3f7e97067b619d59f340bbd14ee7721e2876670bac9a5174680d",
+  "workflow_run": 47627165207,
+  "venue": "public GitHub Actions ubuntu-24.04",
+  "case_executions": 58,
+  "jobs": [
+    {
+      "id": 146011146380,
+      "lane": "prepare",
+      "artifact": 15977908610,
+      "digest": "sha256:f30d9a90b54c57f59b8cbbc282c94298082746f5e85e09435818d5156ba59658",
+      "repetitions": [
+        {
+          "all_match": true,
+          "lane": "prepare",
+          "rows": [
+            {
+              "actual": "READY",
+              "case": "normal",
+              "expected": "READY"
+            },
+            {
+              "actual": "DENIED",
+              "case": "stale_revision",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "stale_epoch",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "wrong_grant",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "revoked",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "scope",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "UNREADY",
+              "case": "capability",
+              "expected": "UNREADY"
+            },
+            {
+              "actual": "UNREADY",
+              "case": "budget",
+              "expected": "UNREADY"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "unknown_budget",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "boolean_budget",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "pending_effect",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "unknown_effect",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "boolean_epoch",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "nested_scope",
+              "expected": "UNKNOWN"
+            }
+          ]
+        },
+        {
+          "all_match": true,
+          "lane": "prepare",
+          "rows": [
+            {
+              "actual": "READY",
+              "case": "normal",
+              "expected": "READY"
+            },
+            {
+              "actual": "DENIED",
+              "case": "stale_revision",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "stale_epoch",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "wrong_grant",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "revoked",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "DENIED",
+              "case": "scope",
+              "expected": "DENIED"
+            },
+            {
+              "actual": "UNREADY",
+              "case": "capability",
+              "expected": "UNREADY"
+            },
+            {
+              "actual": "UNREADY",
+              "case": "budget",
+              "expected": "UNREADY"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "unknown_budget",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "boolean_budget",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "pending_effect",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "unknown_effect",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "boolean_epoch",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "nested_scope",
+              "expected": "UNKNOWN"
+            }
+          ]
+        }
+      ],
+      "source_verified_in_log": true
+    },
+    {
+      "id": 146011146568,
+      "lane": "evaluate",
+      "artifact": 15977584742,
+      "digest": "sha256:2a6cf006165621ceb8a76135b5a3ea421bb58c1c5f577704bd9fb580e168cc23",
+      "repetitions": [
+        {
+          "all_match": true,
+          "lane": "evaluate",
+          "rows": [
+            {
+              "actual": "PASS",
+              "case": "normal",
+              "expected": "PASS"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_result",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "extra_file",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_contract",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_epoch",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_grant",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_attempt",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "revoked",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "violation",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "uncertain_effect",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "unknown_authority",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "provider_only",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "FAIL",
+              "case": "tampered_digest",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "missing_identity",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "boolean_epoch",
+              "expected": "UNKNOWN"
+            }
+          ]
+        },
+        {
+          "all_match": true,
+          "lane": "evaluate",
+          "rows": [
+            {
+              "actual": "PASS",
+              "case": "normal",
+              "expected": "PASS"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_result",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "extra_file",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_contract",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_epoch",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_grant",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "wrong_attempt",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "revoked",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "FAIL",
+              "case": "violation",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "uncertain_effect",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "unknown_authority",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "provider_only",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "FAIL",
+              "case": "tampered_digest",
+              "expected": "FAIL"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "missing_identity",
+              "expected": "UNKNOWN"
+            },
+            {
+              "actual": "UNKNOWN",
+              "case": "boolean_epoch",
+              "expected": "UNKNOWN"
+            }
+          ]
+        }
+      ],
+      "source_verified_in_log": true
+    }
+  ],
+  "local": {
+    "initial_pass": 26,
+    "negative_probes": [
+      [
+        "prepare boolean epoch",
+        "false READY"
+      ],
+      [
+        "prepare nested scope",
+        "TypeError"
+      ],
+      [
+        "evaluate boolean epoch",
+        "false PASS"
+      ]
+    ],
+    "corrected_pass": 29,
+    "initial_source_sha256": "b9b3fe856b6fe56cc567473c864036f0c7a45fd8e82f6c5bcf7645214ec08bbe"
+  },
+  "limitations": [
+    "fixed trusted synthetic contract and expected inputs",
+    "no independently authored oracle; separate functions/jobs share author and digest helper",
+    "no real worker execution, authenticated grants, actual workcell or reconciliation",
+    "artifact digests from provider metadata only; ZIP bytes not independently downloaded",
+    "no real model or paid service",
+    "no production or safety certification"
+  ]
+}
