@@ -1,0 +1,11 @@
+# R7-C native Pi fresh-rep source-bound handoff over prior real GitHub content-CAS
+
+Owner Model Spelunker #306, separate from R7-A native compiled package and R7-B native serving sensor. This research composes two already-qualified existing donors rather than introducing a third state service: (a) previously verified R5 GitHub content-CAS [PR488](https://github.com/SemperSupra/model-spelunker/pull/488), exact head `2ef3cd2d066b604ff782567a6f46111166ecc14b`, source blob `593902d4e15c1ffc28c29fa8f2b9f790c3bca23b`, and (b) actual Pi1.6 RPC `new_session` lifecycle under source-pinned R1 #472.
+
+One actual native Pi RPC process sends two prompts to a known-good public localhost SYNTHETIC SSE provider; the first carries an old-history marker, then the driver writes and independently reopens a source-bound checkpoint and invokes `new_session`. The second prompt carries the immutable GitHub source identity, protected source label, accepted synthetic task label and no prior first-prompt old history. Observe two different native session IDs, actual provider request bytes/messages, native agent_settled, `get_messages`, and retained synthetic ACK in both reps. Output is not model-backed task quality: `R7_SYNTHETIC_ACK` is authored.
+
+The source guard must first re-read and SHA-check the exact GitHub content blob, generation 3, protected source, accepted task, settled synthetic effect. Negative altered copies with pending/unknown effects, stale generation, protected core drift, or conflicting accepted work must HOLD **before** model call. The actual R5 GitHub content 409 stale-writer tests already demonstrated remote Contents CAS; this batch does not re-run remote mutation or test GitHub Issues CAS.
+
+All source/synthetic prompts public; model-free known-good provider avoids cost. One standard public GitHub Actions Ubuntu CPU job, locked npm Pi1.6 package and source-donor checkout. No real external tool effect, current delegated authority, production DLE effect exactly-once, model quality, local host/credentials or goodput. Any failed current source/event/agent settling assertion is a FAIL, not progress.
+
+Outputs are raw observations and independent verifier receipt, plus issue/DLE reconciliation. Draft/unmerged only.
