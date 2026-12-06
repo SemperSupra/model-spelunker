@@ -162,7 +162,7 @@ def test_corruptions(root):
     reject("wrong-provider-model",lambda c:c["observations"][0].update(request_model="different"))
     reject("rpc-unsettled",lambda c:next(x for x in c["cases"] if x["mode"]=="rpc").update(agent_end=False))
     reject("forged-forwarded-request-hash",lambda c:c["observations"][0].update(request_effective_sha256="wrong"))
-    reject("silent-generation-parameter-removal",lambda c:c["observations"][0].update(effective_generation_fields={}))
+    reject("silent-generation-parameter-removal",lambda c:next(x for x in c["observations"] if x["arm"]=="real").update(effective_generation_fields={}))
     return found
 
 def main():
