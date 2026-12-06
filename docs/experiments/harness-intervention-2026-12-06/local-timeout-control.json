@@ -1,0 +1,25 @@
+{
+  "test": "one simulated TimeoutExpired invocation; no native Pi process executed",
+  "driver_sha256": "95f0529ef0327d4e0a6821412916401fef0bc9af8f6b0ed81b7e58786c46f8c6",
+  "critic_sha256": "8b9aa235640b107d5c4ddc5dc5fd279672c2fcc575bdb4deb1835fbc9bb63268",
+  "checks": {
+    "one_case_retained": true,
+    "one_expectation_retained": true,
+    "aborted_after_timeout": true,
+    "unknown_exit_retained": true,
+    "timeout_diagnostic_retained": true,
+    "observer_stopped": true,
+    "after_control_absent": true,
+    "critic_rejects": true,
+    "observation_incomplete": true,
+    "no_accepted_task": true,
+    "no_qualified_zero_dispatch_claim": true
+  },
+  "status": "PASS",
+  "raw_event_counts": [
+    0
+  ],
+  "observation_complete": false,
+  "qualified_zero_dispatch_claim": false,
+  "initial_test_assertion_correction": "Initial checker incorrectly required null raw-event counts. Frozen critic keeps raw zero count but marks observation incomplete and rejects the run; no source or critic changed."
+}

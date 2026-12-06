@@ -1,0 +1,55 @@
+{
+  "head_sha": "8c97012f779d137e3a45523f829bd75d118b15ce",
+  "run_id": 47609211954,
+  "run_attempt": 1,
+  "direct_job_id": 145954766894,
+  "pi_job_id": 145954767119,
+  "source_checks": [
+    {
+      "path": "qualification/triz_doe_routing_v5/independent_entrypoint_probe.py",
+      "sha256": "7612ccc7a27d6bface21b3159f7ee4011a3523c172ffc977bc314d412bf800af",
+      "git_blob_sha": "c95b4e7d52f38af68e6d99f276b2cb668db4dc5d",
+      "matches_frozen_source": true
+    },
+    {
+      "path": "qualification/pi_intervention_r1/run_pi.py",
+      "sha256": "95f0529ef0327d4e0a6821412916401fef0bc9af8f6b0ed81b7e58786c46f8c6",
+      "git_blob_sha": "d0363317ef79bb30b5433d4d5d4540e41cc2b528",
+      "matches_frozen_source": true
+    },
+    {
+      "path": "qualification/pi_intervention_r1/verify_pi.py",
+      "sha256": "8b9aa235640b107d5c4ddc5dc5fd279672c2fcc575bdb4deb1835fbc9bb63268",
+      "git_blob_sha": "5b5eaecea536657a8867a91a4a4f5709b91a5b34",
+      "matches_frozen_source": true
+    }
+  ],
+  "package_identity": {
+    "source_commit": "8c97012f779d137e3a45523f829bd75d118b15ce",
+    "package": "@earendil-works/pi-coding-agent",
+    "version": "1.6.0",
+    "integrity": "sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ==",
+    "node": "v22.23.5",
+    "lock_sha256": "6e411e9cca7921cc4881e20dac88742624808af4725ebd59061dc2d6c4672d6b"
+  },
+  "package_lock_matches_source": true,
+  "direct": {
+    "raw_positive_results_accepted": 9,
+    "raw_input_rejections": 15,
+    "raw_traces_without_network": 24,
+    "live_tcp_observer_controls": 2,
+    "outer_mutations_rejected": 15,
+    "source_unchanged": true
+  },
+  "pi": {
+    "raw_readback_passed": true,
+    "observation_complete": true,
+    "native_cases": 21,
+    "observer_control_events": 2,
+    "typed_tasks_accepted": 3,
+    "expected_guarded_rejections": 3,
+    "provider_requests_in_native_cases": 15,
+    "mutated_receipts_rejected": 9
+  },
+  "scope": "Independent exact evidence readback, not new execution. Direct no-network scope is the measured child process tree. Native Pi provider scope is its controlled synthetic endpoint; these are not inference-quality, production or generic semantic qualifications."
+}

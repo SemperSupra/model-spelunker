@@ -1,0 +1,394 @@
+{
+  "kind": "bounded-harness-intervention-experiment-receipt",
+  "date": "2026-12-06",
+  "owner_issue": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "source_pr": "https://github.com/SemperSupra/model-spelunker/pull/472",
+  "qualified_source_commit": "8c97012f779d137e3a45523f829bd75d118b15ce",
+  "candidate_source_blobs": {
+    ".github/workflows/harness-intervention-r1.yml": {
+      "git_blob": "3ad0c4684e037badb2b6fbc05344a364c57c37eb",
+      "sha256": "03a73c6d441fec3ca20315e216643907a59c6caf5404f5cd308de5b4681f2c64",
+      "size": 8198
+    },
+    "qualification/pi_intervention_r1/README.md": {
+      "git_blob": "b2d680c49f15505a6bbfaf33db682cb8e91e48a5",
+      "sha256": "65a3b2a4b631ff14e1c091f490cf575d3282b6d6194a64f2b4371487abdd3147",
+      "size": 4228
+    },
+    "qualification/pi_intervention_r1/package-lock.json": {
+      "git_blob": "64c09d16d5e8cbe3e0cddc909e58e2dd69ec45f1",
+      "sha256": "6e411e9cca7921cc4881e20dac88742624808af4725ebd59061dc2d6c4672d6b",
+      "size": 57663
+    },
+    "qualification/pi_intervention_r1/package.json": {
+      "git_blob": "fdbb51b79387b07815465c781e602b8addbd77f6",
+      "sha256": "c93fb19affbe235a1132a3b51de40e10d81193d62943b29e9ea2cb6f4f3ddef7",
+      "size": 75
+    },
+    "qualification/pi_intervention_r1/run_pi.py": {
+      "git_blob": "d0363317ef79bb30b5433d4d5d4540e41cc2b528",
+      "sha256": "95f0529ef0327d4e0a6821412916401fef0bc9af8f6b0ed81b7e58786c46f8c6",
+      "size": 9872
+    },
+    "qualification/pi_intervention_r1/verify_pi.py": {
+      "git_blob": "5b5eaecea536657a8867a91a4a4f5709b91a5b34",
+      "sha256": "8b9aa235640b107d5c4ddc5dc5fd279672c2fcc575bdb4deb1835fbc9bb63268",
+      "size": 13138
+    },
+    "qualification/triz_doe_routing_v5/ENTRYPOINT_PROBE.md": {
+      "git_blob": "97014c2a189fc05b733ed6661eee3bbcf82ec990",
+      "sha256": "7fa65b1f5573b29d40f2712667dac9fbdd599617c1729d91d0104fc5c56f1c97",
+      "size": 3762
+    },
+    "qualification/triz_doe_routing_v5/entrypoint_probe.py": {
+      "git_blob": "fcfcef4fd710c88c6a0b9e13ad6b4fec7703f404",
+      "sha256": "ede4988631981274139da4976e746057ce0d66aa82dcf4395f5663fa576162e5",
+      "size": 2420
+    },
+    "qualification/triz_doe_routing_v5/independent_entrypoint_probe.py": {
+      "git_blob": "c95b4e7d52f38af68e6d99f276b2cb668db4dc5d",
+      "sha256": "7612ccc7a27d6bface21b3159f7ee4011a3523c172ffc977bc314d412bf800af",
+      "size": 15381
+    }
+  },
+  "resource_scope": {
+    "runner": "standard public ubuntu-24.04",
+    "new_workflow_jobs_per_run": 2,
+    "timeout_minutes_per_job": 8,
+    "new_artifact_uploads": 0,
+    "new_package_caches": 0,
+    "live_model_inference_calls": 0,
+    "synthetic_provider": true,
+    "billing_basis": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    "billing_account_balance_audited": false
+  },
+  "runs": [
+    {
+      "repetition": "r1",
+      "run_id": 47608913992,
+      "run_url": "https://github.com/SemperSupra/model-spelunker/actions/runs/47608913992",
+      "source_commit": "229f4d4a0e7d8ea91639ab73c195e3ecab49e15f",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 145953833231,
+          "name": "direct",
+          "conclusion": "failure",
+          "started_at": "2026-12-06T04:34:59Z",
+          "completed_at": "2026-12-06T04:35:12Z"
+        },
+        {
+          "id": 145953833441,
+          "name": "pi",
+          "conclusion": "success",
+          "started_at": "2026-12-06T04:34:58Z",
+          "completed_at": "2026-12-06T04:35:15Z"
+        }
+      ],
+      "bundles": [
+        {
+          "path": "r1-direct.tar.gz",
+          "sha256": "916b51efa94c43ff731166a02a5d8bf6bd742583effd0ba490bcd05b5ea3b833",
+          "bytes": 8386
+        },
+        {
+          "path": "r1-pi.tar.gz",
+          "sha256": "c8eacfdfe7d55cb8fdb9abd5b2f49d517fec8e26893d35f38a37ebe3484d1f78",
+          "bytes": 5989
+        }
+      ],
+      "direct": {
+        "passed": false,
+        "observation_scope": "STRACE_PROCESS_TREE_NETWORK_AND_EXEC",
+        "strict_positive_passes": 0,
+        "positive_cases": 9,
+        "strict_negative_passes": 0,
+        "negative_cases": 15,
+        "independently_correct_results": 9,
+        "independently_correct_rejections": 15,
+        "network_syscalls_per_candidate_case": [
+          4
+        ],
+        "exec_syscalls_per_candidate_case": [
+          1
+        ],
+        "all_candidate_observations_complete": true,
+        "liveness_controls_passed": 2,
+        "outer_mutations_rejected": 15
+      },
+      "pi": {
+        "passed": true,
+        "observation_complete": true,
+        "native_cases": 21,
+        "observer_control_events": 2,
+        "arms": [
+          {
+            "arm": "baseline",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "guarded_error",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "handled",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 3,
+            "provider_requests_observed": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "malformed",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "missing",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "throwing",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "transform",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "mutations_rejected": 9,
+        "package_identity": {
+          "source_commit": "229f4d4a0e7d8ea91639ab73c195e3ecab49e15f",
+          "package": "@earendil-works/pi-coding-agent",
+          "version": "1.6.0",
+          "integrity": "sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ==",
+          "node": "v22.23.5",
+          "lock_sha256": "6e411e9cca7921cc4881e20dac88742624808af4725ebd59061dc2d6c4672d6b"
+        },
+        "scope": "Native Pi interaction with the configured synthetic loopback provider. Counts derived from raw observer events; no inference-quality, other-provider or global-network claim. Only independently matched handled results count as completed typed tasks."
+      }
+    },
+    {
+      "repetition": "r2",
+      "run_id": 47609211954,
+      "run_url": "https://github.com/SemperSupra/model-spelunker/actions/runs/47609211954",
+      "source_commit": "8c97012f779d137e3a45523f829bd75d118b15ce",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 145954766894,
+          "name": "direct",
+          "conclusion": "success",
+          "started_at": "2026-12-06T04:38:38Z",
+          "completed_at": "2026-12-06T04:38:48Z"
+        },
+        {
+          "id": 145954767119,
+          "name": "pi",
+          "conclusion": "success",
+          "started_at": "2026-12-06T04:38:39Z",
+          "completed_at": "2026-12-06T04:39:00Z"
+        }
+      ],
+      "bundles": [
+        {
+          "path": "r2-direct.tar.gz",
+          "sha256": "481706cf019d490a8e8d70d338399dbbcb9e8ebac7238981fac1d6e775bfaff7",
+          "bytes": 7975
+        },
+        {
+          "path": "r2-pi.tar.gz",
+          "sha256": "a9909233c389647f8248ef4e7cf4f644bcf5acae5463b8dd420c85b22c7ece77",
+          "bytes": 5987
+        }
+      ],
+      "direct": {
+        "passed": true,
+        "observation_scope": "STRACE_PROCESS_TREE_NETWORK_AND_EXEC",
+        "strict_positive_passes": 9,
+        "positive_cases": 9,
+        "strict_negative_passes": 15,
+        "negative_cases": 15,
+        "independently_correct_results": 9,
+        "independently_correct_rejections": 15,
+        "network_syscalls_per_candidate_case": [
+          0
+        ],
+        "exec_syscalls_per_candidate_case": [
+          1
+        ],
+        "all_candidate_observations_complete": true,
+        "liveness_controls_passed": 2,
+        "outer_mutations_rejected": 15
+      },
+      "pi": {
+        "passed": true,
+        "observation_complete": true,
+        "native_cases": 21,
+        "observer_control_events": 2,
+        "arms": [
+          {
+            "arm": "baseline",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "guarded_error",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "handled",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 3,
+            "provider_requests_observed": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "malformed",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "missing",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "throwing",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "arm": "transform",
+            "cases": 3,
+            "protocol_passes": 3,
+            "accepted_tasks": 0,
+            "provider_requests_observed": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "mutations_rejected": 9,
+        "package_identity": {
+          "source_commit": "8c97012f779d137e3a45523f829bd75d118b15ce",
+          "package": "@earendil-works/pi-coding-agent",
+          "version": "1.6.0",
+          "integrity": "sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ==",
+          "node": "v22.23.5",
+          "lock_sha256": "6e411e9cca7921cc4881e20dac88742624808af4725ebd59061dc2d6c4672d6b"
+        },
+        "scope": "Native Pi interaction with the configured synthetic loopback provider. Counts derived from raw observer events; no inference-quality, other-provider or global-network claim. Only independently matched handled results count as completed typed tasks."
+      }
+    }
+  ],
+  "r2_companion_checks": [
+    {
+      "id": 47609211951,
+      "name": "Qualification Portability Rehearsal",
+      "conclusion": "success"
+    },
+    {
+      "id": 47609211937,
+      "name": "Qualification Contract Check",
+      "conclusion": "success"
+    },
+    {
+      "id": 47609211946,
+      "name": "Harness Artifact Portability",
+      "conclusion": "success"
+    }
+  ],
+  "correction": {
+    "direct": "Added Python -S to measured candidate and liveness-control invocations. Strict syscall observer/count criteria unchanged; four R1 failed AF_UNIX nscd calls per case disappeared in actual R2 traces.",
+    "pi": "Pinned the successful observed Node22.23.5 runtime. Stop after first timeout and retain partial evidence. Frozen independent critic unchanged."
+  },
+  "limits": [
+    "Synthetic protocol and deterministic task evidence, not inference quality or operational goodput.",
+    "Three repetitions per Pi arm are a screening sample.",
+    "A guarded operation error does not protect against a missing extension.",
+    "Pi dispatch counts are scoped to the configured observed provider.",
+    "Direct syscall scope covers the exact measured process tree.",
+    "Receipt-only branch preserves qualified candidate source head and does not activate or merge it."
+  ]
+}
