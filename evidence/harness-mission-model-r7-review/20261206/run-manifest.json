@@ -1,0 +1,55 @@
+{
+  "schema": "harness-r7-review-evidence/v1",
+  "date": "2026-12-06",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "review_pr": "https://github.com/SemperSupra/model-spelunker/pull/504",
+  "review_source": "81fbae5d23eb4352af19c227e464eb438d1f6654",
+  "review_workflow_run": 47653382663,
+  "review_job_id": 146094228176,
+  "review_conclusion": "success",
+  "frozen_original": {
+    "source_pr": "https://github.com/SemperSupra/model-spelunker/pull/503",
+    "source_commit": "f0a7577e74172ae7fda943791f470946a7e33dce",
+    "native_run": 47652762722,
+    "native_job": 146092295695,
+    "native_original_conclusion": "failure",
+    "source_contract_job": 146092296035,
+    "source_contract_passed": 26,
+    "actual_model_calls": 4,
+    "pinned_model": "qwen3:1.7b",
+    "pinned_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "original_archive_sha256": "db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb",
+    "original_archive_git_blob": "3b737c1b23213746d9ab1ca2f96a92d5c0488341"
+  },
+  "review": {
+    "source_locked": true,
+    "actual_model_calls_new": 0,
+    "original_critic_imported_at_exact_blob": "a0b88b2f839ac031daa6d06039b96b3bf9b20824",
+    "separately_authored_source_task_recheck": true,
+    "source_and_original_critic_agree": true,
+    "unchanged_positive_control_pass": true,
+    "genuinely_changed_mutants_rejected": 11,
+    "strict_accepted": 2,
+    "normalized_accepted": 2,
+    "unique_accepted": 2,
+    "normalizer_added_unique_outcomes": 0,
+    "original_critic_failure": "false_strict adversarial control set valid state to itself, no actual mutation; original job correctly retained failed verdict",
+    "post_recheck_result": "PASS_BOUNDED_ORIGINAL_TASK_EVIDENCE",
+    "inferential_scope": "Two public synthetic heldout task families × 2 reps on one model, descriptive only."
+  },
+  "review_bundle": {
+    "path": "r7r-corrected-review.tar.gz",
+    "git_blob": "6b5f66b98d633b6bbfb63fb922ddfbbfc4b26844",
+    "sha256": "a8143e6262613f21660a2368ed60eee8da3ef2fc8fb17c2cd5bb8f43f86d65bf",
+    "bytes": 1064,
+    "files": 1
+  },
+  "limitations": [
+    "Original native job remains terminal FAILURE; review passes offline against frozen actual native model bytes and does not rewrite job history.",
+    "Two accepted median-of-three tasks on two repeats; both positive-triples rejected. Sample does not establish model ranking or generalization.",
+    "No normalized incremental success; raw responses reused, so strictly no added model calls for normalization but no proof of positive goodput.",
+    "Model wall 166.1455s and Pi process wall 167.6903s under public CPU, no token/energy measurement, setup context cannot be conflated with inference.",
+    "Source and participant qualification limited to pinned public synthetic task and public runner. No operational actor/credential/host admission.",
+    "Review artifact checksum readback not yet performed; original host log SHA256 recorded separately."
+  ]
+}

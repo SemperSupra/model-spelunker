@@ -1,0 +1,7 @@
+# R7R corrected independent frozen review — research only
+
+The original native model [R7 PR #503](https://github.com/SemperSupra/model-spelunker/pull/503) at frozen exact source `f0a7577e74172ae7fda943791f470946a7e33dce` generated **four genuine Pi/Qwen3:1.7b replies** on new heldout public Git task fixtures. The model-side per-task source/functional verdicts were strict2/4, normalized2/4, unique2/4 (two median-of-three cases), sliding-window0/2. All 26 source controls passed. Original CI **failed** because one critic mutation was not a mutation at all; the original failure remains preserved.
+
+This review [draft PR #504](https://github.com/SemperSupra/model-spelunker/pull/504) at exact source `81fbae5d23eb4352af19c227e464eb438d1f6654`, [public run #47653382663](https://github.com/SemperSupra/model-spelunker/actions/runs/47653382663), reread **unchanged original model/source gzip** with exact SHA-256, reran source-bound original independent critic, and independently rederived task/source/whole-workspace acceptance. Both independent methods agreed on strict2/4 and normalized2/4. The unchanged evidence positive control passed, **11/11 truly changed corruption controls were rejected**. Zero additional model calls or repairs were performed.
+
+This branch stores the raw completed review bundle from the original public job logs and machine-readable manifest. Original model source and failure history stay unchanged; no production merge, private Actions, paid endpoint, authenticated actor admission or CPE promotion.
