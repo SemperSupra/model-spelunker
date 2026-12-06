@@ -1,0 +1,50 @@
+name: R7 native llama.cpp real backend slot observations
+on:
+  pull_request:
+    paths:
+      - 'qualification/native_slots_r7/**'
+      - '.github/workflows/native-slots-r7.yml'
+permissions:
+  contents: read
+jobs:
+  native-cpu-slots:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 11
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Fetch and verify exact official binary and public model
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r7-slots/bin" "$RUNNER_TEMP/r7-slots/evidence"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 150 -o "$RUNNER_TEMP/r7-slots/llama.tar.gz" \
+            'https://github.com/ggml-org/llama.cpp/releases/download/b13024/llama-b13024-bin-ubuntu-x64.tar.gz'
+          echo 'a0a13d30a81bd6ed7d801f11567c6768a4b91eed237ea513b6cebabbf3520a46  '"$RUNNER_TEMP/r7-slots/llama.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/r7-slots/llama.tar.gz" -C "$RUNNER_TEMP/r7-slots/bin"
+          LLAMA_BIN="$(find "$RUNNER_TEMP/r7-slots/bin" -type f -name llama-server -print -quit)"
+          test -x "$LLAMA_BIN"
+          echo "LLAMA_BIN=$LLAMA_BIN" >> "$GITHUB_ENV"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 260 -o "$RUNNER_TEMP/r7-slots/model.gguf" \
+            'https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/41ba88dbac95fed2528c92514c131d73eb5a174b/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf?download=true'
+          echo '6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653  '"$RUNNER_TEMP/r7-slots/model.gguf" | sha256sum --check
+          echo "GGUF=$RUNNER_TEMP/r7-slots/model.gguf" >> "$GITHUB_ENV"
+      - name: Observe actual server slot activity on completed and cancelled HTTP streams
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qualification/native_slots_r7/probe.py
+          python3 qualification/native_slots_r7/probe.py \
+            --server "$LLAMA_BIN" --model "$GGUF" \
+            --out "$RUNNER_TEMP/r7-slots/evidence/slot-observations.json" \
+            2>&1 | tee "$RUNNER_TEMP/r7-slots/evidence/console.log"
+      - name: Retain original trace including failed native experiments
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: r7-native-slots
+          path: ${{ runner.temp }}/r7-slots/evidence/
+          retention-days: 1
+          if-no-files-found: warn
