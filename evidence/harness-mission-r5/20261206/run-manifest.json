@@ -1,0 +1,95 @@
+{
+  "kind": "mission-joined-r5-cloud-evidence/v1",
+  "date": "2026-12-06",
+  "owner_issue": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "source_pr": "https://github.com/SemperSupra/model-spelunker/pull/494",
+  "source_base_sha": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "qualified_source_sha": "c16786d4e950d5a7c07a01448261939268424835",
+  "reused": {
+    "native_pi": "@earendil-works/pi-coding-agent@1.6.0",
+    "native_pi_package_integrity": "sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ==",
+    "native_pi_lock_ref": "8c97012f779d137e3a45523f829bd75d118b15ce",
+    "native_node_version": "22.23.5",
+    "preflight_ref": "b8005fa1a4731c02f704f42d819dfa452cdf1ce7",
+    "preflight_blob": "b3fcd0b25aa65543b8edea5f71094706f0d5731f"
+  },
+  "runs": [
+    {
+      "iteration": "r0",
+      "head": "02bc96283e7a23834f0c65f40145e6b65d466d14",
+      "run": 47620708023,
+      "job": 145990919914,
+      "conclusion": "failure",
+      "native_cases": 22,
+      "independent_accepted_tasks": 2,
+      "diagnosis": "Relative actuator path when Pi isolates cwd. Direct control succeeded; native emitted no structured receipts. Source tests and package pin passed.",
+      "bundle": {
+        "path": "r0-path-failure.tar.gz",
+        "blob": "fec23affc2827655a0a36963d8894ea659bed28e",
+        "sha256": "b5ca6c4fb67ee446b8876cbe8193e2b148feb219ce46639a329a4e268afcbcc6",
+        "bytes": 3990,
+        "files": 2
+      }
+    },
+    {
+      "iteration": "r1",
+      "head": "ab68c62ebb32b4297eec4b3734403e6ccfdd1bc4",
+      "run": 47620791364,
+      "job": 145991165227,
+      "conclusion": "failure",
+      "native_cases": 22,
+      "provisional_accepted_tasks": 8,
+      "diagnosis": "Actual native code repair and recovery now worked. Independent oracle incorrectly equated throwing hook with missing hook; retained FAIL; acceptance gate did not pass.",
+      "bundle": {
+        "path": "r1-oracle-failure.tar.gz",
+        "blob": "6ea430d083995d742edabd33335b92705a658396",
+        "sha256": "181ecf634f541e1d52342c4c448f8cae88dd7d8f5e6e4e86356faacdc0437991",
+        "bytes": 4392,
+        "files": 2
+      }
+    },
+    {
+      "iteration": "r2",
+      "head": "c16786d4e950d5a7c07a01448261939268424835",
+      "run": 47620870974,
+      "job": 145991422098,
+      "conclusion": "success",
+      "native_cases": 22,
+      "accepted_unique_task_outcomes": 8,
+      "held_rejected_cases": 14,
+      "effect_interruptions_reconciled": 2,
+      "duplicates_prevented": 2,
+      "tamper_conflicts_detected": 2,
+      "synthetic_provider_requests": 4,
+      "failed_evidence_mutations_rejected": 9,
+      "independent_oracle_pass": true,
+      "bundle": {
+        "path": "r2-qualified-pass.tar.gz",
+        "blob": "ab9bcc305c92270c0a3b5e1cc6d601107d44ae6e",
+        "sha256": "b2cc35ca45328e337873f35f2525826b59b4f275f0924a1353a9ce58998aa521",
+        "bytes": 4440,
+        "files": 2
+      }
+    }
+  ],
+  "scope": {
+    "venue": "standard public GitHub Actions Ubuntu 24.04",
+    "workflow_jobs_per_experiment": 1,
+    "new_artifact_uploads": 0,
+    "credentials": false,
+    "private_data": false,
+    "live_model_inference_calls": 0,
+    "production_host_mutation": false,
+    "oracle": "independent public held-out synthetic Python functional/code/transaction oracle",
+    "separate_real_model_status": "NOT_QUALIFIED; known Pi model answer-output failure under #306"
+  },
+  "limitations": [
+    "Eight accepted outcomes are from exact known deterministic repair, not primary-model programming ability.",
+    "Real Git CLI and native Pi subprocesses, but worktree and effect checkpoint are synthetic disposable local fixtures.",
+    "Protected effect owner is same-host reference; no cryptographic grant, remote atomicity, full crash window/TOCTOU security proof.",
+    "Missing/throwing Pi handlers still dispatch to synthetic provider (four requests total) and are correctly not accepted tasks.",
+    "Small screening sample (two repetitions per case), distinct direct/Pi cold setups and no model inference, so no end-to-end goodput superiority claim.",
+    "Raw log archive digest from provider logs must be independently read back before strong cryptographic custody claim.",
+    "Do not merge/promote automatically; existing DLE/AD/CPE owners retain admission and semantic authority."
+  ]
+}

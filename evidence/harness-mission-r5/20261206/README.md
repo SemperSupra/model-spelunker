@@ -1,0 +1,7 @@
+# Harness Crystallization R5 — Native Git task integration
+
+The candidate is in [draft PR #494](https://github.com/SemperSupra/model-spelunker/pull/494). Source acceptance head: `c16786d4e950d5a7c07a01448261939268424835`. This evidence-only branch retains three bounded public GitHub Actions execution bundles, their hashes and detailed machine-readable run manifest. It does not merge or modify the candidate source.
+
+The first run failed native Pi source-path resolution while the direct source repair worked. The second run repaired source and recovered after interrupted writes, but the independent critic incorrectly treated an invoked throwing handler as absent; its failed acceptance remains. The third run passed 22/22 public synthetic cases and nine corrupted-evidence controls: eight accepted original-task outcomes (two direct, six native Pi), 14 correct holds/rejections, and explicit two-case checks for interruption recovery, duplicate-effect prevention and post-effect tampering. All cases use real temporary Git repositories and an independently assessed actual Python file modification. The isolated provider is synthetic and provides no model reasoning; four fallback provider requests in missing/throwing cases do not count as completed tasks.
+
+No production code deployment, hosted-model or sovereign inference. The effect-owner checkpoint is a same-host experimental reference, not a cryptographic authorization or transactional external effect. No statistically supported goodput lift follows. See the run manifest for every commit/job and limitation.
