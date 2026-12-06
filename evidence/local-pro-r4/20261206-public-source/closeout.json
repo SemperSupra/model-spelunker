@@ -1,0 +1,79 @@
+{
+  "schema": "local-pro-r4-free-public-cloud-closeout-v1",
+  "status": "PUBLIC_SOURCE_AND_LIVE_CATALOG_QUALIFIED; HOSTED_INFERENCE_NOT_RUN; TRUSTED_MAIN_REVIEW_REQUIRED",
+  "repo": "SemperSupra/model-spelunker",
+  "source_commit": "0992d6806af7dd9b031103f6fd47855b18a7295f",
+  "draft_pr": 478,
+  "public_workflow_run": 47614909156,
+  "jobs": [
+    {
+      "id": 145972741594,
+      "name": "offline-source",
+      "conclusion": "success",
+      "checks": {
+        "admission_preparation_tests": 10,
+        "native_transport_with_dummy_key": 3,
+        "fail_closed_classification_tests": 7,
+        "real_public_task_fixtures": 2,
+        "trusted_main_only_static_boundary": "PASS",
+        "syntax_check": "PASS"
+      }
+    },
+    {
+      "id": 145972741831,
+      "name": "anonymous-catalog",
+      "conclusion": "success",
+      "checks": {
+        "models_active_and_zero_prompt_completion": 2,
+        "tool_support": 2,
+        "contexts": {
+          "recursive/flint-v1.1:free": 262144,
+          "nvidia/nemotron-3-ultra-550b-a55b:free": 1000000
+        }
+      }
+    }
+  ],
+  "first_public_run": 47614669426,
+  "model_calls": 0,
+  "provider_model_ids": [
+    "recursive/flint-v1.1:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free"
+  ],
+  "provider_catalog_utc": "2026-12-06T05:49:44.832288+00:00",
+  "artifact": {
+    "github_id": 15972109709,
+    "github_name": "r4-public-free-model-catalog",
+    "bytes": 525,
+    "sha256": "cfaea80832f03bbfb548772d3cb84acc597380ba600e0997fa6dfb415eb9cce1",
+    "git_blob": "cb010e76303d01443dbec7cfda4633c6811335e6"
+  },
+  "source_preparation": {
+    "tasks": 2,
+    "models": 2,
+    "preparation_modes": 2,
+    "total_factorial_cells": 8,
+    "first_admitted_launch_max_cells": 4,
+    "max_logical_model_turns_per_trusted_launch": 16,
+    "quota_requests_per_minute": 20,
+    "quota_requests_per_day_unfunded": 50,
+    "remaining_account_requests": "UNOBSERVED",
+    "source_index_max_bytes": 8192
+  },
+  "trusted_gate": {
+    "workflow": ".github/workflows/local-pro-r4-trusted.yml",
+    "event": "workflow_dispatch",
+    "allowed_branch": "refs/heads/main",
+    "environment": "hosted-qualification",
+    "key_name": "OPENROUTER_API_KEY",
+    "source_not_merged": true,
+    "dispatch_not_available_in_current_connector": true
+  },
+  "limitations": [
+    "Source, native fake-child transport and anonymous free-catalog metadata only; zero actual OpenRouter inference calls.",
+    "Zero advertised pricing at catalog time is not a permanent entitlement or guarantee of availability.",
+    "Daily request remaining is not exposed authoritatively by the inspected /key interface, so automatic quota admission requires cautious treatment and first-429 censoring.",
+    "No paid fallback, no BYOK, no provider secret exposed to PR jobs.",
+    "No Pro-mode goodput or model ranking, no local sovereign workcell admission, no source promotion.",
+    "Companion workflows on this commit may complete independently; do not infer entire repository green from the primary workflow."
+  ]
+}
