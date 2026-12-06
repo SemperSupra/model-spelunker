@@ -1,0 +1,78 @@
+{
+  "schema": "harness-r7d-one-token-syntax-evidence/v1",
+  "date": "2026-12-06",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "draft_pr": "https://github.com/SemperSupra/model-spelunker/pull/505",
+  "source_commit": "bcaee9203d026e0e2327e3e9cfa03dc0b15f013e",
+  "run_id": 47654027874,
+  "source_job_id": 146096232855,
+  "offline_git_job_id": 146096233121,
+  "status": "PASS_BOUNDED_POSTHOC_DEVELOPMENT",
+  "source_controls": {
+    "total": 17,
+    "passed": 17
+  },
+  "offline_replay": {
+    "original_native_run": 47652762722,
+    "original_actual_model_calls": 4,
+    "new_model_calls": 0,
+    "original_strict_accepted": 2,
+    "original_normalized_accepted": 2,
+    "newly_retrospectively_recovered": 2,
+    "combined_posthoc_interpretable_outcomes": 4,
+    "original_task_acceptance_reclassified": false,
+    "actual_disposable_git_repair_recovered_cases": [
+      "rep0-positive_triples",
+      "rep1-positive_triples"
+    ],
+    "unqualified_cases_held": [
+      "rep0-median_three",
+      "rep1-median_three"
+    ],
+    "original_line_model_response": "for start in range(len(values) - 2)\\n",
+    "completion_added": "single terminal Python colon",
+    "independent_original_semantic_source_oracle": true,
+    "positive_unchanged_control_pass": true,
+    "corrupted_records_rejected": 10
+  },
+  "frozen_source": {
+    "original_model_pr": "https://github.com/SemperSupra/model-spelunker/pull/503",
+    "original_model_sha": "f0a7577e74172ae7fda943791f470946a7e33dce",
+    "original_archive_sha256": "db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb",
+    "read_only_git_donor_blob": "b3fcd0b25aa65543b8edea5f71094706f0d5731f",
+    "syntax_source_sha256": "a2e3525f131480bd16bdf9f7d0b63796eaf74d8c0b69d912cf808b7b50210db1",
+    "independent_judge_sha256": "dd762d84b7bf43e136fd87982875f66a8ce5aca557e81126499245d435b3947d"
+  },
+  "companion_public_workflows": [
+    {
+      "run_id": 47654027841,
+      "name": "Qualification Portability Rehearsal",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47654027751,
+      "name": "Qualification Contract Check",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 47654027828,
+      "name": "Harness Artifact Portability",
+      "conclusion": "success"
+    }
+  ],
+  "original_evidence_bundle": {
+    "path": "r7d-offline-colon-recovery.tar.gz",
+    "git_blob": "8d6eaa21f6e6fa4068d26159da0372b056331cd3",
+    "sha256": "f96a3ee2bfe78f9996d5eea2627ae66698ed4cf02c14de5a461d6a00518bd981",
+    "bytes": 1915,
+    "files": 2
+  },
+  "limitations": [
+    "This is posthoc seen-data syntax repair, not prospective acceptance, change to original task performance, or independently accepted model output in original R7.",
+    "Adds exactly one punctuation token to an already-authorized for-loop line; no general Python repair or semantic trust.",
+    "Independent original task verification and actual disposable Git source acceptance applied only to the 2 eligible original model outputs.",
+    "No new model calls, no production host/credential/AD authority, no private source, no paid inference, no normalizer/canonical ontology promotion.",
+    "Original first R7 job remains failed for a no-op critic control; independent R7R replay separately qualified the frozen task outcome.",
+    "Generalization needs new preregistered heldout task families and model/actor evidence before consumer adoption."
+  ]
+}

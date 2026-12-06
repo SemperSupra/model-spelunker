@@ -1,0 +1,7 @@
+# R7D exact-single-colon compiler repair — posthoc development only
+
+Public [draft PR #505](https://github.com/SemperSupra/model-spelunker/pull/505) at source `bcaee9203d026e0e2327e3e9cfa03dc0b15f013e` executed [free public Actions #47654027874](https://github.com/SemperSupra/model-spelunker/actions/runs/47654027874): 17/17 authored structural controls PASS, offline native-output/Git replay and independent original-task/scope oracle PASS, 10/10 evidence corruption negatives rejected; three existing companion workflows PASS.
+
+The original, unchanged Qwen3/Pi experiment generated four actual model outputs, with **2/4 original accepted** (median-of-three) and both positive sliding-window outputs rejected due missing terminal colon. This new, strictly source-scoped one-token punctuation adapter uses **zero new model calls**, and reprocesses only the two previously failing sliding outputs in new disposable Git fixtures. Both are now independently code/functional-correct *as posthoc reprocessed candidates*. Combined **4/4 potentially interpretable from the seen original outputs**, but **original R7 acceptance remains 2/4** and no prospective goodput lift is established. Malformed/extra statement attempts and unauthorized task changes remain HOLD.
+
+This separate evidence-only branch retains the original byte-preserved gzip CI receipt, run/source/sha manifest and scientific scope boundaries, without modifying candidate PR, model original record, host authority, CPE store or release state.
