@@ -11,7 +11,7 @@ from pathlib import Path
 
 CORE="R5 synthetic controlling instruction: retain source provenance."
 ALIAS="fixture"
-MODEL_SHA="2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d"
+MODEL_SHA="6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653"
 CASES=(("en","Provide a short answer about a synthetic tokenization experiment."),
        ("de","Dies ist ein künstlicher Test. Bitte antworte kurz auf Deutsch."),
        ("th","นี่คือการทดสอบสังเคราะห์ โปรดตอบสั้น ๆ"))
