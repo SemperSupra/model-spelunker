@@ -11,7 +11,8 @@ class SingleModelAdmission(unittest.TestCase):
         calls=[]
         def get(url,key=None):
             calls.append(url)
-            if url.endswith("/key"):return {"data":{"is_management_key":management,"is_provisioning_key":False}}
+            if url.endswith("/key"):return {"data":{"is_management_key":management,"is_provisioning_key":False,
+                "free_model_daily_requests":{"used":4,"limit":50,"remaining":46}}}
             return {"data":[{"id":COHORT[1],"pricing":{"prompt":"0","completion":"0"},
                 "supported_parameters":["tools"],"context_length":1_000_000}] if catalog else []}
         return get,calls
@@ -24,6 +25,9 @@ class SingleModelAdmission(unittest.TestCase):
             self.assertEqual(len(out["models"]),1)
             self.assertEqual(out["models"][0]["model_id"],COHORT[1])
             self.assertEqual(out["logical_attempt_budget"],8)
+            self.assertEqual(out["native_free_daily"]["remaining"],46)
+            self.assertEqual(out["shared_quota_lease"],"NOT_RESERVED")
+            self.assertEqual(out["inference_admission"],"NOT_ISSUED_BY_THIS_SENSOR")
             self.assertEqual(len(calls),2)
         finally:live_screen.get_json=old
     def test_management_key_must_not_infer(self):

@@ -9,6 +9,7 @@ import argparse,datetime,hashlib,json,os,subprocess,sys,time,urllib.request
 from pathlib import Path
 from core import COHORT,Hold,prepare_message,select_model,verify_budget
 from actor_qualification import RUNNER_REV,SUBSTRATE_ID,task_actor_binding,screen_receipt
+from provider_quota import extract_free_model_daily,QuotaObservationHold
 
 ROOT=Path(__file__).resolve().parents[2]
 SRC=Path(__file__).resolve().parent
@@ -28,20 +29,32 @@ def get_json(url,key=None):
     with urllib.request.urlopen(req,timeout=22) as response:return json.load(response)
 def admit(key,selected_model):
     require(bool(key),"TRUSTED_KEY_NOT_PRESENT")
-    # /key confirms authenticated key without exposing account label/usage.
+    # Provider-native free usage counters are read-only, not a reservation.
+    # Record both side timestamps to reject a UTC-day rollover in flight.
+    started=datetime.datetime.now(datetime.timezone.utc)
     key_result=get_json("https://openrouter.ai/api/v1/key",key)
+    observed=datetime.datetime.now(datetime.timezone.utc)
     require(isinstance(key_result.get("data"),dict),"KEY_ADMISSION_UNOBSERVED")
     require(key_result["data"].get("is_management_key") is False,"MANAGEMENT_KEY_CANNOT_INFER")
     require(key_result["data"].get("is_provisioning_key") is not True,"PROVISIONING_KEY_NOT_ADMITTED")
+    try:
+        daily=extract_free_model_daily(key_result,observed_at=observed,request_started_at=started)
+    except QuotaObservationHold as exc:
+        raise Hold("NATIVE_FREE_DAILY_QUOTA_"+str(exc)) from None
+    require(daily["remaining"]>0,"FREE_DAILY_REQUESTS_EXHAUSTED")
     catalog=get_json("https://openrouter.ai/api/v1/models")
     accepted=[select_model(catalog,selected_model)]
-    verify_budget(8,None) # provider has no authoritative request-remaining value
+    verify_budget(8,None) # validates controller's declared logical upper bound only
     return {"models":accepted,"key_authenticated":True,
        "key_is_free_tier":key_result["data"].get("is_free_tier"),
-       "remaining_free_requests":"UNOBSERVED",
-       "rate_limit_policy":"<=20 free requests/min, <=50/day if no purchased credit; shared account, failures count",
+       "native_free_daily":daily,
+       "remaining_free_requests":daily["remaining"],
+       "rate_limit_policy":"Official /key reports daily request usage; per-minute and shared cross-consumer lease remain unobserved.",
        "logical_attempt_budget":8,"quota_reserve_intent":10,
-       "limitation":"No account-level remaining-free-request counter exposed by this API; stop on first 429."}
+       "shared_quota_lease":"NOT_RESERVED",
+       "wire_level_attempt_budget":"UNOBSERVED",
+       "inference_admission":"NOT_ISSUED_BY_THIS_SENSOR",
+       "limitation":"Provider daily usage is observed, not reserved. AD #20 must approve and atomically reserve the shared quota domain and enforce wire retries/spacing."}
 def verdict(receipt,model):
     obs=receipt.get("observation") or {}
     workload=obs.get("workload") or {}
