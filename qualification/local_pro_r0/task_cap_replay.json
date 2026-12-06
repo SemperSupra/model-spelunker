@@ -1,0 +1,167 @@
+{
+  "observations": [
+    {
+      "aggregate_budget_seconds": 5,
+      "candidate": "B",
+      "development_status": "PASS",
+      "elapsed_seconds": 2.1746511199999077,
+      "original_task_limit_seconds": 1,
+      "profile_status": "FROZEN",
+      "raw_receipt": {
+        "candidate": {
+          "build": {
+            "default_features": false,
+            "features": [],
+            "kind": "contract-fixture",
+            "profile": "fixture",
+            "source_revision": "contract",
+            "toolchain": "python"
+          },
+          "configuration_digest": "sha256:58302d2950e993c9c13e1690d7c8df8e1769f83da49a47e995205a4378f972c4",
+          "harness": {
+            "name": "contract-test",
+            "version": "1"
+          },
+          "model": {
+            "id": "none",
+            "provider": "none"
+          },
+          "toolset": [
+            "filesystem"
+          ]
+        },
+        "evidence_digest": "sha256:7e1d4f039607fb3e42cb6a34f099293e3f7ec0a50e5d3962bb1610698f218c80",
+        "observation": {
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "candidate_exit_code": 0,
+          "cost": null,
+          "engine_error_types": [],
+          "failure_class": null,
+          "failure_signals": [],
+          "human_interventions": 0,
+          "input_tokens": null,
+          "mobile_action_count": 0,
+          "mobile_actions": [],
+          "output_tokens": null,
+          "state_changed": true,
+          "success": true,
+          "termination_class": "semantic-success",
+          "timed_out": false,
+          "tool_calls": null,
+          "verifier_exit_code": 0,
+          "wall_seconds": 2.094508,
+          "workload": {
+            "model_calls_started": 0,
+            "model_rounds": 0
+          }
+        },
+        "resources": {
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_quota_cores": null,
+          "cpuset_cpus_effective": null,
+          "logical_cpus_visible": 9,
+          "memory_total_bytes": 10451402752
+        },
+        "run_id": "20261206T043210Z-4b2214f3",
+        "schema_version": 1,
+        "substrate": {
+          "profile_commit": "4763567bdadf5a192b73f195e5a5d66185300de0",
+          "profile_id": "public-synthetic-cpu"
+        },
+        "task": {
+          "id": "text-repair-v0",
+          "package_digest": "sha256:4815e0dfc92799f2691f0100cf5ed7337f7c81e40c3c417df55c79541dcc3431",
+          "source_commit": "4763567bdadf5a192b73f195e5a5d66185300de0",
+          "task_class": "software.bounded-repair"
+        }
+      },
+      "source_sha256": "a5e9fede59497a3ef9bbac06bf89f7c2a5fe54125d161ac65371b6e51868dc8e",
+      "synthetic_candidate_sleep_seconds": 2
+    },
+    {
+      "aggregate_budget_seconds": 5,
+      "candidate": "C",
+      "development_status": "UNKNOWN",
+      "elapsed_seconds": 1.1343235740005184,
+      "original_task_limit_seconds": 1,
+      "profile_status": "ERROR",
+      "raw_receipt": {
+        "candidate": {
+          "build": {
+            "default_features": false,
+            "features": [],
+            "kind": "contract-fixture",
+            "profile": "fixture",
+            "source_revision": "contract",
+            "toolchain": "python"
+          },
+          "configuration_digest": "sha256:58302d2950e993c9c13e1690d7c8df8e1769f83da49a47e995205a4378f972c4",
+          "harness": {
+            "name": "contract-test",
+            "version": "1"
+          },
+          "model": {
+            "id": "none",
+            "provider": "none"
+          },
+          "toolset": [
+            "filesystem"
+          ]
+        },
+        "evidence_digest": "sha256:0a309e1e1dfaa5b45c7a252f60164461287867ee793fd4e5b07487f10575fc48",
+        "observation": {
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "candidate_exit_code": 124,
+          "cost": null,
+          "engine_error_types": [],
+          "failure_class": "timeout",
+          "failure_signals": [
+            "timeout",
+            "state-unchanged"
+          ],
+          "human_interventions": 0,
+          "input_tokens": null,
+          "mobile_action_count": 0,
+          "mobile_actions": [],
+          "output_tokens": null,
+          "state_changed": false,
+          "success": false,
+          "termination_class": "timeout-censored",
+          "timed_out": true,
+          "tool_calls": null,
+          "verifier_exit_code": 1,
+          "wall_seconds": 1.085714,
+          "workload": {
+            "model_calls_started": 0,
+            "model_rounds": 0
+          }
+        },
+        "resources": {
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_quota_cores": null,
+          "cpuset_cpus_effective": null,
+          "logical_cpus_visible": 9,
+          "memory_total_bytes": 10451402752
+        },
+        "run_id": "20261206T043211Z-57d52795",
+        "schema_version": 1,
+        "substrate": {
+          "profile_commit": "4763567bdadf5a192b73f195e5a5d66185300de0",
+          "profile_id": "public-synthetic-cpu"
+        },
+        "task": {
+          "id": "text-repair-v0",
+          "package_digest": "sha256:4815e0dfc92799f2691f0100cf5ed7337f7c81e40c3c417df55c79541dcc3431",
+          "source_commit": "4763567bdadf5a192b73f195e5a5d66185300de0",
+          "task_class": "software.bounded-repair"
+        }
+      },
+      "source_sha256": "c10354e19302e0391318e78b423cf0cb4d6d1a786a117c5111549c85896fd83b",
+      "synthetic_candidate_sleep_seconds": 2
+    }
+  ],
+  "schema": "local-pro-r0-task-cap-replay-v1",
+  "scope": "actual canonical runner with public synthetic candidate; not model inference"
+}

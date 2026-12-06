@@ -267,6 +267,9 @@ class CanonicalExecutor:
         self.task_dir = Path(request["task_dir"]).resolve(strict=True)
         self.metadata = Path(request["candidate_metadata"]).resolve(strict=True)
         self.original_task = _read_json(self.task_dir / "task.json")
+        self.original_wall_seconds = self.original_task.get("limits", {}).get("wall_seconds")
+        if type(self.original_wall_seconds) is not int or self.original_wall_seconds <= 0:
+            raise ValueError("original task wall_seconds must be a positive integer")
         self.original_digest = _tree_digest(self.task_dir)
         self.runner_digest = digest(self.runner.read_bytes())
         self.metadata_digest = digest(self.metadata.read_bytes())
@@ -305,7 +308,7 @@ class CanonicalExecutor:
         command = self.request["candidate_command"] if index == 0 else self.request.get("repair_command", self.request["candidate_command"])
         remaining = available_seconds - (self.clock() - started)
         # Leave room for canonical candidate cleanup and development verification.
-        candidate_seconds = math.floor(remaining - 1.0)
+        candidate_seconds = min(self.original_wall_seconds, math.floor(remaining - 1.0))
         if candidate_seconds < 1:
             return {"transport_status": "BUDGET_EXHAUSTED", "cleanup": "NOT_STARTED"}
         receipt_path, snapshot_dir = attempt_dir / "receipt.json", attempt_dir / "snapshot"
