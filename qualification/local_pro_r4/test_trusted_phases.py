@@ -46,7 +46,8 @@ class PhaseTests(unittest.TestCase):
         os.environ.clear();os.environ.update(self.old)
         self.tmp.cleanup()
     def mint(self,conflict=False):
-        return phases.mint(self.args,key_module=self.provider,read_module=FakeReader(conflict))
+        return phases.mint(self.args,key_module=self.provider,read_module=FakeReader(conflict),
+                           quota_release=lambda _:True)  # synthetic only, never production
     def actor(self,valid=True,invoke_error=False):
         os.environ.pop("OPENROUTER_MANAGEMENT_KEY",None)
         def run(cmd,root,env):
@@ -96,6 +97,14 @@ class PhaseTests(unittest.TestCase):
         with self.assertRaises(phases.Boundary):self.mint()
         self.assertEqual(self.provider.created,1)
         self.cleanup()
+    def test_live_key_mint_requires_external_shared_quota_release_first(self):
+        with self.assertRaises(phases.Boundary) as e:
+            phases.mint(self.args,key_module=self.provider,read_module=FakeReader())
+        self.assertIn("AD20_SHARED_QUOTA_LEASE_REQUIRED_BEFORE_KEY_MINT",str(e.exception))
+        self.assertEqual(self.provider.created,0)
+        self.assertFalse((self.args.temporary/"r4-child-state-private.json").exists())
+        self.assertFalse((self.args.temporary/"r4-inference-private.key").exists())
+
     def test_conflict_preflight_never_mints(self):
         with self.assertRaises(phases.Boundary):self.mint(conflict=True)
         self.assertEqual(self.provider.created,0)

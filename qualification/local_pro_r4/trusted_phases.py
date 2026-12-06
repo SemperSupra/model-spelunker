@@ -33,9 +33,15 @@ def sanitized_write(path:Path,data:dict):
         json.dump(data,file,sort_keys=True,indent=2,ensure_ascii=False)
         file.write("\n")
 
-def mint(args,key_module=None,read_module=None)->dict:
-    """Management-key process: source/preflight/mint, then EXIT."""
+def mint(args,key_module=None,read_module=None,quota_release=None)->dict:
+    """Management-key process: no create before independent quota admission."""
     admitted()
+    # There is no live AD #20 shared-lease / wire-permit issuer on this tool
+    # surface. A synthetic callback exists ONLY for offline fault-injection
+    # tests; production main() cannot supply one. Until an actual authenticated
+    # owner adapter is qualified, every live mint attempt must HOLD here.
+    if quota_release is None or quota_release(args.run_id) is not True:
+        raise Boundary("AD20_SHARED_QUOTA_LEASE_REQUIRED_BEFORE_KEY_MINT")
     manager=os.environ.get(MGMT,"")
     if not manager:raise Boundary("MANAGEMENT_KEY_MISSING")
     _admit_sources(args.subject,args.canonical,args.donor,args.preflight,args.expected_subject_sha)
