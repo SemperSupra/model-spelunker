@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         task: [text-repair-v0, boundary-bugfix-v0, repository-reconciliation-v0]
-        block: [1]
+        block: [2]
     env:
       LOCAL_PRO_R2_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONDONTWRITEBYTECODE: '1'
