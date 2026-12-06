@@ -9,12 +9,12 @@ import argparse, hashlib, json, os, socket, subprocess, threading, time, urllib.
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-CORE="R5 synthetic controlling instruction: retain source provenance."
+CORE="Public synthetic arithmetic test: answer with only the final numeral, no prose."
 ALIAS="fixture"
 MODEL_SHA="6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653"
-CASES=(("en","Provide a short answer about a synthetic tokenization experiment."),
-       ("de","Dies ist ein künstlicher Test. Bitte antworte kurz auf Deutsch."),
-       ("th","นี่คือการทดสอบสังเคราะห์ โปรดตอบสั้น ๆ"))
+CASES=(("en","What is two plus two? Return only the numeral."),
+       ("de","Was ist zwei plus zwei? Antworte nur mit der Zahl."),
+       ("th","สองบวกสองเท่ากับเท่าไร? ตอบเป็นตัวเลขเท่านั้น"))
 def sha(raw:bytes)->str:return hashlib.sha256(raw).hexdigest()
 def api(port:int,path:str,payload=None,timeout=22):
     data=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode() if payload is not None else None
@@ -122,14 +122,28 @@ def main():
                         evidence["denied"].append({"reason":"native-count-error","status":503,"error":type(e).__name__})
                         self.respond(503,"unknown token count");return
                     request_max=obj.get("max_tokens") or obj.get("max_completion_tokens") or 16
-                    if type(request_max)!=int or request_max<1 or count+request_max+64>cap:
+                    # Native engine/template token count is authoritative for
+                    # this exact tiny model. A 64-token reconciliation reserve
+                    # and the reported n_ctx bound every admitted generation.
+                    room=cap-count-64
+                    if type(request_max)!=int or request_max<1 or room<8 or request_max>room:
                         evidence["denied"].append({"reason":"native-over-cap","status":413,"tokens":count})
                         self.respond(413,"native context budget exceeded");return
+                    effective=dict(obj)
+                    budget_key=None
+                    if request_max==1 and obj.get("max_completion_tokens")==1:
+                        # Correct the source-confirmed Pi fixed 4096-token
+                        # reserve bug in this PUBLIC EXPERIMENT only. Do not
+                        # overstate the model's real context window.
+                        budget_key="max_completion_tokens"
+                        effective[budget_key]=min(64,room)
+                    if budget_key is not None and effective[budget_key]<8:
+                        self.respond(413,"no safe answer headroom");return
                     if not lock.acquire(blocking=False):
                         evidence["denied"].append({"reason":"busy","status":429})
                         self.respond(429,"busy");return
                     try:
-                        status,backend_data,kind=api(model_port,"/v1/chat/completions",obj,timeout=40)
+                        status,backend_data,kind=api(model_port,"/v1/chat/completions",effective,timeout=40)
                         if status!=200:raise RuntimeError("model backend rejected Pi request")
                         # Follow-up same-message control is separate inference:
                         # its native usage can be compared, not misattributed to
@@ -141,6 +155,12 @@ def main():
                         answers=usage_json.get("choices",[]) if isinstance(usage_json,dict) else []
                         follow_content=(answers[0].get("message",{}) or {}).get("content") if answers else None
                         evidence["received"].append({"raw_sha256":sha(raw),"bytes":len(raw),"native_count":count,
+                                     "original_max_completion_tokens":obj.get("max_completion_tokens"),
+                                     "forwarded_max_completion_tokens":effective.get("max_completion_tokens"),
+                                     "budget_adaptation_field":budget_key,
+                                     "native_room_after_reserve":room,
+                                     "forwarded_sha256":sha(json.dumps(effective,sort_keys=True,ensure_ascii=False).encode()),
+                                     "original_messages_equal_forwarded":effective.get("messages")==msgs,
                                      "backend_stream_delta_chars":len(streamed),
                                      "backend_stream_delta_sha256":sha(streamed.encode()),
                                      "same_messages_followup_content_chars":len(follow_content) if isinstance(follow_content,str) else None,
@@ -180,6 +200,7 @@ def main():
                          "output_sha256":sha(result.stdout.encode()),
                          "stdout_chars":len(result.stdout),"stderr_chars":len(result.stderr),
                          "stdout_sample":result.stdout[:120],
+                         "independent_arithmetic_oracle":result.stdout.strip()=="4",
                          "stderr_tail":result.stderr[-500:]})
                     if result.returncode!=0 or len(evidence["received"])!=before+1:
                         raise RuntimeError(f"real Pi/model integration failed for {lang}")
@@ -220,12 +241,20 @@ def main():
             if len(evidence["received"])!=before:raise AssertionError("negative controls reached model")
             if len(evidence["received"])!=3 or any(r["same_messages_usage_diff"]!=0 for r in evidence["received"]):
                 raise AssertionError("real native count != same-message model prompt usage")
+            if any(r["original_max_completion_tokens"]!=1 or
+                   r["forwarded_max_completion_tokens"]!=64 or
+                   r["budget_adaptation_field"]!="max_completion_tokens" or
+                   r["native_room_after_reserve"]<64 or
+                   r["original_messages_equal_forwarded"] is not True
+                   for r in evidence["received"]):
+                raise AssertionError("native count-bound intervention drifted from exact one-field trial")
             evidence["transport_passed"]=True
             evidence["backend_text_present"]=all(r["backend_stream_delta_chars"]>0 for r in evidence["received"])
             evidence["client_answer_present"]=all(c["stdout_chars"]>0 for c in evidence["cases"])
+            evidence["task_answer_oracle_passed"]=all(c.get("independent_arithmetic_oracle") is True for c in evidence["cases"])
             evidence["direct_client_answer_present"]=all(c.get("direct_stdout_chars",0)>0 for c in evidence["cases"])
             evidence["direct_comparison_complete"]=all(c.get("direct_exit")==0 for c in evidence["cases"])
-            evidence["passed"]=evidence["transport_passed"] and evidence["backend_text_present"] and evidence["client_answer_present"] and evidence["direct_comparison_complete"]
+            evidence["passed"]=evidence["transport_passed"] and evidence["backend_text_present"] and evidence["client_answer_present"] and evidence["direct_comparison_complete"] and evidence["task_answer_oracle_passed"]
             if not evidence["passed"]:
                 raise RuntimeError("OUTPUT_ORACLE_HOLD: transport success without verified model text and client output")
         except Exception as e:
