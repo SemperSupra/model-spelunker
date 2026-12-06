@@ -27,6 +27,7 @@ jobs:
       - name: Execute original receipt and task behavioral regressions
         run: |
           set -euo pipefail
+          export PYTHONPATH="$PWD:$PWD/qualification"
           python3 qualification/test_run_task_validator_error.py
           python3 qualification/test_run_task_output_snapshot.py
           python3 qualification/test_run_task_failure_attribution.py
