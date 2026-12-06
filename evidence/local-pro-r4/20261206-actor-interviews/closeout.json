@@ -1,0 +1,127 @@
+{
+  "schema": "local-pro-r4-task-actor-interview-source-qualification-v1",
+  "disposition": "TASK_ACTOR_CONTRACT_PUBLIC_CLOUD_PASS__HOSTED_MODEL_INTERVIEWS_NOT_RUN",
+  "source_commit": "3cda484318b151ea4772f52b1f7bba120c963a39",
+  "prior_source_with_defects": "0992d6806af7dd9b031103f6fd47855b18a7295f",
+  "pull_request": 478,
+  "public_run": 47617904297,
+  "jobs": [
+    {
+      "id": 145982144013,
+      "name": "offline-source",
+      "status": "SUCCESS",
+      "tests": {
+        "source_and_catalog": 10,
+        "native_transport_with_dummy_key": 3,
+        "receipt_verdict": 7,
+        "actor_interview": 7,
+        "total": 27,
+        "real_fixture_task_materializations": 2
+      }
+    },
+    {
+      "id": 145982143816,
+      "name": "anonymous-catalog",
+      "status": "SUCCESS"
+    }
+  ],
+  "configured_actor_templates": 4,
+  "task_bound_actor_bindings": 8,
+  "factorial": {
+    "model_ids": [
+      "recursive/flint-v1.1:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ],
+    "task_ids": [
+      "boundary-bugfix-v0",
+      "repository-reconciliation-v0"
+    ],
+    "preparation": [
+      "none",
+      "source-index"
+    ],
+    "planned_interview_cells": 8
+  },
+  "artifact_inventory": [
+    {
+      "id": 15973784666,
+      "name": "r4-public-actor-task-interview-plan",
+      "sha256": "b636ae27226ba4d92eb5d247608eed5c7979e1672b5e99e3ad907a0313740421",
+      "bytes": 2307,
+      "manifest_file": "actor-interview-plan.json",
+      "manifest_sha_type": "ZIP"
+    },
+    {
+      "id": 15974560717,
+      "name": "r4-public-free-model-catalog",
+      "sha256": "08248675f8a9e5a41b18ec759cc2f02a2d8ac57704f401873ab8bed2a65d6063",
+      "bytes": 525,
+      "manifest_file": "public-catalog.json",
+      "manifest_sha_type": "ZIP"
+    }
+  ],
+  "archive_verification": {
+    "provider_digests_match": true,
+    "zip_crc_passed": true,
+    "unique_template_digests": 4,
+    "unique_task_bound_digests": 8,
+    "all_state": "PLANNED_NOT_EXECUTED",
+    "archives_downloaded": true,
+    "review": "Independent Python stdlib ZIP/sha256/JSON readback in active runtime"
+  },
+  "fixed_review_defects": [
+    {
+      "path": "qualification/local_pro_r4/live_screen.py",
+      "old": "candidate.model.treatment_kind=pinned-free-model",
+      "new": "model",
+      "why": "canonical receipt schema accepts model or router only"
+    },
+    {
+      "path": "qualification/local_pro_r4/live_screen.py",
+      "old": "substrate.profile_commit=R4_TRUSTED_MAIN_WORKFLOW",
+      "new": "actual trusted repo git SHA",
+      "why": "canonical substrate profile commit requires 40-character Git SHA"
+    }
+  ],
+  "qualifications": [
+    "Each actor template includes exact model ID, harness version/artifact, agent adapter source, runtime route, venue, preparation and budgets.",
+    "Each task embodiment adds original task source and digest, task-specific tool authority, allowed write paths, and external verifier.",
+    "Native screening classifier refuses task/model/harness/write-authority/substrate/config drift, contradictory success, positive cost, and rate-limit masquerading as semantic failure.",
+    "Single task-pass is screen evidence, not universal actor/model/harness competence; unobserved effective provider/model remains separate.",
+    "Source tests employ fake native child and public fixtures; zero actual OpenRouter completions in this batch."
+  ],
+  "open_gate": {
+    "status": "TRUSTED_MAIN_REVIEW_REQUIRED",
+    "scope": "Existing hosted-qualification OpenRouter key, source review, authorized promotion, actual trusted-main workflow_dispatch",
+    "model_inference_calls": 0,
+    "critical_rule": "never copy key to PR runner or use paid/BYOK fallback"
+  },
+  "next_work": [
+    {
+      "lane": "whole actor on exact task",
+      "action": "per-cell native task evaluation with verified external oracle, full lifecycle resource accounting and rate-limit censoring"
+    },
+    {
+      "lane": "model isolation",
+      "action": "same harness/tool/venue/task/preparation; exact free model differs"
+    },
+    {
+      "lane": "preparation isolation",
+      "action": "same model/harness/tool/venue/task; source-index OFF/ON"
+    },
+    {
+      "lane": "harness isolation",
+      "action": "on a separately qualified provider binding, swap OpenWorker with an admitted Pi/Goose embodiment; do not infer harness effect from model change"
+    },
+    {
+      "lane": "runtime portability",
+      "action": "separate free GHA vs sovereign workcell experiment only after current local admission, without confounding model or task"
+    }
+  ],
+  "limits": [
+    "No actual hosted OpenRouter model completion; status is source/admission protocol, not actor qualification.",
+    "Zero-price catalog visibility does not prove a stable provider backend or account quota headroom.",
+    "Workflows' companion harness artifact portability may still be nonterminal; primary source jobs pass independently.",
+    "Original ZIPs retained by GitHub temporarily; this durable index retains checksum and provider IDs, not ZIP bytes."
+  ]
+}
