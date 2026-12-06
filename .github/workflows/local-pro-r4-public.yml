@@ -25,6 +25,8 @@ jobs:
         run: python3 qualification/local_pro_r4/test_trusted_static.py
       - name: Verify trusted runner source is syntactically valid
         run: python3 -m py_compile qualification/local_pro_r4/live_screen.py
+      - name: Verify classifier fail-closed controls
+        run: python3 qualification/local_pro_r4/test_live_screen.py -v
   anonymous-catalog:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

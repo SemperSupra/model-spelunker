@@ -147,12 +147,16 @@ def run_arm(root,runtime,model,mode,task_id,case):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--task",choices=TASKS,required=True)
+    parser.add_argument("--canonical",type=Path,required=True)
     parser.add_argument("--native-python",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
+    args.canonical=args.canonical.resolve(strict=True)
+    require(subprocess.check_output(["git","-C",str(args.canonical),"rev-parse","HEAD"],text=True).strip()=="fecb431cd156b7749570f5788ddb4f900137ab42","CANONICAL_SOURCE_NOT_REVIEWED")
     args.output=args.output.absolute();args.output.mkdir(parents=True,exist_ok=False)
     result={"schema":"local-pro-r4-hosted-free-v1","scope":"HOSTED_EXACT_FREE_MODEL_EXPLORATORY",
-       "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+       "source_commit":subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip(),
+       "canonical_source_commit":"fecb431cd156b7749570f5788ddb4f900137ab42",
        "task":args.task,"source_preparation":"source-index-v1","provider_remaining_request_quota":"UNOBSERVED",
        "case_results":[],"started_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
        "accepted_work_gains":"NOT_EVALUATED"}
@@ -167,7 +171,7 @@ def main():
         starts=0
         for i,(model,mode) in enumerate(cells,1):
             if i>1:time.sleep(15)
-            row=run_arm(ROOT,args.native_python,model,mode,args.task,
+            row=run_arm(args.canonical,args.native_python,model,mode,args.task,
                         args.output/("case-"+str(i)))
             result["case_results"].append(row)
             if type(row.get("model_starts")) is int:starts+=row["model_starts"]
