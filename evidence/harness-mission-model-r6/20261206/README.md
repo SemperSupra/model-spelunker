@@ -1,0 +1,5 @@
+# R6 real Qwen-native Pi engineering repair — first model screen
+
+[Draft PR #500](https://github.com/SemperSupra/model-spelunker/pull/500) source pinned at `59dd6e1e6cccc87c429adeef1d0ab57c683ae3f1`, [public run #47627766789](https://github.com/SemperSupra/model-spelunker/actions/runs/47627766789). Four actual model-proposal calls: two original prompts and two deterministic context supplements. The model returned text in all four but **none passed the original one-line patch contract**, so zero accepted engineering repairs and zero Git edits. The independent evidence critic passed its nine corrupted-record controls. This is negative evidence, not proof the model could not solve a related unconstrained task.
+
+This branch stores original runtime observations, independent verdict and raw server log in the compressed original job-log bundle and a machine-readable index. Do not silently promote outputs from a different post-processing intervention as original R6 task completions. No model retry/prompt alteration, production merge, private CI or paid inference occurred.

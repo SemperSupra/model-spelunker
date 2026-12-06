@@ -1,0 +1,41 @@
+{
+  "kind": "mission-model-r6-evidence-index/v1",
+  "date": "2026-12-06",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "source_pr": "https://github.com/SemperSupra/model-spelunker/pull/500",
+  "source_sha": "59dd6e1e6cccc87c429adeef1d0ab57c683ae3f1",
+  "run_url": "https://github.com/SemperSupra/model-spelunker/actions/runs/47627766789",
+  "run_id": 47627766789,
+  "job_id": 146013056356,
+  "result": {
+    "experiment_evidence_complete": true,
+    "actual_model_calls": 4,
+    "accepted_engineering_tasks": 0,
+    "original_accepted": 0,
+    "supplemented_accepted": 0,
+    "independent_mutation_controls_rejected": 9,
+    "provider_identity": "Qwen2.5 0.5B Q4_K_M via native Pi 1.6 and llama.cpp b13024 CPU",
+    "failure_class": "model output format/contract; multi-line code and Markdown rather than exact single-line candidate",
+    "actual_git_changes_applied": 0
+  },
+  "frozen_model": {
+    "gguf_sha256": "6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653",
+    "server_archive_sha256": "a0a13d30a81bd6ed7d801f11567c6768a4b91eed237ea513b6cebabbf3520a46",
+    "pi_version": "1.6.0",
+    "node": "22.23.5"
+  },
+  "bundle": {
+    "path": "r6-model-repair-first-run.tar.gz",
+    "git_blob_sha": "c8f32ca4c7471c7a12785ed05a0a3eb9d7a305ec",
+    "sha256": "04143f99cb1f10140f66923890c0a97ef20ff90894196a99c5032af968a4110d",
+    "bytes": 4682,
+    "files": 3
+  },
+  "limitations": [
+    "The original four model task outputs were not accepted; do not reclassify later normalizer analysis as these tasks' original acceptance.",
+    "One small 0.5B public model and four cells: no statistical generalization to stronger admitted actor configurations.",
+    "Strict output format was preregistered. Multiline response can be independently evaluated as an alternative research intervention, not as evidence the original task contract passed.",
+    "No paid model or private files. Not a production actor, credential, host, or unconditional prompt rewrite."
+  ],
+  "custody": "Raw original job log compressed base64 bundle copied to its own evidence-only branch; independent readback pending."
+}
