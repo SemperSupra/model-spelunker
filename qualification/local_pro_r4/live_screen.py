@@ -26,19 +26,21 @@ def get_json(url,key=None):
     if key:headers["Authorization"]="Bearer "+key
     req=urllib.request.Request(url,headers=headers)
     with urllib.request.urlopen(req,timeout=22) as response:return json.load(response)
-def admit(key):
+def admit(key,selected_model):
     require(bool(key),"TRUSTED_KEY_NOT_PRESENT")
     # /key confirms authenticated key without exposing account label/usage.
     key_result=get_json("https://openrouter.ai/api/v1/key",key)
     require(isinstance(key_result.get("data"),dict),"KEY_ADMISSION_UNOBSERVED")
+    require(key_result["data"].get("is_management_key") is False,"MANAGEMENT_KEY_CANNOT_INFER")
+    require(key_result["data"].get("is_provisioning_key") is not True,"PROVISIONING_KEY_NOT_ADMITTED")
     catalog=get_json("https://openrouter.ai/api/v1/models")
-    accepted=[select_model(catalog,model) for model in COHORT]
-    verify_budget(16,None) # provider has no authoritative request-remaining value
+    accepted=[select_model(catalog,selected_model)]
+    verify_budget(8,None) # provider has no authoritative request-remaining value
     return {"models":accepted,"key_authenticated":True,
        "key_is_free_tier":key_result["data"].get("is_free_tier"),
        "remaining_free_requests":"UNOBSERVED",
        "rate_limit_policy":"<=20 free requests/min, <=50/day if no purchased credit; shared account, failures count",
-       "logical_attempt_budget":16,"quota_reserve_intent":10,
+       "logical_attempt_budget":8,"quota_reserve_intent":10,
        "limitation":"No account-level remaining-free-request counter exposed by this API; stop on first 429."}
 def verdict(receipt,model):
     obs=receipt.get("observation") or {}
@@ -134,7 +136,7 @@ def run_arm(root,runtime,model,mode,task_id,case):
         raw=read_json(path)
         outcome=verdict(raw,model)
         actor_result=screen_receipt(actor,raw)
-        if actor_result["state"]=="EVIDENCE_HOLD" and outcome=="TASK_ACCEPTED":
+        if actor_result["state"]!="TASK_PASS_SCREEN" and outcome=="TASK_ACCEPTED":
             outcome="ACTOR_EVIDENCE_HOLD"
         obs=raw.get("observation") or {}
         metrics=obs.get("workload") or {}
@@ -159,6 +161,7 @@ def run_arm(root,runtime,model,mode,task_id,case):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--task",choices=TASKS,required=True)
+    parser.add_argument("--model",choices=COHORT,required=True)
     parser.add_argument("--canonical",type=Path,required=True)
     parser.add_argument("--native-python",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
@@ -174,27 +177,30 @@ def main():
        "accepted_work_gains":"NOT_EVALUATED"}
     key=os.environ.get("OPENROUTER_API_KEY","")
     try:
-        admission=admit(key)
+        admission=admit(key,args.model)
         save(args.output/"admission.json",admission)
-        # ABBA order avoids treating the first model as the "fastest" simply
-        # because it was run before provider queues or cache warmed.
-        cells=[(COHORT[0],"none"),(COHORT[1],"source-index"),
-               (COHORT[1],"none"),(COHORT[0],"source-index")]
+        # First live rep: hold exact model/harness/authority constant; one
+        # source-index factor only. Cross-model interview is a separate rep.
+        cells=[(args.model,"none"),(args.model,"source-index")]
         starts=0
         for i,(model,mode) in enumerate(cells,1):
             if i>1:time.sleep(15)
             row=run_arm(args.canonical,args.native_python,model,mode,args.task,
                         args.output/("case-"+str(i)))
             result["case_results"].append(row)
-            if type(row.get("model_starts")) is int:starts+=row["model_starts"]
-            else:result["unobserved_model_calls"]=True
-            if starts>16:raise Hold("LOGICAL_MODEL_CALLS_EXCEEDED")
+            if type(row.get("model_starts")) is int:
+                starts+=row["model_starts"]
+            else:
+                result["unobserved_model_calls"]=True
+                result["abort_after"]="UNOBSERVED_CALL_COUNT"
+                break
+            if starts>8:raise Hold("LOGICAL_MODEL_CALLS_EXCEEDED")
             if row["status"] in ("PROVIDER_RATE_LIMIT_CENSORED","BILLING_POLICY_VIOLATION",
                                  "PROVIDER_MODEL_DRIFT_CENSORED"):
                 result["abort_after"]=row["status"]
                 break
         result["observed_model_call_starts"]=starts
-        result["status"]="SCREEN_COMPLETE" if len(result["case_results"])==4 else "SCREEN_CENSORED"
+        result["status"]="SCREEN_COMPLETE" if len(result["case_results"])==2 else "SCREEN_CENSORED"
     except Hold as exc:
         result["status"]="ADMISSION_OR_EXECUTION_HOLD"
         result["hold_reason"]=str(exc)
