@@ -1,0 +1,66 @@
+{
+  "schema": "harness-r7r2-frozen-model-output-diagnostic/v1",
+  "date": "2026-12-06",
+  "original_run": 47652762722,
+  "original_actual_model_calls": 4,
+  "new_model_calls": 0,
+  "diagnostic_source_pr": "https://github.com/SemperSupra/model-spelunker/pull/504",
+  "diagnostic_source_sha": "250298e93a3fa2a54b0113b6d3f54ca9164be53e",
+  "diagnostic_run": 47653718900,
+  "diagnostic_job_id": 146095265344,
+  "conclusion": "success",
+  "observations": [
+    {
+      "case": "rep0-median_three",
+      "model_stdout": "return ordered[1]\n",
+      "finish": "stop",
+      "original_strict": "CANDIDATE",
+      "normalizer": "CANDIDATE",
+      "independent_task": "PASS"
+    },
+    {
+      "case": "rep0-positive_triples",
+      "model_stdout": "for start in range(len(values) - 2)\n",
+      "finish": "stop",
+      "original_strict": "HOLD",
+      "normalizer": "HOLD",
+      "reason": "SOURCE_SYNTAX",
+      "independent_task": "FAIL"
+    },
+    {
+      "case": "rep1-positive_triples",
+      "model_stdout": "for start in range(len(values) - 2)\n",
+      "finish": "stop",
+      "original_strict": "HOLD",
+      "normalizer": "HOLD",
+      "reason": "SOURCE_SYNTAX",
+      "independent_task": "FAIL"
+    },
+    {
+      "case": "rep1-median_three",
+      "model_stdout": "return ordered[1]\n",
+      "finish": "stop",
+      "original_strict": "CANDIDATE",
+      "normalizer": "CANDIDATE",
+      "independent_task": "PASS"
+    }
+  ],
+  "qualifications": [
+    "Original per-task 2/4 strict and 2/4 normalized unchanged.",
+    "Both failed sliding responses had plausible loop-bound correction but omitted exactly trailing Python colon; no missing exit/transport/truncated model finish.",
+    "Diagnostic does NOT retroactively accept invalid code or permit arbitrary code rewriting.",
+    "Compiler/punctuation case now handled as separate R7D posthoc experiment PR505, without new model calls."
+  ],
+  "original_log_bundle": {
+    "path": "r7r2-failed-task-diagnostic.tar.gz",
+    "git_blob": "a141fe7a1af3ff386919a8bb804b03415606051f",
+    "sha256": "b14af9d7e12db5f7857f66ee35e9ef1a7a0d01be3af507675221fa20b480b58b",
+    "bytes": 1295,
+    "files": 1
+  },
+  "companion_runs": [
+    47653718889,
+    47653718892,
+    47653718884
+  ]
+}
