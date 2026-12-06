@@ -32,8 +32,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/r3-evidence"
           git -C upstream rev-parse HEAD | tee "$RUNNER_TEMP/r3-evidence/upstream-head.txt"
           test "$(git -C upstream rev-parse HEAD)" = '6ba7258036089b82e62370b62534cad3069f8ad2'
-          gofmt -d qualification/swap_admission_r3/native_lifetime_test.go | tee "$RUNNER_TEMP/r3-evidence/gofmt-diff.txt"
           cp qualification/swap_admission_r3/native_lifetime_test.go upstream/internal/server/rep_lifetime_r3_test.go
+          sha256sum qualification/swap_admission_r3/native_lifetime_test.go | tee "$RUNNER_TEMP/r3-evidence/source-bytes.txt"
+          gofmt -w upstream/internal/server/rep_lifetime_r3_test.go
+          sha256sum upstream/internal/server/rep_lifetime_r3_test.go | tee "$RUNNER_TEMP/r3-evidence/formatted-byte-identity.txt"
           go version
       - name: Three race-checked native middleware versus backend lifetime contrasts
         shell: bash
