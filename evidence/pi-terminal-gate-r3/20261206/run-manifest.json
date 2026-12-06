@@ -1,0 +1,70 @@
+{
+  "schema": "harness-intervention-terminal-gate-r3-evidence/v1",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "draft_pr": "https://github.com/SemperSupra/model-spelunker/pull/486",
+  "date": "2026-12-06",
+  "source_base": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "qualified_candidate": "5b5fa667c8d336c832efbee080ded40f96dfb389",
+  "actor": {
+    "npm": "@earendil-works/pi-coding-agent",
+    "version": "1.6.0",
+    "node": "22.23.5",
+    "lock_sha256": "6e411e9cca7921cc4881e20dac88742624808af4725ebd59061dc2d6c4672d6b",
+    "npm_integrity": "sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=="
+  },
+  "runs": [
+    {
+      "iteration": "r3_initial",
+      "head": "2b7424f78c5521555bbff3b62c42455e9a4a9f1a",
+      "run_id": 47618269078,
+      "job_id": 145983278942,
+      "conclusion": "failure",
+      "native_cases": 18,
+      "gate_requests": 18,
+      "permitted_native": 4,
+      "denied_native": 14,
+      "verifier_errors": [
+        "rep0-late: late mutation not observed on effective wire",
+        "rep1-late: late mutation not observed on effective wire"
+      ],
+      "correct_native_observation": "Both input handlers ran, but observed effective request stayed the original; no late rewrite established.",
+      "raw_bundle": {
+        "path": "r3-failed.tar.gz",
+        "git_blob": "745ddecbc2c8391757ce7343bdbb91ce92ec7206",
+        "bytes": 4243,
+        "source_log_sha256": "cd501819c35e6fa04dc1c32a175ee469f9dd32abe8bbb53e28f501dde8b6723f"
+      }
+    },
+    {
+      "iteration": "r4_corrected",
+      "head": "5b5fa667c8d336c832efbee080ded40f96dfb389",
+      "run_id": 47618426543,
+      "job_id": 145983760926,
+      "conclusion": "success",
+      "native_cases": 18,
+      "gate_requests": 18,
+      "permitted_native": 4,
+      "denied_native": 14,
+      "controls": 6,
+      "one_shot_replay_denials": 2,
+      "malformed_receipt_mutations_rejected": 9,
+      "source_hashes": {
+        "driver": "7b720758d8ddf4b5a6c4ef8b351b776d09391257ca86a333249ac058e2c732be",
+        "verifier": "b6ec326727329bdf9e7da7dc765d54f3f441e73a932ac28a44ecd95f8e72d2c6"
+      },
+      "raw_bundle": {
+        "path": "r4-passed.tar.gz",
+        "git_blob": "d16ae0e1baeab92527ae25112b5766508d56194e",
+        "bytes": 4361,
+        "source_log_sha256": "6c047cb8180fe494b64061ce5d53c50d03673c10570dcd93d1c31ec4667dc722"
+      }
+    }
+  ],
+  "limitations": [
+    "Native provider-facing synthetic proxy, not authenticated production security boundary",
+    "One-use permit file is same-host experimental fixture; not atomic downstream effect",
+    "No real inference, model goodput, safety/refusal quality or actor admission",
+    "R4 native late handler observed but did not change outbound user text; denial is due mismatched experimental permit, not a proven late mutation",
+    "Source-log SHA256 must be independently read back before strong custody claim"
+  ]
+}
