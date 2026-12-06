@@ -6,6 +6,7 @@ This is observational research, not a production proxy or real-work oracle.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -67,7 +68,7 @@ def parse_sse(raw: bytes):
                         "object": event.get("object"), "model": event.get("model"),
                         "has_usage": "usage" in event})
     answer = "".join(parts)
-    return {"raw_sha256": sha(raw), "bytes": len(raw), "event_count": len(records),
+    return {"raw_sha256": sha(raw), "bytes": len(raw), "raw_sse_b64": base64.b64encode(raw).decode("ascii"), "event_count": len(records),
             "events": records[:160], "generated_text": answer, "generated_chars": len(answer),
             "non_whitespace_chars": len(answer.strip()),
             "finish_reasons": [f for r in records for f in r.get("finish", [])],
