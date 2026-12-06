@@ -1,0 +1,57 @@
+{
+  "kind": "mission-model-r6b-retrospective-evidence/v1",
+  "date": "2026-12-06",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "study_pr": "https://github.com/SemperSupra/model-spelunker/pull/502",
+  "source_sha": "ce21f2ebfc97cea7bcba561b76da3fd109513868",
+  "run_url": "https://github.com/SemperSupra/model-spelunker/actions/runs/47628082965",
+  "run_id": 47628082965,
+  "job_id": 146014050964,
+  "frozen_original": {
+    "run_id": 47627766789,
+    "source_sha": "59dd6e1e6cccc87c429adeef1d0ab57c683ae3f1",
+    "model_calls": 4,
+    "original_accepted": 0,
+    "archive_sha256": "04143f99cb1f10140f66923890c0a97ef20ff90894196a99c5032af968a4110d"
+  },
+  "result": {
+    "retrospective_new_model_calls": 0,
+    "source_controls_passed": 16,
+    "model_responses_replayed": 4,
+    "normalized_candidates": 1,
+    "held_or_rejected_outputs": 3,
+    "retrospective_accepted": 1,
+    "original_r6_accepted_still": 0,
+    "evidence_mutations_rejected": 9,
+    "accepted_case": "even_count:supplemented",
+    "classification": "POSTHOC_DEVELOPMENT_ONLY_NOT_HELDOUT"
+  },
+  "held_cases": [
+    {
+      "case": "positive_sum:original",
+      "reason": "MULTI_EDIT_OR_UNCHANGED"
+    },
+    {
+      "case": "positive_sum:supplemented",
+      "reason": "MULTI_EDIT_OR_UNCHANGED"
+    },
+    {
+      "case": "even_count:original",
+      "reason": "FULL_FUNCTION_SHAPE"
+    }
+  ],
+  "bundle": {
+    "path": "r6b-retrospective.tar.gz",
+    "blob": "f17f4d500b027c0ae17f165dbbb7c7af1fdc5384",
+    "sha256": "8289d5448d3706d831a06b737c0016531168a075f22add1004e59baf68b49473",
+    "bytes": 1855,
+    "files": 2
+  },
+  "limitations": [
+    "Posthoc design after observing output forms, no prospective heldout validation or goodput superiority.",
+    "One accepted replay is not new executed original R6 task; original baseline stays 0/4.",
+    "No new actual model calls, no operational actor or sovereign model qualification.",
+    "All effects are disposable public Git worktrees; no security/production authority.",
+    "No automatic adoption or merge from this candidate."
+  ]
+}

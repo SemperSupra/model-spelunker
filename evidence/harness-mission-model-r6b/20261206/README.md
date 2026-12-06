@@ -1,0 +1,5 @@
+# R6B offline post-processing outcome — development only
+
+[Draft PR #502](https://github.com/SemperSupra/model-spelunker/pull/502), source `ce21f2ebfc97cea7bcba561b76da3fd109513868`, [public cloud run #47628082965](https://github.com/SemperSupra/model-spelunker/actions/runs/47628082965). This branch retains original compressed retrospective execution and independent judge receipts. The frozen original R6 result is still **0/4 accepted** from four real model responses. Without making a new model call, the independent offline replay judged one *new post-processing* result acceptable under an exact single-line-diff rule: `even_count:supplemented`. The other three responses remained HOLD. Sixteen authored structural controls and nine independently rejected altered records passed.
+
+This is expressly posthoc development research. Do not treat 1/4 retrospectively normalized as the original R6 acceptance, as heldout generalization, or as proof of deployment or performance lift. Any actual adoption requires independently preregistered new task families and model/actor qualification.
