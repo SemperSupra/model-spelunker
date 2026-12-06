@@ -21,10 +21,41 @@ def unique(pairs):
 def nonfinite(value):
     raise ValueError("nonfinite numeric literal")
 
+MAX_DEPTH = 16
+
+def enforce_depth(raw):
+    # Scan only JSON structural characters, not braces or escapes inside strings.
+    depth=0
+    quoted=False
+    escaped=False
+    for byte in raw:
+        if quoted:
+            if escaped:
+                escaped=False
+            elif byte==92:
+                escaped=True
+            elif byte==34:
+                quoted=False
+        elif byte==34:
+            quoted=True
+        elif byte in (91,123):
+            depth+=1
+            if depth>MAX_DEPTH:
+                raise ValueError("nesting limit")
+        elif byte in (93,125):
+            depth-=1
+            if depth<0:
+                raise ValueError("unbalanced delimiters")
+
+def reject_float(value):
+    # This fixture protocol has no floating-point fields.
+    raise ValueError("floating point not supported")
+
 def decode(raw):
     if type(raw) is not bytes or len(raw) > MAX_WIRE:
         raise ValueError("wire limit")
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=nonfinite)
+    enforce_depth(raw)
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=nonfinite, parse_float=reject_float)
 
 def shape(x, keys):
     return type(x) is dict and set(x) == set(keys.split())
@@ -142,6 +173,8 @@ def screen_strict():
         ("duplicate_json",b'{"epoch":0,"epoch":1}'),
         ("nested_duplicate",b'{"a":{"b":1,"b":2}}'),
         ("nonfinite",b'{"budget":NaN}'),
+        ("numeric_overflow",b'{"budget":1e999}'),
+        ("just_over_depth",b"["*17+b"]"*17),
         ("invalid_utf8",b"\xff"),
         ("over_limit",b" "*65537),
         ("deep_nesting",b"["*3000+b"]"*3000)
@@ -154,6 +187,11 @@ def screen_strict():
             actual="REJECTED"
         add("parse_"+name,"REJECTED",actual)
         add("wire_"+name,"UNKNOWN",prepare_wire(raw,encoded(o))["state"])
+    # Positive controls: structural bytes within quoted strings are not nesting,
+    # including escaped quotes and a literal backslash.
+    tricky={"x":"["*40+'"'+"{"*40+"\\"+"}"*40}
+    add("quoted_structure_roundtrip",True,decode(encoded(tricky))==tricky)
+    add("at_depth_limit_parses",True,decode(b"["*16+b"0"+b"]"*16) is not None)
     for name,ee,rr,cc,want in [
         ("valid",e,r,c,"PASS"),
         ("null_expected",None,r,c,"UNKNOWN"),
