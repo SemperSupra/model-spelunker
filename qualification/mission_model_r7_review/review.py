@@ -148,6 +148,19 @@ def main():
    "two_independent_oracle_methods_agree":True,"unchanged_positive_control_pass":True,
    "mutated_negative_controls":mutants,"case_rows":separate["rows"],
    "qualified_scope":"Prospective real Qwen3/Pi public heldout task evidence rechecked offline without rerunning inference. Not operational actor admission, model goodput superiority or original CI rewrite."}
+ diagnostics=[]
+ for case in doc["cells"]:
+  w=next((x for x in doc["wire"] if x.get("case_id")==case.get("case_id")),{})
+  diagnostics.append({"case":case.get("case_id"),"task":case.get("task"),
+    "native_stdout_exact":case.get("stdout"),"stdout_chars":len(case.get("stdout","")),
+    "strict_state":case["treatments"][0].get("status"),
+    "strict_reason":case["treatments"][0].get("reason"),
+    "normalized_state":case["treatments"][1].get("status"),
+    "normalized_reason":case["treatments"][1].get("reason"),
+    "model_finish_reasons":w.get("finish_reasons",[]),
+    "real_model_wall_seconds":w.get("wall_seconds")})
+ outcome["bounded_original_task_diagnostics"]=diagnostics
+ print("R7R_TASK_DIAGNOSTIC="+json.dumps(diagnostics,ensure_ascii=False,sort_keys=True))
  (a.out/"corrected-independent-readback.json").write_text(json.dumps(outcome,indent=2)+"\n")
  print("R7R_CORRECTED_REVIEW="+json.dumps({k:v for k,v in outcome.items() if k not in ("case_rows","mutated_negative_controls")},sort_keys=True))
 if __name__=="__main__":main()
