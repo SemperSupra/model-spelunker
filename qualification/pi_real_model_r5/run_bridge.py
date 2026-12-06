@@ -183,6 +183,20 @@ def main():
                          "stderr_tail":result.stderr[-500:]})
                     if result.returncode!=0 or len(evidence["received"])!=before+1:
                         raise RuntimeError(f"real Pi/model integration failed for {lang}")
+                    # Control for adapter loss: rerun the EXACT Pi source and
+                    # user/system prompt against the real model server directly,
+                    # with no guard/proxy, in an otherwise fresh --no-session run.
+                    models["providers"]["fixture"]["baseUrl"]=f"http://127.0.0.1:{model_port}/v1"
+                    (agent/"models.json").write_text(json.dumps(models))
+                    direct=subprocess.run(cmd,cwd=temp,env=env,capture_output=True,text=True,timeout=35)
+                    evidence["cases"][-1].update({"direct_exit":direct.returncode,
+                          "direct_stdout_chars":len(direct.stdout),
+                          "direct_stderr_chars":len(direct.stderr),
+                          "direct_output_sha256":sha(direct.stdout.encode()),
+                          "direct_stdout_sample":direct.stdout[:120],
+                          "direct_stderr_tail":direct.stderr[-500:]})
+                    if direct.returncode!=0:
+                        raise RuntimeError(f"direct Pi/llama server control failed for {lang}")
                     save()
             # Negative controls are submitted to test-only guard, never backend.
             def deny(body):
@@ -209,7 +223,9 @@ def main():
             evidence["transport_passed"]=True
             evidence["backend_text_present"]=all(r["backend_stream_delta_chars"]>0 for r in evidence["received"])
             evidence["client_answer_present"]=all(c["stdout_chars"]>0 for c in evidence["cases"])
-            evidence["passed"]=evidence["transport_passed"] and evidence["backend_text_present"] and evidence["client_answer_present"]
+            evidence["direct_client_answer_present"]=all(c.get("direct_stdout_chars",0)>0 for c in evidence["cases"])
+            evidence["direct_comparison_complete"]=all(c.get("direct_exit")==0 for c in evidence["cases"])
+            evidence["passed"]=evidence["transport_passed"] and evidence["backend_text_present"] and evidence["client_answer_present"] and evidence["direct_comparison_complete"]
             if not evidence["passed"]:
                 raise RuntimeError("OUTPUT_ORACLE_HOLD: transport success without verified model text and client output")
         except Exception as e:
