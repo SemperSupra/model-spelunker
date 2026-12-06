@@ -1033,7 +1033,7 @@ def main() -> int:
             termination_class = "validator-invalid"
         elif timed_out:
             termination_class = "timeout-censored"
-        elif candidate_exit != 0 or engine_error:
+        elif candidate_exit != 0 or engine_error or not scope_valid:
             termination_class = "execution-error"
         else:
             termination_class = "semantic-failure"

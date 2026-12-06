@@ -86,6 +86,11 @@ def one_case(repository:Path,root:Path,head:str,mode:str,strict:bool)->dict:
               d["candidate_unauthorized_path_count"],d["verifier_modified_workspace_count"])
     if observed!=expected:
         raise AssertionError("CANONICAL_SOURCE_CONTRACT_DRIFT mode="+mode+" expected="+repr(expected)+" got="+repr(observed))
+    expected_termination={"good":"semantic-success","noedit":"semantic-failure",
+        "outscope":"execution-error","symlink":"execution-error",
+        "validator":"validator-invalid","legacy":"semantic-success"}[mode]
+    if obs.get("termination_class")!=expected_termination:
+        raise AssertionError("TERMINATION_CLASS_DRIFT "+mode+" got "+str(obs.get("termination_class")))
     if r["candidate"]["model"]["id"]!="known-output-NO-LLM":
         raise AssertionError("A synthetic subprocess cannot become a qualified model actor")
     return {"scenario":mode,"strict":strict,"runner_exit":result.returncode,
