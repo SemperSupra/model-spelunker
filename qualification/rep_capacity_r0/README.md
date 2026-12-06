@@ -1,4 +1,4 @@
-# Rep capacity R0: final-request binding and native ingress failure frontier
+# Rep capacity R0/R1: final-request binding and native ingress failure frontier
 
 Owner: Model Spelunker #306, serving experiment #316. Public synthetic inputs,
 standard public CPU runners, no models, provider keys, private source or local hosts.
@@ -18,7 +18,15 @@ This increment has two separate evidence claims:
    No custom admission scheduler is introduced. Backend begin/end events are
    recorded independently of client and proxy transport completion.
 
-## Prospective experiment
+## R1 timed-disconnect correction
+
+Independent review found R0's three abort-on probes covered only about 0.41ms
+after the client-close witness. The original source and receipts remain retained
+at candidate 5f8394e766b31d60ccb4b358bf9e5085013cdd5d and evidence commit
+e36c4d3a1428939ead707202f5e9d8029fac809d. They do not prove sustained retention.
+R1 closes that specific gap without changing the off/timeout controls.
+
+## Prospective R1 experiment
 
 Freeze these expectations before the run. Execute each arm three times in a
 rotating order; these are repeated mechanism observations, not nine independent
@@ -27,8 +35,16 @@ task samples or a performance estimate.
 | Arm | Native configuration/event | Expected peer status while first backend works | Expected maximum backend activity |
 | --- | --- | --- | --- |
 | client_abort_off | ignore-client-abort off; client closes; proxy terminal observed | 200 | 2 |
-| client_abort_on | ignore-client-abort on; client closes; upstream remains within timeout | 429 for three peer probes | 1 |
+| client_abort_on | ignore-client-abort on; probes at >=0.25s, >=1.0s and >=2.0s after recorded client close | 429 for all three timed peer probes | 1 |
 | upstream_timeout_on | ignore-client-abort on; 1-second proxy read timeout; backend remains working | 200 after 504 | 2 |
+
+The three abort-on probes use monotonic target offsets from the recorded
+client-close event. Planned offsets and actual send/response events are retained.
+The oracle checks each minimum offset, exact causal ordering and rejects early
+probes or changed prospective offsets. Explicit backend release and all probes
+must occur within five seconds of backend start, retaining one second of margin
+to the configured six-second upstream timeout. This qualifies the measured window,
+not an arbitrary-duration guarantee.
 
 The off and timeout arms are prospective **negative controls for a general
 backend-capacity guarantee**. Successfully observing them is an experiment
@@ -46,7 +62,7 @@ until the driver explicitly releases it. Native nginx config, binary hash,
 version/build information, full small access/error logs and monotonic backend
 events are retained. The independent verifier imports no experiment driver code,
 reconstructs concurrent activity from begin/end events, checks every expected
-arm/rep, checks causal ordering and exact backend work identities, and must reject nine altered-copy controls. Preserve original receipts.
+arm/rep, checks causal ordering and exact backend work identities, and must reject eleven altered-copy controls. Preserve original receipts.
 
 ## Commands
 

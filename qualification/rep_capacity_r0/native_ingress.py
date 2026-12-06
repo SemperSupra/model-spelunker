@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 ARMS = ("client_abort_off", "client_abort_on", "upstream_timeout_on")
+TIMED_OFFSETS_NS = (250_000_000, 1_000_000_000, 2_000_000_000)
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -51,7 +52,9 @@ def run_case(nginx, rep, arm):
 
     def event(kind, request_id):
         with mutex:
-            events.append({"kind": kind, "request_id": request_id, "ns": time.monotonic_ns()})
+            stamp = time.monotonic_ns()
+            events.append({"kind": kind, "request_id": request_id, "ns": stamp})
+            return stamp
 
     class Worker(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -128,7 +131,8 @@ http {{
                                        stdout=log, stderr=subprocess.STDOUT)
             row = {"rep": rep, "arm": arm, "ignore_client_abort": ignore,
                    "proxy_read_timeout": read_timeout, "config_sha256": digest(config.encode()), "config": config,
-                   "events": events, "probe_statuses": [], "error": None}
+                   "events": events, "probe_statuses": [], "error": None,
+                   "planned_probe_offsets_ns": list(TIMED_OFFSETS_NS) if arm == "client_abort_on" else [0]}
             try:
                 def ready():
                     if process.poll() is not None:
@@ -158,7 +162,7 @@ http {{
                     first.shutdown(socket.SHUT_RDWR)
                     first.close()
                     first = None
-                    event("client_closed", "driver")
+                    closed_ns = event("client_closed", "driver")
                     if arm == "client_abort_off":
                         def terminated():
                             p = root / "access.log"
@@ -168,9 +172,19 @@ http {{
                 probes = 3 if arm == "client_abort_on" else 1
                 for index in range(probes):
                     request_id = f"peer{index}"
+                    planned = row["planned_probe_offsets_ns"][index]
+                    if arm == "client_abort_on":
+                        target = closed_ns + planned
+                        while True:
+                            remaining = target - time.monotonic_ns()
+                            if remaining <= 0:
+                                break
+                            time.sleep(min(remaining / 1_000_000_000, 0.05))
+                    send_ns = event("peer_send", request_id)
                     status = get(gate_port, "/work?id=" + request_id)
-                    row["probe_statuses"].append({"id": request_id, "status": status})
-                    event("peer_response_observed", request_id)
+                    response_ns = event("peer_response_observed", request_id)
+                    row["probe_statuses"].append({"id": request_id, "status": status,
+                        "planned_offset_ns": planned, "send_ns": send_ns, "response_ns": response_ns})
                 row["backend_running_before_release"] = not first_ended.is_set()
                 event("release_first", "driver")
                 release_first.set()
@@ -213,7 +227,7 @@ def main():
     version = subprocess.run([nginx, "-V"], capture_output=True, text=True, timeout=10)
     if version.returncode:
         raise SystemExit("nginx version acquisition failed")
-    receipt = {"schema": "rep-capacity-native-ingress-r0", "kind": "native-nginx-synthetic-backend",
+    receipt = {"schema": "rep-capacity-native-ingress-r1", "kind": "native-nginx-synthetic-backend",
                "model_inference": False, "nginx_version": version.stderr.strip(),
                "nginx_sha256": digest(pathlib.Path(nginx).read_bytes()),
                "cases": []}

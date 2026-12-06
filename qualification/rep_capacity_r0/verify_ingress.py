@@ -9,7 +9,7 @@ ARMS = {"client_abort_off": (True, 1), "client_abort_on": (False, 3),
         "upstream_timeout_on": (True, 1)}
 
 def verify(receipt):
-    assert receipt["schema"] == "rep-capacity-native-ingress-r0"
+    assert receipt["schema"] == "rep-capacity-native-ingress-r1"
     assert receipt["kind"] == "native-nginx-synthetic-backend"
     assert receipt["model_inference"] is False
     assert receipt["nginx_version"] and len(receipt["nginx_sha256"]) == 64
@@ -20,6 +20,8 @@ def verify(receipt):
     verdicts = []
     for row in rows:
         expected_overlap, probes = ARMS[row["arm"]]
+        expected_offsets = [250_000_000, 1_000_000_000, 2_000_000_000] if row["arm"] == "client_abort_on" else [0]
+        assert row["planned_probe_offsets_ns"] == expected_offsets
         assert row["error"] is None, row["error"]
         assert row["preflight_statuses"] == [200, 200]
         assert row["backend_running_before_release"] is True
@@ -36,7 +38,7 @@ def verify(receipt):
         assert [e["ns"] for e in events] == sorted(e["ns"] for e in events)
         allowed = {"begin", "end", "first_observed_running", "client_closed",
                    "proxy_request_terminal_observed", "proxy_timeout_observed",
-                   "peer_response_observed", "release_first", "after_response_observed"}
+                   "peer_send", "peer_response_observed", "release_first", "after_response_observed"}
         assert all(e["kind"] in allowed for e in events)
         active = set()
         began, ended = {}, {}
@@ -88,11 +90,27 @@ def verify(receipt):
             else:
                 assert not any(e["kind"] == "proxy_request_terminal_observed" for e in events)
         assert running < trigger
-        for p in row["probe_statuses"]:
+        observed_offsets = []
+        response_offsets = []
+        for index, p in enumerate(row["probe_statuses"]):
+            send = one("peer_send", p["id"])
             response = one("peer_response_observed", p["id"])
-            assert trigger < response < release[0]
+            assert trigger < send < response < release[0]
+            assert p["send_ns"] == send and p["response_ns"] == response
+            assert p["planned_offset_ns"] == expected_offsets[index]
             if expected_overlap:
-                assert trigger < began[p["id"]] < ended[p["id"]] <= response
+                assert send <= began[p["id"]] < ended[p["id"]] <= response
+            if row["arm"] == "client_abort_on":
+                closed = one("client_closed")
+                assert send - closed >= expected_offsets[index]
+                observed_offsets.append(send - closed)
+                response_offsets.append(response - closed)
+        if row["arm"] == "client_abort_on":
+            assert row["proxy_read_timeout"] == "6s"
+            # One-second margin keeps all observed probes/release clearly inside
+            # the six-second upstream timeout, even with scheduling variation.
+            assert release[0] - began["first"] < 5_000_000_000
+        assert len([e for e in events if e["kind"] == "peer_send"]) == probes
         assert len([e for e in events if e["kind"] == "peer_response_observed"]) == probes
         assert ended["after"] <= one("after_response_observed")
         if row["arm"] == "client_abort_off":
@@ -104,7 +122,9 @@ def verify(receipt):
             assert any(e["kind"] == "proxy_timeout_observed" for e in events)
         verdicts.append({"rep": row["rep"], "arm": row["arm"],
                          "max_backend_active": maximum,
-                         "backend_oversubscription_observed": expected_overlap})
+                         "backend_oversubscription_observed": expected_overlap,
+                         "observed_probe_offsets_ns": observed_offsets,
+                         "observed_response_offsets_ns": response_offsets})
     return {"scope": "native-nginx-synthetic-backend-only", "cases": verdicts,
             "native_ingress_alone_guarantees_backend_capacity": False,
             "disposition": "HOLD_FOR_GENERAL_BACKEND_CAPACITY_GUARANTEE",
@@ -140,6 +160,20 @@ def mutation_checks(receipt):
     events.extend([{"kind": "begin", "request_id": "unexpected", "ns": last+1},
                    {"kind": "end", "request_id": "unexpected", "ns": last+2}])
     mutations.append(("unaccounted-backend-work", bad))
+    bad = copy.deepcopy(receipt)
+    row = next(r for r in bad["cases"] if r["arm"] == "client_abort_on")
+    closed = next(e["ns"] for e in row["events"] if e["kind"] == "client_closed")
+    event = next(e for e in row["events"] if e["kind"] == "peer_send" and e["request_id"] == "peer0")
+    event["ns"] = closed + 1
+    row["probe_statuses"][0]["send_ns"] = event["ns"]
+    row["events"].sort(key=lambda e: e["ns"])
+    mutations.append(("early-disconnect-probe", bad))
+    bad = copy.deepcopy(receipt)
+    row = next(r for r in bad["cases"] if r["arm"] == "client_abort_on")
+    row["planned_probe_offsets_ns"] = [0, 0, 0]
+    for probe in row["probe_statuses"]:
+        probe["planned_offset_ns"] = 0
+    mutations.append(("altered-prospective-timing", bad))
     rejected = []
     for name, bad in mutations:
         try:
