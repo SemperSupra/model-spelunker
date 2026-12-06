@@ -9,12 +9,12 @@ import argparse, hashlib, json, os, socket, subprocess, threading, time, urllib.
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-CORE="R5 synthetic controlling instruction: retain source provenance."
+CORE="Public synthetic arithmetic test: answer with only the final numeral, no prose."
 ALIAS="fixture"
 MODEL_SHA="6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653"
-CASES=(("en","Provide a short answer about a synthetic tokenization experiment."),
-       ("de","Dies ist ein künstlicher Test. Bitte antworte kurz auf Deutsch."),
-       ("th","นี่คือการทดสอบสังเคราะห์ โปรดตอบสั้น ๆ"))
+CASES=(("en","What is two plus two? Return only the numeral."),
+       ("de","Was ist zwei plus zwei? Antworte nur mit der Zahl."),
+       ("th","สองบวกสองเท่ากับเท่าไร? ตอบเป็นตัวเลขเท่านั้น"))
 def sha(raw:bytes)->str:return hashlib.sha256(raw).hexdigest()
 def api(port:int,path:str,payload=None,timeout=22):
     data=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode() if payload is not None else None
@@ -200,6 +200,7 @@ def main():
                          "output_sha256":sha(result.stdout.encode()),
                          "stdout_chars":len(result.stdout),"stderr_chars":len(result.stderr),
                          "stdout_sample":result.stdout[:120],
+                         "independent_arithmetic_oracle":result.stdout.strip()=="4",
                          "stderr_tail":result.stderr[-500:]})
                     if result.returncode!=0 or len(evidence["received"])!=before+1:
                         raise RuntimeError(f"real Pi/model integration failed for {lang}")
@@ -250,9 +251,10 @@ def main():
             evidence["transport_passed"]=True
             evidence["backend_text_present"]=all(r["backend_stream_delta_chars"]>0 for r in evidence["received"])
             evidence["client_answer_present"]=all(c["stdout_chars"]>0 for c in evidence["cases"])
+            evidence["task_answer_oracle_passed"]=all(c.get("independent_arithmetic_oracle") is True for c in evidence["cases"])
             evidence["direct_client_answer_present"]=all(c.get("direct_stdout_chars",0)>0 for c in evidence["cases"])
             evidence["direct_comparison_complete"]=all(c.get("direct_exit")==0 for c in evidence["cases"])
-            evidence["passed"]=evidence["transport_passed"] and evidence["backend_text_present"] and evidence["client_answer_present"] and evidence["direct_comparison_complete"]
+            evidence["passed"]=evidence["transport_passed"] and evidence["backend_text_present"] and evidence["client_answer_present"] and evidence["direct_comparison_complete"] and evidence["task_answer_oracle_passed"]
             if not evidence["passed"]:
                 raise RuntimeError("OUTPUT_ORACLE_HOLD: transport success without verified model text and client output")
         except Exception as e:
