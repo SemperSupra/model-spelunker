@@ -1,4 +1,4 @@
-name: R6 Pi native answer lifecycle matrix
+name: R6 B explicit generation-budget native answer matrix
 on:
   pull_request:
     paths:
@@ -60,6 +60,7 @@ jobs:
           python3 -m py_compile qualification/pi_answer_r6/matrix.py qualification/pi_answer_r6/verify_matrix.py
           python3 qualification/pi_answer_r6/matrix.py \
             --pi "$PI_BIN" --server "$LLAMA_BIN" --model "$MODEL_PATH" \
+            --real-max-tokens 64 \
             --out "$RUNNER_TEMP/r6/evidence/matrix-observations.json" \
             2>&1 | tee "$RUNNER_TEMP/r6/evidence/matrix-console.log"
       - name: Independently verify native events, raw bytes and 8 altered receipts
