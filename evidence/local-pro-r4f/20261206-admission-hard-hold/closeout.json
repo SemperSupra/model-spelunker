@@ -1,0 +1,104 @@
+{
+  "schema": "semper-supra.local-pro-r4f-shared-quota-before-credential-proof.v1",
+  "date": "2026-12-06",
+  "status": "67_PUBLIC_DETERMINISTIC_METHODS_PASS; NO_SHARED_QUOTA_LEASE; LIVE_KEY_MINT_AND_MODEL_INFERENCE_FAIL_CLOSED",
+  "source": {
+    "repo": "SemperSupra/model-spelunker",
+    "source_pr": 478,
+    "head": "abeb67aedb4498156c41239d755f7d4111046473",
+    "base_main": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+    "draft": true,
+    "merged": false
+  },
+  "native_ci": {
+    "run_id": 47627855392,
+    "status": "SUCCESS",
+    "jobs": [
+      "offline-source",
+      "anonymous-catalog"
+    ],
+    "deterministic_methods": 67,
+    "companion_contract": 47627855458,
+    "companion_portability": 47627855446,
+    "companion_harness_artifact": 47627855528,
+    "companions_all_success": true,
+    "real_original_task_producer_cases": 4,
+    "model_calls": 0
+  },
+  "unmodified_original_archives": [
+    {
+      "id": 15978800084,
+      "name": "r4-public-actor-task-interview-plan",
+      "zip_sha256": "9a05b252e785c1f00a8da55424d2bef869bb8eef68be0aa876c92d3ee2758853",
+      "bytes": 2307,
+      "member": "actor-interview-plan.json",
+      "member_sha256": "4282dfb34eb64c747726bb008215861479b9814db9791d9b710afbac60149349"
+    },
+    {
+      "id": 15978397470,
+      "name": "r4-public-free-model-catalog",
+      "zip_sha256": "4c007d893d886874648edc13a60c215035eaebd3ba713f05eac9caaf83a6669c",
+      "bytes": 524,
+      "member": "public-catalog.json",
+      "member_sha256": "d73a458c0639ad8b0acb4cc0f93a6231fd04a1b239118eff967f15be1134fbc8"
+    },
+    {
+      "id": 15978177728,
+      "name": "r4-public-canonical-producer-probe",
+      "zip_sha256": "e491a01f2a76a1a0c764b74f965abe8ecbb0e84ff85e3b4ac9b33acba30b2cc6",
+      "bytes": 960,
+      "member": "canonical-producer-fixture.json",
+      "member_sha256": "c0b1d27d6966f1bf3ce3aaa000cae3762b59c86c1697c695605f7847b5ba68af"
+    }
+  ],
+  "archive_independent_checks": "3 of 3 GitHub original artifact ZIP SHA256/byte size/CRC/JSON verified in current container",
+  "safety_corrections": [
+    {
+      "finding": "R4 admitted metadata from OpenRouter /key native daily counter but could continue to model inference despite shared_quota_lease NOT_RESERVED and wire_level_attempt_budget UNOBSERVED",
+      "fix": "live_screen.require_live_lease always raises AD20_SHARED_QUOTA_LEASE_AND_WIRE_ATTEMPT_PERMIT_UNPROVEN until a qualified external issuer is integrated",
+      "tests": "source-only fake key and placement guards passed"
+    },
+    {
+      "finding": "Missing is_provisioning_key was implicitly allowed by is not True predicate",
+      "fix": "Explicit is False required; missing/true/unknown held",
+      "tests": "new negative test passed"
+    },
+    {
+      "finding": "Three-stage credential workcell could mint an API key BEFORE checking shared quota authority",
+      "fix": "trusted_phases.mint requires an independently admitted quota_release input; production main has none, refuses before management GET or key POST. Only synthetic tests inject fake approval.",
+      "tests": "13 phase tests PASS, including absent live issuer never-mint"
+    }
+  ],
+  "current_private_workcell": {
+    "agent_dispatch_original_pr": 947,
+    "original_head": "abf410ecc028e3816453898f058bbed226c7fa96",
+    "stacked_review_pr": 950,
+    "updated_review_head": "7427c882754b032e1416c75273e88982eeb2216d",
+    "pin_to_current_scientific_head": "abeb67aedb4498156c41239d755f7d4111046473",
+    "merged": false,
+    "protected_workflow_dispatched": false
+  },
+  "upstream_quota": {
+    "go_sensor_public_pr": 1463,
+    "source_head": "629f70c66d3cb4f76b6ed7b67e8994f551d67bb5",
+    "readiness": "SENSOR_ONLY",
+    "authenticated_account_read": false,
+    "atomic_shared_lease": false,
+    "per_wire_retry_permit": false,
+    "owner": "AD #20"
+  },
+  "authority": {
+    "credential_key_mints": 0,
+    "management_calls": 0,
+    "authenticated_free_model_calls": 0,
+    "private_billed_github_actions_minutes": 0,
+    "source_merges": 0
+  },
+  "limits": [
+    "Original OpenRouter free model catalog only establishes zero token price/tool metadata at public GET time, not live API readiness",
+    "R4 free model actor no actual inference and no accepted task goodput",
+    "R4 source/CLI intentionally does not allow key mint or model inference until provider-authoritative shared quota and wire permit are installed by admitted trusted owner",
+    "Preplanned 8 native turns do not fit illustrative 50/day slice limits of 2/3/2/3 when attempts and retries count",
+    "No privileged host/management key access in this chat"
+  ]
+}
