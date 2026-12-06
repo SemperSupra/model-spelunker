@@ -36,7 +36,7 @@ def admit(key,selected_model):
     observed=datetime.datetime.now(datetime.timezone.utc)
     require(isinstance(key_result.get("data"),dict),"KEY_ADMISSION_UNOBSERVED")
     require(key_result["data"].get("is_management_key") is False,"MANAGEMENT_KEY_CANNOT_INFER")
-    require(key_result["data"].get("is_provisioning_key") is not True,"PROVISIONING_KEY_NOT_ADMITTED")
+    require(key_result["data"].get("is_provisioning_key") is False,"PROVISIONING_KEY_NOT_ADMITTED")
     try:
         daily=extract_free_model_daily(key_result,observed_at=observed,request_started_at=started)
     except QuotaObservationHold as exc:
@@ -55,6 +55,17 @@ def admit(key,selected_model):
        "wire_level_attempt_budget":"UNOBSERVED",
        "inference_admission":"NOT_ISSUED_BY_THIS_SENSOR",
        "limitation":"Provider daily usage is observed, not reserved. AD #20 must approve and atomically reserve the shared quota domain and enforce wire retries/spacing."}
+def require_live_lease(admission):
+    """R4 owner launch gate: sensor != authenticated AD shared quota lease.
+
+    There is currently no verified AD #20 lease/permit input or wire-transport
+    retry accountant in this R4 workcell. No untrusted state/env override may
+    claim a live reservation. The provider key/catalog probe may run read-only,
+    but a model call must remain blocked until an independently qualified
+    trusted lease source and per-request pacing are integrated.
+    """
+    raise Hold("AD20_SHARED_QUOTA_LEASE_AND_WIRE_ATTEMPT_PERMIT_UNPROVEN")
+
 def verdict(receipt,model):
     obs=receipt.get("observation") or {}
     workload=obs.get("workload") or {}
@@ -192,6 +203,7 @@ def main():
     try:
         admission=admit(key,args.model)
         save(args.output/"admission.json",admission)
+        require_live_lease(admission)  # deliberate HOLD before any model calls
         # First live rep: hold exact model/harness/authority constant; one
         # source-index factor only. Cross-model interview is a separate rep.
         cells=[(args.model,"none"),(args.model,"source-index")]
