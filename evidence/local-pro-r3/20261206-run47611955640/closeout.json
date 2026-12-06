@@ -1,0 +1,128 @@
+{
+  "schema": "local-pro-r3-task-hint-screen-closeout-v1",
+  "source_head": "5d6e58bb2b1f0b863ac5dbc6fc76c1666f8efecb",
+  "scope": "LIVE_PUBLIC_CPU_QWEN17_SINGLE_REP_HINT_SCREEN",
+  "disposition": "ALL_RECEIPTS_VALID_NO_ACCEPTED_TASK_GAINS",
+  "workflow_run": 47611955640,
+  "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "harness_artifact": "ghcr.io/sempersupra/model-spelunker-harness-openworker@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83",
+  "rows": [
+    {
+      "job": 145963409278,
+      "task": "boundary-bugfix-v0",
+      "hint": "none",
+      "artifact_id": 15971757399,
+      "archive_sha256": "7f61b09218e3fd9afcffad0976a9352591df5d97a6bfd2ef7079882cc8e733e6",
+      "archive_bytes": 1592,
+      "run_id": "20261206T051336Z-4bb02083",
+      "configuration_digest": "sha256:7d821f60c641c771dbdf7ab6855dba118f8a5e7a3692d6a7e9357822898fb881",
+      "task_package_digest": "sha256:52ffb636ec670b5f89c4acb0d2126c8ac34336c8bafa517097cfd49fd0477cc8",
+      "success": false,
+      "termination": "semantic-failure",
+      "failure_class": "false-completion",
+      "model_calls_started": 1,
+      "model_rounds": 1,
+      "tool_result_names": [],
+      "input_tokens": 297,
+      "output_tokens": 80,
+      "wall_seconds": 7.758383,
+      "state_changed": false
+    },
+    {
+      "job": 145963409282,
+      "task": "boundary-bugfix-v0",
+      "hint": "inspect-before-claim-v1",
+      "artifact_id": 15971692668,
+      "archive_sha256": "38460d9212a9d2c3fbfd37b33fd793157021e070641d9346193f8e1258f399cf",
+      "archive_bytes": 1681,
+      "run_id": "20261206T051348Z-95e5b7b1",
+      "configuration_digest": "sha256:d081b33df1964e63632a7cbdf47fc44f2ad4bac9a0ff1570130a604cf4903466",
+      "task_package_digest": "sha256:52ffb636ec670b5f89c4acb0d2126c8ac34336c8bafa517097cfd49fd0477cc8",
+      "success": false,
+      "termination": "semantic-failure",
+      "failure_class": "false-completion",
+      "model_calls_started": 4,
+      "model_rounds": 4,
+      "tool_result_names": [
+        "list_files",
+        "read_file",
+        "write_file"
+      ],
+      "input_tokens": 646,
+      "output_tokens": 238,
+      "wall_seconds": 16.383017,
+      "state_changed": true
+    },
+    {
+      "job": 145963409345,
+      "task": "repository-reconciliation-v0",
+      "hint": "none",
+      "artifact_id": 15971822375,
+      "archive_sha256": "587587cf4ce79392c25fc05ece5da2160dc30789414d6bf9c0c86f444ed79950",
+      "archive_bytes": 1671,
+      "run_id": "20261206T051359Z-efff2a61",
+      "configuration_digest": "sha256:7d821f60c641c771dbdf7ab6855dba118f8a5e7a3692d6a7e9357822898fb881",
+      "task_package_digest": "sha256:2d1d0286de5d6b782e58177d999f8214c9fab3fe8a5f74b8ffc381a0f8646f25",
+      "success": false,
+      "termination": "semantic-failure",
+      "failure_class": "false-completion",
+      "model_calls_started": 3,
+      "model_rounds": 3,
+      "tool_result_names": [
+        "list_files",
+        "read_file"
+      ],
+      "input_tokens": 698,
+      "output_tokens": 379,
+      "wall_seconds": 20.345951,
+      "state_changed": false
+    },
+    {
+      "job": 145963409446,
+      "task": "repository-reconciliation-v0",
+      "hint": "inspect-before-claim-v1",
+      "artifact_id": 15971197988,
+      "archive_sha256": "d87804e023b0c61cc86f0a7a950519d65a8720d16550ab2f7fd4d0a066df611c",
+      "archive_bytes": 1671,
+      "run_id": "20261206T051428Z-5a27b89e",
+      "configuration_digest": "sha256:d081b33df1964e63632a7cbdf47fc44f2ad4bac9a0ff1570130a604cf4903466",
+      "task_package_digest": "sha256:2d1d0286de5d6b782e58177d999f8214c9fab3fe8a5f74b8ffc381a0f8646f25",
+      "success": false,
+      "termination": "semantic-failure",
+      "failure_class": "false-completion",
+      "model_calls_started": 4,
+      "model_rounds": 4,
+      "tool_result_names": [
+        "list_files",
+        "read_file",
+        "write_file"
+      ],
+      "input_tokens": 980,
+      "output_tokens": 507,
+      "wall_seconds": 53.862505,
+      "state_changed": true
+    }
+  ],
+  "totals": {
+    "actual_model_call_starts": 12,
+    "configured_actor_receipts": 4,
+    "accepted": 0,
+    "archive_digests_verified": 4,
+    "task_families": 2,
+    "hint_pairs": 2,
+    "source_replayed_without_modifications": true
+  },
+  "independent_archive_review": {
+    "digest_matches": 4,
+    "custody": "Original four ZIPs downloaded and SHA256-verified; each contains one strict parseable canonical receipt. Task/model/harness identities, native tool audit counts, config difference, and preserved negative task outcomes compared independently.",
+    "limitations": "Native task receipt is not a frozen output artifact; cannot independently inspect actual source content for these four cases."
+  },
+  "interpretation": [
+    "Hint none produces no write tool in either task; inspect-before-claim causes list_files/read_file/write_file via native actor in both tasks.",
+    "Both hint trials still fail original task verifier, despite observed source-file state changes.",
+    "Boundary: input tokens 297→646, model rounds1→4, wall 7.758→16.383s.",
+    "Repository reconciliation: input tokens698→980, rounds3→4, wall20.346→53.863s.",
+    "No accepted-work gain. Single independent job per cell, provider startup cost and order/host differences remain confounded; do not infer general latency effect."
+  ],
+  "next_ready": "Test stronger local model or structured deterministic artifact synthesis/validation, with separate semantic task families; do not promote hint merely because tool use increased."
+}
