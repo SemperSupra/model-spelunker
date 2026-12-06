@@ -75,7 +75,7 @@ def one_case(canonical:Path,root:Path,source_sha:str,name:str)->dict:
     if obs.get("candidate_exit_code")!=0:
         raise AssertionError("Fixture command execution mismatch")
     if obs.get("state_changed") is not expected:
-        raise AssertionError("Fixture state diff mismatch")
+        raise AssertionError("Fixture state diff mismatch scenario="+name+" observed="+str(obs.get("state_changed"))+" expected="+str(expected)+" actor_rc="+str(obs.get("candidate_exit_code"))+" verifier="+str(obs.get("verifier_exit_code")))
     return {"scenario":name,"canonical_verifier_success":obs["success"],
         "canonical_verifier_exit":obs["verifier_exit_code"],
         "canonical_runner_exit":p.returncode,
