@@ -128,4 +128,28 @@ class PhaseTests(unittest.TestCase):
         c=self.cleanup()
         self.assertEqual(c["state"],"ORPHAN_CHILD_WITHOUT_RECEIPT")
         self.assertFalse(f.exists())
+    def test_bad_process_exit_does_not_make_synthetic_screen_complete(self):
+        self.mint()
+        os.environ.pop("OPENROUTER_MANAGEMENT_KEY",None)
+        def run(cmd,root,env):
+            folder=self.args.temporary/"r4-interview"
+            folder.mkdir()
+            (folder/"summary.json").write_text(json.dumps({"status":"SCREEN_COMPLETE",
+                    "observed_model_call_starts":2,"case_results":[{},{}]}))
+            return types.SimpleNamespace(returncode=3)
+        response=phases.actor(self.args,invoke=run)
+        self.assertEqual(response["status"],"EVIDENCE_CONFLICT_HOLD")
+        self.assertEqual(self.cleanup()["state"],"DISABLED_VERIFIED")
+    def test_zero_real_model_calls_stays_unqualified(self):
+        self.mint()
+        os.environ.pop("OPENROUTER_MANAGEMENT_KEY",None)
+        def run(cmd,root,env):
+            folder=self.args.temporary/"r4-interview"
+            folder.mkdir()
+            (folder/"summary.json").write_text(json.dumps({"status":"SCREEN_COMPLETE",
+                    "observed_model_call_starts":0,"case_results":[{},{}]}))
+            return types.SimpleNamespace(returncode=0)
+        response=phases.actor(self.args,invoke=run)
+        self.assertEqual(response["status"],"EVIDENCE_CONFLICT_HOLD")
+        self.assertEqual(self.cleanup()["state"],"DISABLED_VERIFIED")
 if __name__=="__main__":unittest.main(verbosity=2)

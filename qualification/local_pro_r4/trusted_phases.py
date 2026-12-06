@@ -95,6 +95,9 @@ def actor(args,invoke=None)->dict:
             model_calls=observed.get("observed_model_call_starts","UNOBSERVED")
         else:
             status="NO_SUMMARY_CENSORED";cases=0;model_calls="UNOBSERVED"
+        if status=="SCREEN_COMPLETE" and (process_status!=0 or cases!=2 or
+                type(model_calls) is not int or not 1<=model_calls<=8):
+            status="EVIDENCE_CONFLICT_HOLD"
         result={"schema":"r4-first-actor-phase-v1","run_id":plan(args.run_id)["run_id"],
                 "status":status,"cases":cases,"model_calls":model_calls,
                 "candidate_exit_code":process_status,"management_key_present":False}
@@ -126,6 +129,7 @@ def cleanup(args,key_module=None)->dict:
             elif not manager:
                 result["state"]="CLEANUP_AUTHORITY_MISSING"
             else:
+                _admit_sources(args.subject,args.canonical,args.donor,args.preflight,args.expected_subject_sha)
                 module=key_module or load(args.donor/"prototype/sidecar/ops/openrouter_disposable_key.py","r4_cleanup_key")
                 # No inferred success from PATCH response alone; independent
                 # GET must match the exact hash and disabled=true.

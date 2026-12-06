@@ -71,6 +71,13 @@ class SameRun(unittest.TestCase):
         self.assertEqual((donor.created,donor.disabled,donor.inspected),(1,1,1))
         summary=(self.root/"r4-work/r4-trusted-summary.json").read_text()
         self.assertNotIn("DUMMY_SECRET",summary)
+    def test_combined_legacy_real_execution_not_authorized(self):
+        with self.assertRaises(gate.Boundary):
+            gate.execute(run_id="47619891989",subject=self.root,
+                canonical=self.root,donor=self.root,preflight=self.root,
+                expected_subject="e"*40,native_python=self.root/"python",
+                temporary=self.root/"r4-legacy")
+
     def test_existing_campaign_key_never_mints(self):
         donor=Donor()
         with self.assertRaises(gate.Boundary):

@@ -95,6 +95,8 @@ def execute(*,run_id:str,subject:Path,canonical:Path,donor:Path,preflight:Path,
             expected_subject:str,native_python:Path,temporary:Path,
             key_module=None,read_module=None,invoke=None)->dict:
     # Live only from an already-authorized same-run private workcell.
+    if key_module is None or read_module is None or invoke is None:
+        raise Boundary("LEGACY_COMBINED_REAL_EXECUTION_DISABLED")
     p=plan(run_id)
     if os.getenv("GITHUB_REF")!="refs/heads/main" or os.getenv("GITHUB_RUN_ATTEMPT")!="1":
         raise Boundary("TRUSTED_MAIN_FIRST_ATTEMPT_REQUIRED")
@@ -192,19 +194,9 @@ def main()->int:
     a.add_argument("--native-python",required=True,type=Path)
     a.add_argument("--temporary",required=True,type=Path)
     args=a.parse_args()
-    if not args.execute:
-        print(json.dumps(plan(args.run_id),sort_keys=True))
-        return 0
-    try:
-        outcome=execute(run_id=args.run_id,subject=args.subject.resolve(),
-          canonical=args.canonical.resolve(),donor=args.donor.resolve(),
-          preflight=args.preflight.resolve(),expected_subject=args.expected_subject_sha,
-          native_python=args.native_python.resolve(),temporary=args.temporary.resolve())
-        print(json.dumps({"status":outcome["status"],"cleanup":outcome["cleanup"],
-           "interview_started":outcome["interview_started"],
-           "model":MODEL,"task":TASK},sort_keys=True))
-        return 0 if outcome["status"]=="SCREEN_COMPLETE" and outcome["cleanup"]=="DISABLED_VERIFIED" else 2
-    except Exception as exc:
-        print(json.dumps({"status":"HOLD","reason_type":type(exc).__name__},sort_keys=True))
+    if args.execute:
+        print(json.dumps({"status":"HOLD","reason":"LEGACY_COMBINED_REAL_EXECUTION_DISABLED"},sort_keys=True))
         return 2
+    print(json.dumps(plan(args.run_id),sort_keys=True))
+    return 0
 if __name__=="__main__":raise SystemExit(main())
