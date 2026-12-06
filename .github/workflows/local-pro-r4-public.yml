@@ -1,0 +1,41 @@
+name: Local Pro R4 Free OpenRouter Source and Catalog
+on:
+  pull_request:
+    paths:
+      - 'qualification/local_pro_r4/**'
+      - '.github/workflows/local-pro-r4-public.yml'
+permissions:
+  contents: read
+jobs:
+  offline-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run source-index, pricing and quota negative controls
+        run: python3 qualification/local_pro_r4/test_core.py -v
+      - name: Exercise preparation against real public repository fixtures
+        run: python3 qualification/local_pro_r4/fixture_test.py
+  anonymous-catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify live public OpenRouter free model metadata only
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r4"
+          python3 qualification/local_pro_r4/public_catalog.py \
+            --out "$RUNNER_TEMP/r4/public-catalog.json"
+      - name: Preserve census even on unavailable endpoint
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: r4-public-free-model-catalog
+          path: ${{ runner.temp }}/r4
+          if-no-files-found: warn
+          retention-days: 30
