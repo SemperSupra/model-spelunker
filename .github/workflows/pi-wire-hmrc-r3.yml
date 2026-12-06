@@ -1,0 +1,76 @@
+name: R3 native Pi outbound request and HMRC binding
+on:
+  pull_request:
+    paths:
+      - 'qualification/pi_wire_hmrc_r3/**'
+      - 'qualification/pi_rep_renew_r0/run_native.py'
+      - '.github/workflows/pi-wire-hmrc-r3.yml'
+permissions:
+  contents: read
+jobs:
+  native-wire-policy:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          ref: 805f433fb605b5e1c6711eb210b4a20914cd74a8
+          path: donor
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Pin existing HMRC policy donor and native Pi package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,pathlib
+          f=pathlib.Path('donor/qualification/rep_capacity_r0/binding.go')
+          b=f.read_bytes()
+          gitsha=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          assert gitsha=='9b8de0709d8ed24a8daf67e37f709be9a190c480'
+          PY
+          cp -a donor/qualification/rep_capacity_r0 qualification/
+          mkdir -p "$RUNNER_TEMP/pi" "$RUNNER_TEMP/native-pi-r3"
+          cp qualification/pi_intervention_r1/package.json qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/pi/"
+          npm ci --prefix "$RUNNER_TEMP/pi" --ignore-scripts --no-audit --no-fund
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'pi/package-lock.json'
+          d=json.loads(p.read_text())['packages']['node_modules/@earendil-works/pi-coding-agent']
+          assert d['version']=='1.6.0'
+          assert d['integrity']=='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          PY
+      - name: Record actual native Pi provider request bytes and native session controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 qualification/pi_rep_renew_r0/run_native.py --pi "$RUNNER_TEMP/pi/node_modules/.bin/pi" --out "$RUNNER_TEMP/native-pi-r3/observations.json" --reps 3
+          python3 qualification/pi_rep_renew_r0/verify_native.py --receipt "$RUNNER_TEMP/native-pi-r3/observations.json" --out "$RUNNER_TEMP/native-pi-r3/native-verdict.json"
+      - name: Compose actual native Pi outbound bytes with real HMRC policy three times
+        shell: bash
+        env:
+          PI_R3_WIRE_RECEIPT: ${{ runner.temp }}/native-pi-r3/observations.json
+        working-directory: qualification/pi_wire_hmrc_r3
+        run: |
+          set -euo pipefail
+          go vet ./...
+          go test -race -v -count=3 ./... 2>&1 | tee "$RUNNER_TEMP/native-pi-r3/hmrc-bridge.log"
+      - name: Preserve original observations whether pass or fail
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: pi-wire-hmrc-r3
+          path: ${{ runner.temp }}/native-pi-r3/
+          retention-days: 1
+          if-no-files-found: warn
