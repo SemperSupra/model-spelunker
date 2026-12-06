@@ -1,0 +1,171 @@
+name: Harness Crystallization R7 - Held-Out Native Model and Normalizer
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_model_r7/**'
+      - '.github/workflows/mission-model-r7-public.yml'
+permissions:
+  contents: read
+concurrency:
+  group: r7-heldout-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  source-contract:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Checkout exact experimental source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Compile predeclared model task and independent oracle
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qualification/mission_model_r7/*.py
+          python3 qualification/mission_model_r7/contract_tests.py
+          git status --porcelain=v1
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          root=pathlib.Path('qualification/mission_model_r7')
+          print('R7_SOURCE_CONTRACT='+json.dumps({
+            'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+            'program_sha256':hashlib.sha256((root/'run_model.py').read_bytes()).hexdigest(),
+            'oracle_sha256':hashlib.sha256((root/'independent_oracle.py').read_bytes()).hexdigest()}))
+          PY
+
+  real-native-qwen:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      OLLAMA_VERSION: '0.34.1'
+      OLLAMA_SHA256: f361dc3992ec07e4ad429f4bb2d10d4663ba2c295f9a9a688c7d52f4ba650034
+      OLLAMA_HOST: '127.0.0.1:11434'
+      OLLAMA_CONTEXT_LENGTH: '32768'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OLLAMA_MODELS: /tmp/model-spelunker-mission-r7
+    steps:
+      - name: Checkout exact experiment
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch pinned native Pi lock donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8c97012f779d137e3a45523f829bd75d118b15ce
+          path: pi-donor
+          persist-credentials: false
+      - name: Fetch source-pinned Git checkout preflight
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b8005fa1a4731c02f704f42d819dfa452cdf1ce7
+          path: git-donor
+          persist-credentials: false
+      - name: Pin native Pi compatible Node runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - name: Verify source pins and predeclared code
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qualification/mission_model_r7/*.py
+          python3 qualification/mission_model_r7/contract_tests.py
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          paths = {
+            'git-donor/qualification/git_checkout_preflight_r0.py':'b3fcd0b25aa65543b8edea5f71094706f0d5731f',
+            'pi-donor/qualification/pi_intervention_r1/package-lock.json':'64c09d16d5e8cbe3e0cddc909e58e2dd69ec45f1'}
+          for path,expected in paths.items():
+              raw=pathlib.Path(path).read_bytes()
+              git=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              assert git==expected,(path,git)
+          print('R7_EXACT_SOURCE='+json.dumps({
+            'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+            'donor_blobs':paths,
+            'runner_sha256':hashlib.sha256(pathlib.Path('qualification/mission_model_r7/run_model.py').read_bytes()).hexdigest(),
+            'oracle_sha256':hashlib.sha256(pathlib.Path('qualification/mission_model_r7/independent_oracle.py').read_bytes()).hexdigest()}))
+          PY
+      - name: Install source-pinned Ollama CPU backend
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/r7-ollama" "$RUNNER_TEMP/r7-pi" "$RUNNER_TEMP/r7-evidence" "$OLLAMA_MODELS"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 180 \
+            -o "$RUNNER_TEMP/r7-ollama.tar.zst" \
+            "https://github.com/ollama/ollama/releases/download/v$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/r7-ollama.tar.zst" | sha256sum --check
+          zstd -d --stdout "$RUNNER_TEMP/r7-ollama.tar.zst" | tar -xf - -C "$RUNNER_TEMP/r7-ollama"
+          echo "$RUNNER_TEMP/r7-ollama/bin" >> "$GITHUB_PATH"
+          cp pi-donor/qualification/pi_intervention_r1/package.json pi-donor/qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r7-pi/"
+          npm ci --prefix "$RUNNER_TEMP/r7-pi" --ignore-scripts --no-audit --no-fund
+          echo "PI_NATIVE_BIN=$RUNNER_TEMP/r7-pi/node_modules/.bin/pi" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'r7-pi/package-lock.json'
+          identity=json.loads(p.read_text())['packages']['node_modules/@earendil-works/pi-coding-agent']
+          assert identity['version']=='1.6.0'
+          assert identity['integrity']=='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          PY
+      - name: Start exact isolated Qwen3 1.7B real model
+        run: |
+          set -Eeuo pipefail
+          nohup env OLLAMA_HOST="$OLLAMA_HOST" OLLAMA_MODELS="$OLLAMA_MODELS" \
+            OLLAMA_NUM_PARALLEL="$OLLAMA_NUM_PARALLEL" \
+            OLLAMA_MAX_LOADED_MODELS="$OLLAMA_MAX_LOADED_MODELS" \
+            OLLAMA_CONTEXT_LENGTH="$OLLAMA_CONTEXT_LENGTH" ollama serve >"$RUNNER_TEMP/r7-ollama.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS "http://$OLLAMA_HOST/api/tags" >/dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS "http://$OLLAMA_HOST/api/tags" >/dev/null
+          ollama pull qwen3:1.7b
+          python3 - <<'PY'
+          import json,urllib.request
+          with urllib.request.urlopen('http://127.0.0.1:11434/api/tags',timeout=10) as response:
+              models=json.load(response)['models']
+          found=[row for row in models if row.get('name')=='qwen3:1.7b']
+          assert len(found)==1
+          assert str(found[0]['digest']).removeprefix('sha256:')=='8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7'
+          print('R7_REAL_MODEL_EXACT_PIN_PASS')
+          PY
+      - name: Execute four native Pi actual inference cells and both treatments
+        run: |
+          set -Eeuo pipefail
+          python3 qualification/mission_model_r7/run_model.py \
+            --pi "$PI_NATIVE_BIN" \
+            --git-donor git-donor/qualification/git_checkout_preflight_r0.py \
+            --out "$RUNNER_TEMP/r7-evidence"
+      - name: Independent held-out functional/code and adversarial acceptance
+        run: |
+          set -Eeuo pipefail
+          python3 qualification/mission_model_r7/independent_oracle.py \
+            --receipt "$RUNNER_TEMP/r7-evidence/observations.json" \
+            --out "$RUNNER_TEMP/r7-evidence/independent-verdict.json"
+      - name: Preserve bounded original receipts in free logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r7-evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ['RDTE_EVIDENCE'])
+          files=sorted(p for p in root.rglob('*') if p.is_file()) if root.exists() else []
+          if not files:
+              print('R7_EVIDENCE_UNAVAILABLE')
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit('unbounded evidence')
+          buffer=io.BytesIO()
+          with tarfile.open(fileobj=buffer,mode='w') as archive:
+              for p in files:archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buffer.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit('compressed evidence over free log budget')
+          print('R7_BUNDLE_BEGIN '+json.dumps({'sha256':hashlib.sha256(raw).hexdigest(),
+             'bytes':len(raw),'files':len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print('R7_B64 '+encoded[i:i+240])
+          print('R7_BUNDLE_END')
+          PY
