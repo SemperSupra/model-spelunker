@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "scope": "LIVE_PUBLIC_CPU_QWEN17_EXPLORATORY_NOT_OPERATIONAL",
+  "controller": "476d023149150427c53646b6d376c23225eae8e1",
+  "canonical": "fecb431cd156b7749570f5788ddb4f900137ab42",
+  "model": "qwen3:1.7b",
+  "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "harness_artifact": "ghcr.io/sempersupra/model-spelunker-harness-openworker@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83",
+  "harness_source": "5bc10d928e0b64aae74313349a3b17bd19643ae2",
+  "ollama_version": "0.34.1",
+  "ollama_archive_sha256": "f361dc3992ec07e4ad429f4bb2d10d4663ba2c295f9a9a688c7d52f4ba650034",
+  "tasks": [
+    "text-repair-v0",
+    "boundary-bugfix-v0",
+    "repository-reconciliation-v0"
+  ],
+  "arms": [
+    "native",
+    "single",
+    "repair"
+  ],
+  "blocks": 2,
+  "task_per_attempt_wall_seconds": 45,
+  "trial_budget_seconds": 100,
+  "closeout_reserve_seconds": 5,
+  "model_max_iterations": 4,
+  "model_max_tokens": 2048,
+  "projected_reasoning_effort": "none",
+  "outcomes": [
+    "PASS",
+    "FAIL",
+    "UNKNOWN",
+    "BUDGET_EXHAUSTED",
+    "ERROR",
+    "NOT_EVALUATED"
+  ],
+  "experimental_rules": [
+    "One public model per per-task runner; model and harness identities pinned, no provider API keys.",
+    "Task-specific original final acceptance evaluated only after selected artifact freeze, with no feedback to candidate; developmental verifiers separately authored.",
+    "No result selection from post-freeze final labels.",
+    "Native arm runs unmodified native CLI; single and repair arms share existing R0 controller.",
+    "Count failures, censored attempts and unknown outcomes; do not silently repeat infrastructure failures.",
+    "One experiment per task family and two paired order blocks: exploratory, not inferential confirmation.",
+    "No local sovereign host access, paid inference, private data, or model capability parity assertion.",
+    "Run limits declared before start; no promotion without independent evidentiary review."
+  ]
+}
