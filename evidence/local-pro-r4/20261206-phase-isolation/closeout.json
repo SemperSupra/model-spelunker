@@ -1,0 +1,123 @@
+{
+  "schema": "semper-supra.local-pro-r4c-phased-credential-review.v1",
+  "date": "2026-12-06",
+  "status": "PHASED_CREDENTIAL_SOURCE_AND_FAKE_LIFECYCLE_QUALIFIED; LIVE_OPENROUTER_INFERENCE_HOLD",
+  "source": {
+    "repository": "SemperSupra/model-spelunker",
+    "pr": 478,
+    "head": "6764a5219c88e1f53a7f7698aaa8a26750140f49",
+    "previous_head": "78b22d9eb95535615b61f120f4bed28d31163779",
+    "source_unchanged_in_evidence_branch": true
+  },
+  "agent_dispatch": {
+    "repository": "SemperSupra/agent-dispatch-private",
+    "base_pr": 947,
+    "base_head": "abf410ecc028e3816453898f058bbed226c7fa96",
+    "stacked_review_pr": 950,
+    "review_head": "733aa3c294a9bd11976fe4692203e72afe4a64a1",
+    "stacked_base": "qual/r4-openrouter-first-actor-20261206",
+    "merged": false,
+    "live_dispatch": false
+  },
+  "test_run": 47621671934,
+  "test_suites": [
+    {
+      "name": "source/pricing",
+      "count": 10
+    },
+    {
+      "name": "native fake child",
+      "count": 3
+    },
+    {
+      "name": "result classifier",
+      "count": 7
+    },
+    {
+      "name": "first model/key",
+      "count": 4
+    },
+    {
+      "name": "key-policy",
+      "count": 5
+    },
+    {
+      "name": "legacy same-run fake",
+      "count": 5
+    },
+    {
+      "name": "separate phase actors fake",
+      "count": 12
+    },
+    {
+      "name": "task actor identity",
+      "count": 7
+    }
+  ],
+  "test_methods": 53,
+  "public_source_jobs": {
+    "offline": "SUCCESS",
+    "anonymous_catalog": "SUCCESS"
+  },
+  "companion_public_checks": "Qualification Contract and Portability PASS; harness artifact portability was in-progress at last check",
+  "original_artifacts": [
+    {
+      "name": "r4-public-actor-task-interview-plan",
+      "artifact_id": 15975178994,
+      "provider_zip_sha256": "99e9f96b65430674e3ca535e8d34ba85827348df661f85bced3545242fa377cd",
+      "zip_bytes": 2307,
+      "independent_zip_sha_crc_verification": "PASS",
+      "actor_bindings": 8,
+      "actor_templates": 4,
+      "all_states": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "name": "r4-public-free-model-catalog",
+      "artifact_id": 15975661775,
+      "provider_zip_sha256": "de665b48feaaeed6cb5986d809deae806469f81d2f9c66c1b31e27b9e4809a85",
+      "zip_bytes": 524,
+      "independent_zip_sha_crc_verification": "PASS",
+      "candidate_free_models": 2
+    }
+  ],
+  "review_findings": [
+    {
+      "severity": "high",
+      "issue": "Management key persisted in same-UID parent process during native actor execution, despite child env scrub; possible Linux proc environ visibility under permissive kernel settings",
+      "correction": "three separate GitHub Actions steps and OS processes for mint, child-only actor, and management cleanup; old combined CLI disabled for real use",
+      "proof": "source/tests PASS; fake process repro outside GARM showed dummy parent env readable; physical GARM kernel permissions not independently tested"
+    },
+    {
+      "severity": "medium",
+      "issue": "Summary SCREEN_COMPLETE could override nonzero child process exit or no actual model calls",
+      "correction": "independent process-exit, 2-cell and observed 1-8 started-call consistency required",
+      "proof": "new negative tests PASS"
+    },
+    {
+      "severity": "medium",
+      "issue": "Cleanup donor source not revalidated before using new management credential process",
+      "correction": "pinned source verification before cleanup import",
+      "proof": "public source tests PASS"
+    }
+  ],
+  "resource_policy": {
+    "owner": "SemperSupra/agent-dispatch-private#20",
+    "rule": "For each verified shared free-tier cap, qualification <=20%, operational reserve >=50%, reset-aligned four six-hour slices; shared reservation required and client retries counted",
+    "current_account_quota": "UNKNOWN",
+    "live_quota_lease": "NONE_PROVEN",
+    "worst_case_wire_attempts": "UNKNOWN_NOT_BOUNDED_BY_8_LOGICAL_STARTS",
+    "release_gate": "HOLD_LIVE_INFERENCE"
+  },
+  "secrets": {
+    "management_credential_read": false,
+    "inference_child_key_minted": false,
+    "paid_model_called": false,
+    "secret_exposure": false
+  },
+  "limits": [
+    "Preflight/data are public, no authenticated provider inference executed.",
+    "No OS kernel isolation or same-UID protection qualified on target disposable runner.",
+    "Protected workflow remains DRAFT STACKED and requires independent review and authorized promotion.",
+    "Source tests do not establish live management-key validity, read/write privilege, quota or selfhost readiness."
+  ]
+}
