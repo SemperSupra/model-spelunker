@@ -1,0 +1,51 @@
+{
+  "schema": "harness-r9b-original-work-ledger-evidence/v1",
+  "owner_issue": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "draft_pr": "https://github.com/SemperSupra/model-spelunker/pull/509",
+  "source_sha": "686686a27d76e18b304923e22dc9ccb8d2032d3f",
+  "run": 48056753458,
+  "job": 147444136911,
+  "conclusion": "SUCCESS",
+  "archival_sources": [
+    "R5 original",
+    "R6 original",
+    "R7 original FAILED reviewer",
+    "R7R independently corrected original",
+    "R8 original"
+  ],
+  "input_immutable_archives": 5,
+  "model_calls_new": 0,
+  "original_task_attempts": 34,
+  "real_model_calls_original": 12,
+  "accepted_original_model_task_attempts": 3,
+  "accepted_known_operation_repetitions": 8,
+  "posthoc_promoted": 0,
+  "original_r7_native_ci": "FAILED_REVIEWER_NOOP",
+  "independent_repaired_R7_review": "PASS_BOUNDED",
+  "model_inference_wall_observed_seconds": 347.8155,
+  "model_actor_wall_observed_seconds": 351.6707,
+  "known_operation_wall_seconds": 8.69489,
+  "download_setup_tokens_energy": "UNKNOWN_NOT_ZERO",
+  "full_goodput_rate": "NOT_COMPARABLE",
+  "independent_critic": "PASS",
+  "adversarial_ledger_mutations_rejected": 15,
+  "unchanged_control": "PASS",
+  "original_archive_blob": "12ca5bd412a09c2ba41335040ccd815977f8ded4",
+  "original_log_sha256": "6781c060616aa0717caa8a38f22f9d790b0959bf133388e4f0acd3f732ba8a9b",
+  "archive_bytes": 2815,
+  "custody": "Raw CI job log bundle retained; independent SHA256 readback pending.",
+  "limitations": [
+    "Task attempts are not unique real-world engineering missions.",
+    "Cross-model and cross-task comparisons are not causal goodput estimates.",
+    "No computed rates without setup, tokens and energy where unobserved.",
+    "Provider response or posthoc parser view is not a second accepted engineering task.",
+    "GitHub supplemental harness-artifact portability run nonterminal at last readback."
+  ],
+  "archive": {
+    "path": "r9b-original-work-ledger.tar.gz",
+    "git_blob": "12ca5bd412a09c2ba41335040ccd815977f8ded4",
+    "sha256": "6781c060616aa0717caa8a38f22f9d790b0959bf133388e4f0acd3f732ba8a9b",
+    "bytes": 2815,
+    "files": 2
+  }
+}
