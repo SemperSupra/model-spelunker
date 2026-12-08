@@ -82,7 +82,7 @@ def task_actor_binding(model:str,preparation:str,taskdir:Path)->dict:
             "template_id":template_id,"actor_binding_id":fingerprint(embodiment),
             "template":template,"embodiment":embodiment,"qualification_state":"PLANNED_NOT_EXECUTED"}
 
-def screen_receipt(binding:dict,receipt:dict|None)->dict:
+def screen_receipt(binding:dict,receipt:dict|None,*,expected_workcell_commit:str|None=None)->dict:
     """Projection, not authoritative validation of native artifact bytes."""
     if receipt is None:return {"state":"NO_RECEIPT_CENSORED","reason":"NO_NATIVE_RECEIPT"}
     if not isinstance(receipt,dict):return {"state":"EVIDENCE_HOLD","reason":"INVALID_RECEIPT"}
@@ -136,6 +136,13 @@ def screen_receipt(binding:dict,receipt:dict|None)->dict:
         resolved=workload.get("resolved_models")
         if not isinstance(resolved,list) or resolved!=[model["id"]]:
             return {"state":"TASK_PASS_PROVENANCE_UNKNOWN","reason":"EFFECTIVE_MODEL_NOT_PROVEN"}
+        # A self-reported source hash alone cannot bind protected execution
+        # to the actual trusted GitHub workflow. Its trusted main commit is
+        # supplied separately by the protected controller at native runtime.
+        if (not isinstance(expected_workcell_commit,str)
+                or not COMMIT.fullmatch(expected_workcell_commit)
+                or substrate.get("profile_commit")!=expected_workcell_commit):
+            return {"state":"TASK_PASS_VENUE_UNOBSERVED","reason":"TRUSTED_WORKCELL_COMMIT_UNBOUND"}
         return {"state":"TASK_PASS_SCREEN","reason":"SINGLE_TASK_OBSERVATION_ONLY"}
     if errors or obs.get("candidate_exit_code")!=0:
         return {"state":"EXECUTION_CENSORED","reason":"ENGINE_OR_CANDIDATE_ERROR"}

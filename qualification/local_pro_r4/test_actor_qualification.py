@@ -56,8 +56,16 @@ class ActorInterviews(unittest.TestCase):
         self.assertEqual(binding["qualification_state"],"PLANNED_NOT_EXECUTED")
     def test_strict_same_actor_task_receipt_pass_is_screen_only(self):
         b=self.binding();r=self.native_receipt(b)
-        self.assertEqual(screen_receipt(b,r)["state"],"TASK_PASS_SCREEN")
+        self.assertEqual(screen_receipt(b,r,expected_workcell_commit="f"*40)["state"],"TASK_PASS_SCREEN")
         self.assertEqual(screen_receipt(b,None)["state"],"NO_RECEIPT_CENSORED")
+    def test_candidate_workcell_commit_must_be_independently_bound(self):
+        binding=self.binding()
+        receipt=self.native_receipt(binding)
+        self.assertEqual(screen_receipt(binding,receipt)["state"],"TASK_PASS_VENUE_UNOBSERVED")
+        self.assertEqual(screen_receipt(binding,receipt,expected_workcell_commit="a"*40)["state"],"TASK_PASS_VENUE_UNOBSERVED")
+        self.assertEqual(screen_receipt(binding,receipt,expected_workcell_commit="not-a-commit")["state"],"TASK_PASS_VENUE_UNOBSERVED")
+        self.assertEqual(screen_receipt(binding,receipt,expected_workcell_commit="f"*40)["state"],"TASK_PASS_SCREEN")
+
     def test_bad_model_harness_venue_cost_and_task_never_pass(self):
         b=self.binding()
         for path,val in [(("candidate","model","id"),COHORT[1]),

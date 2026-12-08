@@ -113,6 +113,9 @@ def mint(args,key_module=None,read_module=None,quota_release=None)->dict:
 def actor(args,invoke=None)->dict:
     """Child-only process: NO management key, no key creation or admin API."""
     admitted()
+    workcell_commit=os.environ.get("GITHUB_SHA","")
+    if not re.fullmatch(r"[a-f0-9]{40}",workcell_commit):
+        raise Boundary("PROTECTED_GITHUB_WORKCELL_COMMIT_UNOBSERVED")
     if os.environ.get(MGMT):
         raise Boundary("MANAGEMENT_KEY_PRESENT_IN_ACTOR_STEP")
     _admit_sources(args.subject,args.canonical,args.donor,args.preflight,args.expected_subject_sha)
@@ -127,6 +130,7 @@ def actor(args,invoke=None)->dict:
     cmd=[sys.executable,str(args.subject/"qualification/local_pro_r4/live_screen.py"),
         "--canonical",str(args.canonical),"--task",TASK,"--model",MODEL,
         "--native-python",str(args.native_python),
+        "--workcell-commit",workcell_commit,
         "--output",str(args.temporary/"r4-interview")]
     try:
         if invoke is None:

@@ -31,6 +31,7 @@ class PhaseTests(unittest.TestCase):
     def setUp(self):
         self.old=dict(os.environ)
         os.environ.update({"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
+                           "GITHUB_SHA":"f"*40,
                            "OPENROUTER_MANAGEMENT_KEY":"ONLY_FAKE_MANAGEMENT_CREDENTIAL"})
         self.tmp=tempfile.TemporaryDirectory()
         self.root=Path(self.tmp.name)
@@ -55,6 +56,8 @@ class PhaseTests(unittest.TestCase):
             self.assertNotIn("GITHUB_TOKEN",env)
             self.assertNotIn("OPENAI_API_KEY",env)
             self.assertEqual(env["OPENROUTER_API_KEY"],"sk-or-v1-DUMMY_TEST_NOT_REAL")
+            self.assertIn("--workcell-commit",cmd)
+            self.assertEqual(cmd[cmd.index("--workcell-commit")+1],"f"*40)
             if invoke_error:raise RuntimeError("DON'T PRINT ANY SECRET")
             path=self.args.temporary/"r4-interview"
             path.mkdir()
@@ -134,6 +137,14 @@ class PhaseTests(unittest.TestCase):
         self.assertEqual(self.provider.disabled,0)
         c=self.cleanup()
         self.assertEqual(c["state"],"DISABLED_VERIFIED")
+    def test_missing_protected_workcell_sha_censors_actor_before_inference(self):
+        self.mint()
+        os.environ.pop("OPENROUTER_MANAGEMENT_KEY",None)
+        os.environ.pop("GITHUB_SHA",None)
+        with self.assertRaises(phases.Boundary) as e:
+            phases.actor(self.args,invoke=lambda *_:None)
+        self.assertIn("PROTECTED_GITHUB_WORKCELL_COMMIT_UNOBSERVED",str(e.exception))
+        self.assertEqual(self.cleanup()["state"],"DISABLED_VERIFIED")
     def test_actor_cannot_start_with_management_env(self):
         self.mint()
         with self.assertRaises(phases.Boundary):phases.actor(self.args,invoke=lambda *_:None)
