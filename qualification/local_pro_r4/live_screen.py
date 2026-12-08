@@ -151,7 +151,8 @@ def run_arm(root,runtime,model,mode,task_id,case,workcell_commit):
          "--substrate-profile-id",SUBSTRATE_ID,
          "--substrate-profile-commit",workcell_commit,
          "--timeout-override","60",
-         "--candidate-env-mode","minimal"]
+         "--candidate-env-mode","minimal",
+         "--strict-write-scope"]
     for field in ("OPENROUTER_API_KEY","MODEL_SPELUNKER_MODEL","MODEL_SPELUNKER_PREP_MODE",
                   "MODEL_SPELUNKER_REASONING_EFFORT","MODEL_SPELUNKER_MAX_ITERATIONS",
                   "MODEL_SPELUNKER_MAX_TOKENS","MODEL_SPELUNKER_TOOL_HINT_MODE",
@@ -213,12 +214,12 @@ def main():
     args=parser.parse_args()
     require(len(args.workcell_commit)==40 and all(c in "0123456789abcdef" for c in args.workcell_commit), "TRUSTED_WORKCELL_COMMIT_UNOBSERVED")
     args.canonical=args.canonical.resolve(strict=True)
-    require(subprocess.check_output(["git","-C",str(args.canonical),"rev-parse","HEAD"],text=True).strip()=="fecb431cd156b7749570f5788ddb4f900137ab42","CANONICAL_SOURCE_NOT_REVIEWED")
+    require(subprocess.check_output(["git","-C",str(args.canonical),"rev-parse","HEAD"],text=True).strip()=="3cce7a3bec6df884b5856cd81e046ef594fcff02","CANONICAL_SOURCE_NOT_REVIEWED")
     args.output=args.output.absolute();args.output.mkdir(parents=True,exist_ok=False)
     result={"schema":"local-pro-r4-protected-garm-v1","scope":"PROTECTED_DISPOSABLE_GARM_EXACT_FREE_MODEL_EXPLORATORY",
        "protected_workcell_commit":args.workcell_commit,
        "source_commit":subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip(),
-       "canonical_source_commit":"fecb431cd156b7749570f5788ddb4f900137ab42",
+       "canonical_source_commit":"3cce7a3bec6df884b5856cd81e046ef594fcff02",
        "task":args.task,"source_preparation":"source-index-v1","provider_remaining_request_quota":"UNOBSERVED",
        "case_results":[],"started_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
        "accepted_work_gains":"NOT_EVALUATED"}
