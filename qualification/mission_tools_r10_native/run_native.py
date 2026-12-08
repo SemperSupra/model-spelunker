@@ -169,6 +169,7 @@ export default function(pi: any) {
                 receipts["cases"].append(row)
                 print("R10_NATIVE_CASE="+json.dumps({"case":case,"native_exit":code,
                   "tool_calls":len(trace_rows),"tool_reasons":[t["result"].get("reason") if t.get("result") else "NO_RECEIPT" for t in trace_rows],
+                  "tool_error_types":[t["result"].get("error_type") if t.get("result") else "NO_RECEIPT" for t in trace_rows],
                   "provider_requests":len(wire),"declared_tool":wire[0]["tool_registered_on_first_request"] if wire else False,"native_stderr":stderr[:180],"file_changed":final!=SRC,"wall_s":row["elapsed_wall_seconds"]}),flush=True)
     finally:
         server.shutdown();server.server_close();thread.join(timeout=3)
