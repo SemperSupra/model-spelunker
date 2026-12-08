@@ -1,0 +1,81 @@
+{
+  "schema": "agent-herding-r4k-billing-route-negative-controls-v1",
+  "date": "2026-12-08",
+  "state": "PUBLIC_R4_SOURCE_AND_SYNTHETIC_QUALIFIED; PROTECTED_INFERENCE_NOT_RUN",
+  "source": {
+    "repository": "SemperSupra/model-spelunker",
+    "pr": 478,
+    "commit": "926f7877e11030267bfe07b9b570e3501bef6649",
+    "draft": true,
+    "merged": false
+  },
+  "native_ci": {
+    "run_id": 48056515413,
+    "source_offline": "success",
+    "public_catalog": "success",
+    "deterministic_methods": 81,
+    "suites": [
+      10,
+      3,
+      9,
+      7,
+      11,
+      5,
+      5,
+      20,
+      11
+    ],
+    "portability_run": 48056515441,
+    "portability": "success",
+    "harness_artifact_run": 48056515354,
+    "harness_artifact": "success",
+    "contract_run": 48056515335,
+    "contract_at_closeout": "queued_NOT_CLAIMED"
+  },
+  "independent_artifacts": [
+    {
+      "id": 16165601901,
+      "name": "r4-public-canonical-producer-probe",
+      "sha256": "805f90b652f575d815fec01b225ae59ebf2bec3d941bc070956816726f3449d8",
+      "bytes": 961,
+      "member_sha256": "afb2e687d029ea3036ea14b0ca2c2d504b598ce4aad369b4abfa6cd844afac85",
+      "crc_sha_json_verified": true
+    },
+    {
+      "id": 16164134892,
+      "name": "r4-public-free-model-catalog",
+      "sha256": "3646fe3fe6006979977d161027baa3beecff82adf5b22b71714130eb0479da5f",
+      "bytes": 524,
+      "member_sha256": "f32080990ea70039ca765bd44e8b48b57f8cfcf5ffae820c3fd6fed71080c215",
+      "crc_sha_json_verified": true
+    },
+    {
+      "id": 16163909524,
+      "name": "r4-public-actor-task-interview-plan",
+      "sha256": "26a88aae2d728cd9a9bf016e114c7e9e2ab779c9637dd43bcf5e42fa02d920fb",
+      "bytes": 2435,
+      "member_sha256": "b9ea36fa266cf8bec07690218a81fed4d38079a47fbb8bf0e05cc573649da05f",
+      "crc_sha_json_verified": true
+    }
+  ],
+  "findings": [
+    "Observed finite exactly-zero provider cost is required for a task-pass screen; missing/negative/positive/NaN/Inf/bool/string must not count as zero-price inference",
+    "Observed non-BYOK route is required, is_byok_values must be exactly [false] for task acceptance; unknown/mixed/true holds",
+    "Model call started count must be exact integer >0, not bool/negative/zero",
+    "Resolved actual model ID must match exact requested free-model slug; absent/alternate model censored",
+    "Task correctness remains independent of paid-route, proof and scope qualification"
+  ],
+  "authority": {
+    "actual_model_calls": 0,
+    "management_key_access": false,
+    "child_key_mint": 0,
+    "shared_quota_lease": false,
+    "paid_resources": false,
+    "source_merge": false
+  },
+  "limits": [
+    "Original R4K source remains draft and includes a legacy hosted secret-bearing workflow; do not merge without stacked R4M safety removal",
+    "Source test receipt is not a real configured actor success",
+    "Protected private R4 workcell remains preflight-only and unmerged"
+  ]
+}
