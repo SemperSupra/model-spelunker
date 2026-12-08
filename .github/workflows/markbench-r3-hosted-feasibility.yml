@@ -1,0 +1,60 @@
+name: MarkBench R3 Zero-Price Hosted Actor Feasibility
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/markbench-r3-hosted-feasibility.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: markbench-r3-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-and-free-candidate-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assert frozen task and explicitly zero-token-price candidate contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib
+          cat=json.loads(pathlib.Path("qualification/models/hosted-api.json").read_text())
+          c=cat["candidates"]["openrouter-google-gemma-4-31b-free"]
+          assert c["treatment_kind"]=="model"
+          assert c["provider"]=="openrouter"
+          assert c["cost_class"]=="zero-token-price"
+          assert c["model"].endswith(":free")
+          for task in ("markbench-release-direct-v0","markbench-triage-direct-v0"):
+              p=pathlib.Path("qualification/tasks")/task
+              d=json.loads((p/"task.json").read_text())
+              assert d["id"]==task and d["verifier"]=="verify.py"
+              assert len(d["allowed_write_paths"])==1
+          print("PASS R3 pre-inference source and proposed free-candidate boundary")
+          PY
+          python3 qualification/tasks/markbench-release-direct-v0/verify.py --self-test
+          python3 qualification/tasks/markbench-triage-direct-v0/verify.py --self-test
+
+  two-direct-baseline-actors:
+    needs: source-and-free-candidate-preflight
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        task: [markbench-release-direct-v0, markbench-triage-direct-v0]
+    uses: ./.github/workflows/openworker-hosted-api-qualification.yml
+    with:
+      candidate: openrouter-google-gemma-4-31b-free
+      task: ${{ matrix.task }}
+      max_iterations: '4'
