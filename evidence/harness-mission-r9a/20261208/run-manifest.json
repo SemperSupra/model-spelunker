@@ -1,0 +1,69 @@
+{
+  "schema": "harness-r9a-original-output-diagnosis-evidence/v1",
+  "owner_issue": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "draft_pr": "https://github.com/SemperSupra/model-spelunker/pull/508",
+  "source_sha": "79b8016b00eab8936d93bc41e3e38c97e7b67232",
+  "run": 48056335603,
+  "job": 147442696748,
+  "conclusion": "SUCCESS",
+  "input_original_R8_sha256": "d133af098b886bf30c95874bd596f0573bfc6852535f6c5745ef4d28650b4fec",
+  "new_model_calls": 0,
+  "original_real_model_calls": 4,
+  "original_task_acceptance": "1/4 strict and 1/4 syntax, unchanged",
+  "original_output_classification": {
+    "ONE_LINE": 2,
+    "MULTILINE": 1,
+    "FENCED_OR_MARKDOWN": 1,
+    "EMPTY": 0
+  },
+  "model_finish_reasons": "stop in all four cases",
+  "classification_detail": [
+    {
+      "case": "rep0-ascending_pairs",
+      "shape": "MULTILINE",
+      "strict": "NOT_SINGLE_LINE",
+      "syntax": "NOT_SINGLE_LINE",
+      "len": 214
+    },
+    {
+      "case": "rep0-nonnegative_count",
+      "shape": "ONE_LINE",
+      "strict": "EXACT_ONE_LINE",
+      "syntax": "EXACT_ONE_LINE",
+      "len": 15
+    },
+    {
+      "case": "rep1-nonnegative_count",
+      "shape": "ONE_LINE",
+      "strict": "MISSING_COLON",
+      "syntax": "STATEMENT_GRAMMAR",
+      "len": 26
+    },
+    {
+      "case": "rep1-ascending_pairs",
+      "shape": "FENCED_OR_MARKDOWN",
+      "strict": "NOT_SINGLE_LINE",
+      "syntax": "NOT_SINGLE_LINE",
+      "len": 246
+    }
+  ],
+  "original_independent_review": "PASS",
+  "altered_evidence_controls_rejected": 12,
+  "original_archive_blob": "a900a41d5261afb2b1adc262b2beb85e87aeff81",
+  "original_log_sha256": "d626a621299f335476af9381ed2deccb5b55401bf1f65d4fe52717e509b4ed38",
+  "archive_bytes": 1950,
+  "custody": "Source raw CI job log bundle retained; independently SHA256 readback still pending.",
+  "limitations": [
+    "No actor inference rerun or original task credit promotion.",
+    "Output shape and source grammar cause, not hidden model reasoning, attested.",
+    "No local sovereign host or actual production task verification.",
+    "GitHub supplemental contract check queued at last readback; do not claim all companions green."
+  ],
+  "archive": {
+    "path": "r9a-original-output-diagnosis.tar.gz",
+    "git_blob": "a900a41d5261afb2b1adc262b2beb85e87aeff81",
+    "sha256": "d626a621299f335476af9381ed2deccb5b55401bf1f65d4fe52717e509b4ed38",
+    "bytes": 1950,
+    "files": 2
+  }
+}
