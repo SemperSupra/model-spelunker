@@ -99,5 +99,29 @@
     "R0/R1/R2 original FAIL receipts retained with exact candidate SHA; no verifier weakened to pass the final run.",
     "Original GitHub log archive byte SHA256 independently recheck before strong custody claim.",
     "No PR merge/deployment/private runtime or host access."
+  ],
+  "independent_binary_custody": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently compute SHA256 with positive-control-tested pure JavaScript; match initial Actions job-log digest, byte length, original git blob",
+    "checked_original_archives": 4,
+    "failed_archives_preserved": 3,
+    "all_matched": true
+  },
+  "companion_public_workflows_final": [
+    {
+      "run_id": 48059224609,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 48059224655,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 48059224635,
+      "status": "completed",
+      "conclusion": "success"
+    }
   ]
 }
