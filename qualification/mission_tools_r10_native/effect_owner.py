@@ -5,8 +5,8 @@ Tool invocation never implies authorization; the exact workcell grant is checked
 import fcntl, hashlib, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 TARGET="src/ledger.py"
-OLD="            total -= value\n"
-NEW="            total += value\n"
+OLD=b"            total -= value\n"
+NEW=b"            total += value\n"
 def sha(b):return hashlib.sha256(b).hexdigest()
 def pairs(xs):
     obj={}
