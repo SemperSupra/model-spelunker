@@ -33,7 +33,7 @@
   "original_archive_blob": "12ca5bd412a09c2ba41335040ccd815977f8ded4",
   "original_log_sha256": "6781c060616aa0717caa8a38f22f9d790b0959bf133388e4f0acd3f732ba8a9b",
   "archive_bytes": 2815,
-  "custody": "Raw CI job log bundle retained; independent SHA256 readback pending.",
+  "custody": "Independent byte-level GitHub original archive readback and SHA256 passed; source candidate PR unchanged.",
   "limitations": [
     "Task attempts are not unique real-world engineering missions.",
     "Cross-model and cross-task comparisons are not causal goodput estimates.",
@@ -47,5 +47,33 @@
     "sha256": "6781c060616aa0717caa8a38f22f9d790b0959bf133388e4f0acd3f732ba8a9b",
     "bytes": 2815,
     "files": 2
-  }
+  },
+  "independent_binary_custody": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently compute SHA256 using a positive-control-tested pure JavaScript implementation; match original cloud job log digest, raw byte count and Git blob",
+    "sha256": "6781c060616aa0717caa8a38f22f9d790b0959bf133388e4f0acd3f732ba8a9b",
+    "bytes": 2815,
+    "blob": "12ca5bd412a09c2ba41335040ccd815977f8ded4",
+    "matches": true
+  },
+  "companion_public_workflows_at_last_readback": [
+    {
+      "run": 48056753310,
+      "name": "Qualification Contract Check",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 48056753650,
+      "name": "Qualification Portability Rehearsal",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 48056753584,
+      "name": "Harness Artifact Portability",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
 }
