@@ -17,6 +17,24 @@ def reply(*,used=12,limit=50,remaining=38):
             "used": used,"limit":limit,"remaining":remaining}}}
 
 class NativeDailyQuota(unittest.TestCase):
+    def test_json_duplicate_authority_and_counter_members_are_held(self):
+        import io
+        from unittest.mock import patch
+        import live_screen
+        cases=[
+            b'{"data":{"is_management_key":true,"is_management_key":false}}',
+            b'{"data":{"free_model_daily_requests":{"used":49,"used":0,"limit":50,"remaining":50}}}',
+            b'{"data":{},"data":{}}',
+            b'{"data":{"nested":{"unknown":1,"unknown":2}}}',
+        ]
+        for body in cases:
+            with patch("urllib.request.urlopen",return_value=io.BytesIO(body)):
+                with self.assertRaises(live_screen.Hold):
+                    live_screen.get_json("https://openrouter.ai/api/v1/key")
+        good=b'{"data":{"is_management_key":false,"is_provisioning_key":false}}'
+        with patch("urllib.request.urlopen",return_value=io.BytesIO(good)):
+            self.assertFalse(live_screen.get_json("https://openrouter.ai/api/v1/key")["data"]["is_management_key"])
+
     def test_present_count_is_sensor_not_lease(self):
         result=extract_free_model_daily(reply(),observed_at=NOW)
         self.assertEqual((result["used"],result["limit"],result["remaining"]),(12,50,38))

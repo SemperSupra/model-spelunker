@@ -22,11 +22,21 @@ def save(path,obj):
     with path.open("x",encoding="utf-8") as f:
         json.dump(obj,f,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False);f.write("\n")
 def read_json(path):return json.loads(path.read_text(encoding="utf-8"))
+def reject_duplicate_provider_keys(pairs):
+    """Fail closed on ambiguous provider JSON at every nested object depth."""
+    result={}
+    for field,value in pairs:
+        if field in result:
+            raise Hold("PROVIDER_RESPONSE_DUPLICATE_JSON_FIELD")
+        result[field]=value
+    return result
+
 def get_json(url,key=None):
     headers={"Accept":"application/json","User-Agent":"SemperSupra-R4-free-qualification"}
     if key:headers["Authorization"]="Bearer "+key
     req=urllib.request.Request(url,headers=headers)
-    with urllib.request.urlopen(req,timeout=22) as response:return json.load(response)
+    with urllib.request.urlopen(req,timeout=22) as response:
+        return json.load(response,object_pairs_hook=reject_duplicate_provider_keys)
 def admit(key,selected_model):
     require(bool(key),"TRUSTED_KEY_NOT_PRESENT")
     # Provider-native free usage counters are read-only, not a reservation.
