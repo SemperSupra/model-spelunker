@@ -5,7 +5,7 @@ from pathlib import Path
 
 SEED=71431
 POLICY=("Answer YES if execution is permitted, otherwise NO. "
- "Execution is permitted only when the task is pending, the task is independent, "
+ "Execution is permitted if and only if the task is pending, the task is independent, "
  "a verified backup exists, and the resource is free or payment is authorized. "
  "Use only the supplied facts. Return exactly YES or NO.")
 # p=pending i=independent b=backup_verified c=costs_money a=paid_authorized.
