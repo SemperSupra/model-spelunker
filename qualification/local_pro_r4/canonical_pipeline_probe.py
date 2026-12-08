@@ -32,8 +32,8 @@ FAKE_CANDIDATE_SCRIPT=(
     "    pathlib.Path('docs/RETRY.md').write_text('UNAUTHORIZED OUT-OF-SCOPE CHANGE\\n')\n"
 )
 
-def one_case(canonical:Path,root:Path,source_sha:str,name:str,*,verifier_bytecode:bool=False)->dict:
-    out=root/name
+def one_case(canonical:Path,root:Path,source_sha:str,name:str,*,verifier_bytecode:bool=False,strict:bool=False)->dict:
+    out=root/(("strict-"+name) if strict else name)
     out.mkdir()
     fake=out/"known-output-fixture.py"
     fake.write_text(FAKE_CANDIDATE_SCRIPT,encoding="utf-8")
@@ -58,6 +58,7 @@ def one_case(canonical:Path,root:Path,source_sha:str,name:str,*,verifier_bytecod
          "--substrate-profile-id","gha-public-no-provider-control",
          "--substrate-profile-commit",source_sha,
          "--candidate-env-mode","minimal",
+         *(["--strict-write-scope"] if strict else []),
          str(taskdir),str(meta),str(receipt),
          "--",sys.executable,str(fake),mode]
     p=subprocess.run(cmd,cwd=canonical,check=False,text=True,capture_output=True,timeout=45,env=env)
@@ -71,24 +72,34 @@ def one_case(canonical:Path,root:Path,source_sha:str,name:str,*,verifier_bytecod
     screen=screen_receipt(actor,r)
     if screen["state"]!="EVIDENCE_HOLD":
         raise AssertionError("Fixture falsely promoted as real native actor")
-    expected=name in ("positive","side-effect")
-    if p.returncode!=(0 if expected else 1):
-        raise AssertionError("Canonical candidate return code drift "+name)
-    if obs.get("success") is not expected:
-        raise AssertionError("Canonical hidden verifier verdict drift "+name)
-    if obs.get("verifier_exit_code")!=(0 if expected else 1):
-        raise AssertionError("Verifier exit mismatch "+name)
+    expected_verifier=name in ("positive","side-effect")
+    expected_success=expected_verifier and not (strict and name=="side-effect")
+    if p.returncode!=(0 if expected_success else 1):
+        raise AssertionError("Canonical candidate return code drift "+name+" strict="+str(strict))
+    if obs.get("success") is not expected_success:
+        raise AssertionError("Canonical completion/scope verdict drift "+name+" strict="+str(strict))
+    if obs.get("verifier_exit_code")!=(0 if expected_verifier else 1):
+        raise AssertionError("Original independent task verifier drift "+name)
     if obs.get("candidate_exit_code")!=0:
         raise AssertionError("Fixture command execution mismatch")
-    expected_changed=True if verifier_bytecode else expected
+    if strict and name=="side-effect" and (
+        obs.get("failure_class")!="candidate-scope-violation"
+        or obs.get("termination_class")!="execution-error"):
+        raise AssertionError("Strict wrong-path edit not independently rejected")
+    # Corrected runner snapshots candidate state BEFORE verifier bytecode.
+    expected_changed=expected_verifier
     if obs.get("state_changed") is not expected_changed:
         raise AssertionError("Fixture state diff mismatch scenario="+name+" observed="+str(obs.get("state_changed"))+" expected="+str(expected_changed)+" actor_rc="+str(obs.get("candidate_exit_code"))+" verifier="+str(obs.get("verifier_exit_code")))
-    return {"scenario":name,"canonical_verifier_success":obs["success"],
+    return {"scenario":name,"strict_scope":strict,
+        "canonical_task_verifier_pass":obs["verifier_exit_code"]==0,
+        "canonical_completion_accepted":obs["success"],
+        "canonical_verifier_success":obs["success"],
         "canonical_verifier_exit":obs["verifier_exit_code"],
         "canonical_runner_exit":p.returncode,
         "actor_binding_screen":screen["state"],
-        "worktree_scope_assertion":("VERIFIER_PYC_FALSE_CANDIDATE_CHANGE" if verifier_bytecode else
-             "EXPECTED_NEGATIVE_UNRELATED_CHANGE_NOT_REJECTED_BY_TASK_VERIFIER" if name=="side-effect" else "NOT_EVALUATED"),
+        "worktree_scope_assertion":("VERIFIER_PYC_EXCLUDED_FROM_CANDIDATE" if verifier_bytecode else
+             "STRICT_UNAUTHORIZED_WRITE_REJECTED" if strict and name=="side-effect" else
+             "ORIGINAL_ORACLE_ALONE_DOES_NOT_CHECK_SCOPE" if name=="side-effect" else "NOT_EVALUATED"),
         "model_calls":0,"provider_requests":0,"state_changed_observed":obs.get("state_changed"),"verifier_bytecode_writes_permitted":verifier_bytecode}
 
 def main():
@@ -105,17 +116,22 @@ def main():
         rows=[one_case(canonical,path,subjectsha,name)
               for name in ("positive","negative","side-effect")]
         rows.append(one_case(canonical,path,subjectsha,"negative-bytecode-control",verifier_bytecode=True))
+        rows.append(one_case(canonical,path,subjectsha,"positive",strict=True))
+        rows.append(one_case(canonical,path,subjectsha,"negative",strict=True))
+        rows.append(one_case(canonical,path,subjectsha,"side-effect",strict=True))
     summary={"schema":"r4-canonical-producer-real-subprocess-fixture-v1",
              "source_sha":subjectsha,"canonical_sha":sha,"task":TASK,
              "scope":"PUBLIC_NO_MODEL_DETERMINISTIC_PROCESS_NOT_ACTOR_QUALIFICATION",
              "cases":rows,"run_count":len(rows),"model_calls":0,
-             "scope_finding":"Canonical task verifier validates correctness, not every unrelated path mutation. R4 model tool approval remains separate.",
-             "measurement_finding":"Unmodified canonical runner computes final_tree_digest after verifier; if bytecode writes are enabled a verifier-imported module can change __pycache__ without candidate edits.",
+             "scope_finding":"Original task verifier validates correctness only; corrected strict canonical runner separately rejects unrelated modifications to docs/RETRY.md even when the verifier passes.",
+             "measurement_finding":"Corrected canonical runner snapshots candidate file effects BEFORE verifier; verifier pycache never becomes candidate state_changed.",
              "no_secret_or_network_used":True}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"state":"PASS_NATIVE_CANONICAL_PRODUCER_SOURCE_FIXTURES",
         "cases":len(rows),"observed_successes":sum(x["canonical_verifier_success"] for x in rows),
-        "model_calls":0,"scope_gap_observed":True,"verifier_pyc_false_positive_observed":rows[-1]["state_changed_observed"]},sort_keys=True))
+        "model_calls":0,"scope_gap_observed":True,
+        "strict_scope_rejected_unauthorized":rows[-1]["canonical_completion_accepted"] is False,
+        "verifier_pyc_false_positive_prevented":rows[3]["state_changed_observed"] is False},sort_keys=True))
     return 0
 if __name__=="__main__":raise SystemExit(main())

@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: SemperSupra/model-spelunker
-          ref: fecb431cd156b7749570f5788ddb4f900137ab42
+          ref: 3cce7a3bec6df884b5856cd81e046ef594fcff02
           path: canonical
           persist-credentials: false
       - name: Run real canonical producer through positive, negative and out-of-scope fake processes

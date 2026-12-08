@@ -13,7 +13,7 @@ from core import COHORT,TASK_FILES,Hold
 HARNESS_REV="5bc10d928e0b64aae74313349a3b17bd19643ae2"
 HARNESS_ARTIFACT=("ghcr.io/sempersupra/model-spelunker-harness-openworker"
                   "@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83")
-RUNNER_REV="fecb431cd156b7749570f5788ddb4f900137ab42"
+RUNNER_REV="3cce7a3bec6df884b5856cd81e046ef594fcff02"
 SOURCE_ADAPTER="qualification/adapters/openworker_projected.py"
 SUBSTRATE_ID="ad-disposable-garm-openrouter-free-r4"
 COMMIT=re.compile(r"^[0-9a-f]{40}$")
