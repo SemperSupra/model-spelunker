@@ -1,0 +1,91 @@
+{
+  "schema": "harness-crystallization-r8-prospective-evidence/v1",
+  "date": "2026-12-08",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "source_pr": "https://github.com/SemperSupra/model-spelunker/pull/506",
+  "source_base_sha": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "qualified_source_sha": "4b5d62a1709b8cad2e2b0959e3b8e67891da1101",
+  "historical_failed_iteration": {
+    "source_sha": "db52fe7ba9e71b698945a8c3c61110aacac352ef",
+    "workflow_run": 47981038785,
+    "source_controls_passed": 27,
+    "source_controls_total": 28,
+    "model_calls": 0,
+    "diagnosis": "Source-only negative fixture attempted to mutate `values` where `nonnegative_count` correction contained only `value`; immutable false negative observed, no model access before source gate. Corrected only authored negative control input; original run remains failed."
+  },
+  "qualified_public_run": {
+    "workflow_run": 47981242569,
+    "source_contract_job": 147190805818,
+    "native_model_job": 147190806311,
+    "conclusion": "success",
+    "source_contract_controls": 28,
+    "source_contract_passed": 28,
+    "independent_mutated_receipts_rejected": 11,
+    "companion_workflows": [
+      {
+        "id": 47981242673,
+        "name": "Qualification Contract Check",
+        "conclusion": "success"
+      },
+      {
+        "id": 47981242639,
+        "name": "Qualification Portability Rehearsal",
+        "conclusion": "success"
+      },
+      {
+        "id": 47981242690,
+        "name": "Harness Artifact Portability",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "actual_model": {
+    "native_pi": "@earendil-works/pi-coding-agent@1.6.0",
+    "node": "22.23.5",
+    "model": "qwen3:1.7b",
+    "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "backend": "Ollama 0.34.1 CPU",
+    "ollama_archive_sha256": "f361dc3992ec07e4ad429f4bb2d10d4663ba2c295f9a9a688c7d52f4ba650034",
+    "actual_model_calls": 4,
+    "new_model_provider_keys": 0
+  },
+  "results": {
+    "families": [
+      "ascending_pairs",
+      "nonnegative_count"
+    ],
+    "reps_per_family": 2,
+    "strict_accepted": 1,
+    "compiler_protector_accepted": 1,
+    "normalizer_added_unique_outcomes": 0,
+    "unique_accepted_task_attempts": 1,
+    "accepted_case": "rep0-nonnegative_count",
+    "other_cases": [
+      "rep0-ascending_pairs",
+      "rep1-nonnegative_count",
+      "rep1-ascending_pairs"
+    ],
+    "inference_wall_seconds_sum": 177.1315,
+    "pi_wall_seconds_sum": 178.2444,
+    "run_driver_wall_seconds": 178.4687,
+    "observed_output_token_count": "UNKNOWN",
+    "energy_cost": "UNKNOWN",
+    "full_runner_download_setup": "NOT_INCLUDED_IN_PER_CASE_SUM",
+    "claim": "Prospective small public screen: no incremental gain from syntax protector; no statistical generalization to operational actor goodput."
+  },
+  "original_archive": {
+    "path": "r8-public-native-prospective.tar.gz",
+    "git_blob": "e74318c88c01561d778653cb529273c2fc1821b2",
+    "sha256": "d133af098b886bf30c95874bd596f0573bfc6852535f6c5745ef4d28650b4fec",
+    "bytes": 3251,
+    "files": 2
+  },
+  "limits": [
+    "Original R7 initial CI failure retained separately from R7R independent correction and R7D posthoc response normalizer.",
+    "Native R8 one-line/terminal-colon predeclared policy cannot rewrite arbitrary source or claim unaccepted work.",
+    "The 1/4 results are task attempts, not four independent engineering mission objectives.",
+    "No actual private Git/task or sovereign hardware model; disposable public fixtures only.",
+    "No production admission, package promotion, authority grant, protected host/runner use, paid external inference, merge, CPE concept promotion.",
+    "Original source/receipt SHA256 readback to be independently verified before strong custody claim."
+  ]
+}
