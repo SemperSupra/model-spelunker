@@ -1,0 +1,103 @@
+{
+  "schema": "harness-r10a-native-tool-effect-evidence/v1",
+  "date": "2026-12-08",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "draft_pr": "https://github.com/SemperSupra/model-spelunker/pull/511",
+  "qualified_source_sha": "3b89b245d4c625785a5935b911d80d0d93eddb9f",
+  "actor": "real native @earendil-works/pi-coding-agent@1.6.0 on Node22.23.5",
+  "provider": "deterministic-localhost-OpenAI-SSE-no-language-model",
+  "model_inference_calls": 0,
+  "scope": "public disposable Git synthetic one-line source repair; no authenticated production tool effect",
+  "runs": [
+    {
+      "iteration": "r0",
+      "source": "0fe50ac7b99512598a2bc307b6b72c1f41b1e660",
+      "run": 48058208956,
+      "job": 147449132152,
+      "conclusion": "failure",
+      "root_cause": "Pi --no-tools disabled extension tools; zero native tool effects, source remained unchanged; independent critic also had string-to-bytes SHA TypeError",
+      "bundle": {
+        "path": "r0-disabled-extension-tool-failure.tar.gz",
+        "blob": "1272c33319517ae7c51dffc7951847e719fe1e42",
+        "sha256": "13876072f72edd1fcc2f274f673e8b0f6d12c10dcc3101e23e64a3450752e725",
+        "bytes": 2344,
+        "files": 1
+      }
+    },
+    {
+      "iteration": "r1",
+      "source": "552e2126fbfd294e1911ec2befe94689c2145f0f",
+      "run": 48058542612,
+      "job": 147450286900,
+      "conclusion": "failure",
+      "root_cause": "Native typed tool exposed through repair_line-only allowlist, seven real tool invocations; owner returned EXCEPTION on valid tool args, independent critic correctly gave 0 accepted tasks",
+      "bundle": {
+        "path": "r1-native-tool-owner-exception-failure.tar.gz",
+        "blob": "55ca179c6afb6db369bd332e6755f98b17faffed",
+        "sha256": "f7c659865262e664c323a61aca98ff79f936d264bc4292dedf592d2887f6bfad",
+        "bytes": 3295,
+        "files": 2
+      }
+    },
+    {
+      "iteration": "r2",
+      "source": "d16bef9ff6bf2f2ff0010b51675c05571d851f96",
+      "run": 48059046933,
+      "job": 147452025757,
+      "conclusion": "failure",
+      "root_cause": "Native tool owner errors precisely TypeError on byte-file access with string OLD/NEW literals; no edits admitted; invalid args correctly denied",
+      "bundle": {
+        "path": "r2-exact-owner-typeerror-failure.tar.gz",
+        "blob": "a51650f91d0ce90d7daa5c64b03d5ad0ea371589",
+        "sha256": "f46f0d0b7cd3508d6bd60077b02a3ca1a3582a1b037d77c9ed97ca155117b804",
+        "bytes": 3306,
+        "files": 2
+      }
+    },
+    {
+      "iteration": "r3",
+      "source": "3b89b245d4c625785a5935b911d80d0d93eddb9f",
+      "run": 48059224645,
+      "job": 147452627106,
+      "conclusion": "success",
+      "native_registered_tool_calls": 7,
+      "qualified_task_attempts": 7,
+      "accepted_original_task_attempts": 3,
+      "real_model_calls": 0,
+      "provider_synthetic_requests": 14,
+      "real_disposable_git_file_edits": 3,
+      "adversarial_receipt_controls_rejected": 11,
+      "denied_or_missing_cases": 4,
+      "duplicate_effects_reapplied": 0,
+      "bundle": {
+        "path": "r3-qualified-native-tool-effect.tar.gz",
+        "blob": "3eb695f182793963523e8020351fc2d04abc35eb",
+        "sha256": "b19804f69900d97a8666ed7b3a5e67665b0f82ba7618e35f23856724b2e50947",
+        "bytes": 3437,
+        "files": 2
+      }
+    }
+  ],
+  "companion_public_workflows": [
+    {
+      "run": 48059224609,
+      "status": "success"
+    },
+    {
+      "run": 48059224655,
+      "status": "success"
+    },
+    {
+      "run": 48059224635,
+      "status": "success"
+    }
+  ],
+  "limits": [
+    "Scripted synthetic provider selected tools, NOT actual reasoning model choice or model goodput.",
+    "Tool was executable with Pi extension/tool allowlist, but same-host grant and effect checkpoint are test-local not authenticated production authority.",
+    "Provider posted twice per case; missing extension still continued without executing a tool, no false task credit.",
+    "R0/R1/R2 original FAIL receipts retained with exact candidate SHA; no verifier weakened to pass the final run.",
+    "Original GitHub log archive byte SHA256 independently recheck before strong custody claim.",
+    "No PR merge/deployment/private runtime or host access."
+  ]
+}
