@@ -1,0 +1,7 @@
+# R10-B Git replay/whole-workspace sentry — independent red/blue original evidence
+
+[Draft PR #512](https://github.com/SemperSupra/model-spelunker/pull/512) exact source `2a61416cebe6bb3a8748c06a2b513edd155ff403`, [public native Ubuntu GitHub Actions run48058773765](https://github.com/SemperSupra/model-spelunker/actions/runs/48058773765) terminal SUCCESS and all three existing companion workflows SUCCESS. Donor original R5 local Git source/commit policy is immutable and SHA pinned; twelve independent actual disposable Git worktree/process fault cases, four independently accepted bounded effect/correctness results and eight correctly held.
+
+Critical red-team finding: the unchanged R5 effect owner returns `ALREADY_APPLIED` on three replay cases after an unrelated untracked file, tracked README modification, or staged addition. This is a true original result **not an accepted task**. A separate narrow whole-repo sentry returned HOLD in all three, while preserving clean apply, clean duplicate, crash/reconcile and concurrent one-effect positive cases. Twelve altered raw evidence controls rejected, original functional tests independent of producer. The sentry is a test-only source/effect protector and not cryptographic or distributed production authorization.
+
+This separate evidence-only branch retains the original bounded gzip job-log source and CI identity/limits manifest without changing implementation source or other actors. No model calls, private CI or paid inference, merges, host effects, automatic product promotion or CPE canonical semantics.

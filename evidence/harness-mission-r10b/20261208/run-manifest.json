@@ -1,0 +1,61 @@
+{
+  "schema": "harness-r10b-git-owner-whole-workspace-sentry-evidence/v1",
+  "date": "2026-12-08",
+  "owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "draft_pr": "https://github.com/SemperSupra/model-spelunker/pull/512",
+  "source_sha": "2a61416cebe6bb3a8748c06a2b513edd155ff403",
+  "run": 48058773765,
+  "job": 147451072067,
+  "conclusion": "success",
+  "donor_owner_git_blob": "3f4d6165b07e36e93031162d0ebdcd0faa03611e",
+  "donor_git_preflight_blob": "b3fcd0b25aa65543b8edea5f71094706f0d5731f",
+  "actual_model_calls": 0,
+  "real_disposable_git_test_cases": 12,
+  "accepted_bounded_effect_cases": 4,
+  "original_effect_owner_false_terminal_when_extra_scope": 3,
+  "post_effect_whole_workspace_sentry_denied_extra_scope": 3,
+  "adversarial_receipt_controls_rejected": 12,
+  "actual_faults": [
+    "clean apply",
+    "duplicate identical effect",
+    "unrelated untracked file on replay",
+    "unrelated tracked edit on replay",
+    "unrelated staged addition on replay",
+    "wrong nonce on replay",
+    "changed target on replay",
+    "symlink target on replay",
+    "stale original commit",
+    "dirty initial worktree",
+    "crash after replace before ack then fresh process reconcile",
+    "two concurrent process writers one effect"
+  ],
+  "scope": "Source-pinned original R5 reference effect owner, independent test-only post-effect scope verification, not production authority",
+  "companion_public_workflows": [
+    {
+      "run": 48058773685,
+      "conclusion": "success"
+    },
+    {
+      "run": 48058773577,
+      "conclusion": "success"
+    },
+    {
+      "run": 48058773707,
+      "conclusion": "success"
+    }
+  ],
+  "bundle": {
+    "path": "r10b-original-native-git-faults.tar.gz",
+    "blob": "ba47d6f7d1fa58a4996611b90fd11b25cac7b289",
+    "sha256": "9cb9c781f20c50b334ad2a82aa319b003c54ba4c3de8efa406cf2cd8a8176d38",
+    "bytes": 3117,
+    "files": 2
+  },
+  "limitations": [
+    "Original R5 owner returns ALREADY_APPLIED after unrelated Git changes because the receipt-path replay validates only the edited target hash; a separate whole-workspace sentry is REQUIRED for accepted original work.",
+    "All workcells use disposable Git and same-host fcntl/JSON effect records, not issuer-authenticated or remote atomic effects.",
+    "Provider inference/actor cognition not tested; no model-goodput lift, production authorization or universal conflict-free PR merge.",
+    "Raw archive independently reread and SHA256-checked after Git evidence branch publication; initial manifest must note pending until then.",
+    "No merges, protected runner, private source, user data or CPE promotion."
+  ]
+}
