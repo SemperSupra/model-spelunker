@@ -15,7 +15,7 @@ HARNESS_ARTIFACT=("ghcr.io/sempersupra/model-spelunker-harness-openworker"
                   "@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83")
 RUNNER_REV="fecb431cd156b7749570f5788ddb4f900137ab42"
 SOURCE_ADAPTER="qualification/adapters/openworker_projected.py"
-SUBSTRATE_ID="gha-public-openrouter-free-r4"
+SUBSTRATE_ID="ad-disposable-garm-openrouter-free-r4"
 COMMIT=re.compile(r"^[0-9a-f]{40}$")
 DIGEST=re.compile(r"^sha256:[0-9a-f]{64}$")
 POSSIBLE_PREPARATIONS=("none","source-index")
@@ -56,9 +56,16 @@ def task_actor_binding(model:str,preparation:str,taskdir:Path)->dict:
         "harness":{"name":"openworker","source_revision":HARNESS_REV,"artifact_ref":HARNESS_ARTIFACT},
         "model":{"provider":"openrouter","requested_id":model,"requested_route":"exact-free-slug",
                  "actual_backend":"UNOBSERVED_BEFORE_RUN"},
-        "execution":{"venue":"github-hosted-actions/ubuntu-24.04-x64",
-                     "substrate_id":SUBSTRATE_ID,"inference_route":"openrouter-hosted-free",
-                     "credential_environment":"hosted-qualification"},
+        # Qualification identity follows the ACTUAL protected execution workcell,
+        # not the public GHA used only to run source/synthetic tests.
+        "execution":{"venue":"agent-dispatch-disposable-private-capacity-one",
+                     "venue_kind":"private-self-hosted-disposable-garm",
+                     "actual_runner_identity":"UNOBSERVED_BEFORE_NATIVE_EXECUTION",
+                     "substrate_id":SUBSTRATE_ID,
+                     "inference_route":"openrouter-exact-free-child-key",
+                     "management_environment":"openrouter-management",
+                     "actor_receives_management_key":False,
+                     "inference_credential_source":"trusted-ephemeral-inference-child"},
         "policy":{"preparation":preparation,"max_iterations":4,"max_tokens":2048,
                   "reasoning_effort":"omit","tool_repeat_limit":2,"no_paid_fallback":True},
     }

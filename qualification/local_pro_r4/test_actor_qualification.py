@@ -40,6 +40,20 @@ class ActorInterviews(unittest.TestCase):
         self.assertEqual(len({x["actor_binding_id"] for x in plan["actors"]}),8)
         self.assertEqual(len({x["template_id"] for x in plan["actors"]}),4)
         self.assertTrue(all(x["qualification_state"]=="PLANNED_NOT_EXECUTED" for x in plan["actors"]))
+    def test_venue_identity_matches_protected_workcell_not_public_ci(self):
+        binding=self.binding()
+        execution=binding["template"]["execution"]
+        self.assertEqual(execution["venue"],"agent-dispatch-disposable-private-capacity-one")
+        self.assertEqual(execution["venue_kind"],"private-self-hosted-disposable-garm")
+        self.assertEqual(execution["substrate_id"],SUBSTRATE_ID)
+        self.assertEqual(execution["management_environment"],"openrouter-management")
+        self.assertFalse(execution["actor_receives_management_key"])
+        self.assertEqual(execution["actual_runner_identity"],"UNOBSERVED_BEFORE_NATIVE_EXECUTION")
+        self.assertNotIn("github-hosted-actions",json.dumps(binding))
+        self.assertNotIn("hosted-qualification",json.dumps(binding))
+        # The public Ubuntu job qualifies this template and constructor only,
+        # never claims a job actually ran on the private GARM target.
+        self.assertEqual(binding["qualification_state"],"PLANNED_NOT_EXECUTED")
     def test_strict_same_actor_task_receipt_pass_is_screen_only(self):
         b=self.binding();r=self.native_receipt(b)
         self.assertEqual(screen_receipt(b,r)["state"],"TASK_PASS_SCREEN")
