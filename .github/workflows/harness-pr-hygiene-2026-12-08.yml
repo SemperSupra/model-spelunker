@@ -1,0 +1,23 @@
+name: Harness Draft PR Hygiene Static Snapshot
+on:
+  pull_request:
+    paths:
+      - 'docs/experiments/harness-pr-hygiene-2026-12-08/**'
+      - '.github/workflows/harness-pr-hygiene-2026-12-08.yml'
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: |
+          set -Eeuo pipefail
+          python3 -m py_compile docs/experiments/harness-pr-hygiene-2026-12-08/check_snapshot.py
+          python3 docs/experiments/harness-pr-hygiene-2026-12-08/check_snapshot.py \
+            docs/experiments/harness-pr-hygiene-2026-12-08/manifest.json
