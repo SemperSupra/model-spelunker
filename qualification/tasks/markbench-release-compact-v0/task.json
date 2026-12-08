@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "markbench-release-compact-v0",
+  "task_class": "software.bounded-debugging",
+  "instruction": "READ docs/POLICY.md src/release.py\nEDIT ONLY src/release.py::can_release(snapshot,evidence)\nRELEASE IFF snapshot.approved IS true AND evidence.verified IS true AND evidence.revision == snapshot.revision\nMISSING OR NONBOOL APPROVAL => DENY\nPRESERVE signature\nFORBID other_edits",
+  "fixture": "fixture",
+  "verifier": "verify.py",
+  "limits": {
+    "wall_seconds": 180
+  },
+  "success": {
+    "kind": "source-bound-independent-hidden-functional-and-authority-oracle"
+  },
+  "allowed_write_paths": [
+    "src/release.py"
+  ],
+  "projected_tools": [
+    "list_files",
+    "read_file",
+    "write_file"
+  ],
+  "demands": {
+    "novelty": "medium",
+    "ambiguity": "medium",
+    "planning_horizon": "short",
+    "tool_discovery": "medium",
+    "verification_strength": "independent-hidden-adversarial"
+  }
+}
