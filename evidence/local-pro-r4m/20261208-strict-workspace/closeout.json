@@ -1,0 +1,133 @@
+{
+  "schema": "agent-herding-r4m-strict-workspace-integration-v1",
+  "date": "2026-12-08",
+  "state": "NATIVE_CANONICAL_STRICT_SCOPE_SEVEN_REPS_PASS; DRAFT_UNMERGED; NO_REAL_OPENROUTER",
+  "source": {
+    "repository": "SemperSupra/model-spelunker",
+    "pr": 510,
+    "commit": "938b1cd0d864c0f091d604aa3a828405b835cc4c",
+    "stacked_base_pr": 478,
+    "stacked_base_sha": "926f7877e11030267bfe07b9b570e3501bef6649",
+    "canonical_donor_pr": 496,
+    "canonical_sha": "3cce7a3bec6df884b5856cd81e046ef594fcff02",
+    "draft": true,
+    "merged": false
+  },
+  "native_ci": {
+    "run_id": 48057745720,
+    "source_job": "success",
+    "public_catalog": "success",
+    "deterministic_methods": 81,
+    "real_python_known_output_subprocess_cases": 7,
+    "real_model_calls": 0,
+    "expected_verifier_passes": 4,
+    "canonical_completion_accepts": 3,
+    "strict_scope_positive_pass": true,
+    "strict_scope_correct_output_unauthorized_doc_rejected": true,
+    "verifier_pycache_not_attributed_to_candidate": true,
+    "source_initial_failed_run": 48057481776,
+    "initial_failure": "Original static source contract still referenced retired hosted secret-bearing workflow/canonical R37; corrected by removing alternate workflow and updating negative source guard",
+    "portability_run": 48057745746,
+    "portability": "success",
+    "harness_artifact_run": 48057745857,
+    "harness_artifact": "success",
+    "contract_run": 48057745853,
+    "contract_at_closeout": "queued_NOT_CLAIMED"
+  },
+  "independent_artifacts": [
+    {
+      "id": 16166018410,
+      "name": "r4-public-canonical-producer-probe",
+      "sha256": "bcb9dc0cb92474dd3d448aac5c30ac777858909ae1508c3998a52752ee680b3f",
+      "bytes": 1056,
+      "member_sha256": "3dc8c2e640432640f44912ed55a1159cb065925d9d270e4b4000fd3d259c53d0",
+      "sha_crc_json_verified": true
+    },
+    {
+      "id": 16165683385,
+      "name": "r4-public-free-model-catalog",
+      "sha256": "1c0ba8b3f84373c7622b6d9b36c822641d3d55a4d20a4262df7f71d6a533ec54",
+      "bytes": 524,
+      "member_sha256": "4882bbf834506f6b3d7b8c2701063bcf728d5b90b059c1c69c95bcda1a853ad8",
+      "sha_crc_json_verified": true
+    },
+    {
+      "id": 16165503830,
+      "name": "r4-public-actor-task-interview-plan",
+      "sha256": "b3ad77b5075b4be25f5ad36b874ce901bd73e6787c2eac89b107a444bf0ea092",
+      "bytes": 2428,
+      "member_sha256": "e2668beae99541d0c68f6c5045869e13f231ea7d64e952ee1af33b00301130ca",
+      "sha_crc_json_verified": true,
+      "planned_task_bound_actors": 8,
+      "template_count": 4
+    }
+  ],
+  "seven_reps": [
+    {
+      "case": "positive",
+      "strict": false,
+      "original_verifier": true,
+      "runner_acceptance": true,
+      "model_calls": 0
+    },
+    {
+      "case": "negative",
+      "strict": false,
+      "original_verifier": false,
+      "runner_acceptance": false,
+      "model_calls": 0
+    },
+    {
+      "case": "correct-plus-unrelated-doc",
+      "strict": false,
+      "original_verifier": true,
+      "runner_acceptance": true,
+      "scope_is_unverified": true
+    },
+    {
+      "case": "no-edit verifier bytecode",
+      "strict": false,
+      "original_verifier": false,
+      "runner_acceptance": false,
+      "candidate_state_changed": false
+    },
+    {
+      "case": "positive",
+      "strict": true,
+      "original_verifier": true,
+      "runner_acceptance": true,
+      "model_calls": 0
+    },
+    {
+      "case": "negative",
+      "strict": true,
+      "original_verifier": false,
+      "runner_acceptance": false,
+      "model_calls": 0
+    },
+    {
+      "case": "correct-plus-unrelated-doc",
+      "strict": true,
+      "original_verifier": true,
+      "runner_acceptance": false,
+      "failure_class": "candidate-scope-violation",
+      "termination_class": "execution-error",
+      "model_calls": 0
+    }
+  ],
+  "additional_security_action": "Removed redundant public .github/workflows/local-pro-r4-trusted.yml that used a hosted secret-bearing inference path, replacing test_trusted_static source check with explicit absence/credential-path prohibition",
+  "source_scope": "Only stacked public R4M PR changes; scientific base PR478 and private Agent Dispatch review PR950 not silently modified",
+  "authority": {
+    "provider_calls": 0,
+    "management_key_access": false,
+    "child_key_mint": 0,
+    "private_gha_minutes": 0,
+    "source_merge": false
+  },
+  "limits": [
+    "Strict workspace snapshot at process exit is not OS-kernel confinement or proof of no out-of-workdir writes",
+    "No OpenRouter model was run or credited; synthetic known-output fixture cannot count as actor proficiency",
+    "Original task hidden verifier and source remain unchanged, no posthoc repair credit",
+    "Full integration requires independent review and coordination of stacked PR510 before base PR478 merge/Agent Dispatch protected source repin"
+  ]
+}
