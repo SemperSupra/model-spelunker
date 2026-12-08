@@ -14,7 +14,7 @@ def label(value):
 """
 GOOD=SOURCE.replace("            total -= value\n","            total += value\n",1)
 ARMS=("valid","valid","wrong_nonce","wrong_target","wrong_replacement","duplicate","missing_tool")
-def sha(b):return hashlib.sha256(b).hexdigest()
+def sha(b):return hashlib.sha256(b.encode() if isinstance(b,str) else b).hexdigest()
 def judge(doc):
  errors=[];rows=[]
  if doc.get("schema")!="r10-native-pi-typed-tool/v1" or doc.get("actor")!="@earendil-works/pi-coding-agent@1.6.0":
