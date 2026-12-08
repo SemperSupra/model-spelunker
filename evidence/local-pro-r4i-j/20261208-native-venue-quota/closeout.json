@@ -1,0 +1,140 @@
+{
+  "schema": "semper-supra.local-pro-r4i-j-native-venue-quota-20261208.v1",
+  "date": "2026-12-08",
+  "disposition": "PUBLIC_SOURCE_AND_SYNTHETIC_QUALIFIED; PROTECTED_GARM_NOT_RUN; NO_AUTHENTICATED_OPENROUTER_INFERENCE",
+  "source": {
+    "repo": "SemperSupra/model-spelunker",
+    "scientific_pr": 478,
+    "head": "2a6da4c3388a26b50eddbcc10b77914817479bae",
+    "source_branch": "test/local-pro-r4-openrouter-free-20261206",
+    "merged": false
+  },
+  "native_ci": {
+    "run_id": 47981383063,
+    "source_conclusion": "success",
+    "method_count": 78,
+    "suites": [
+      10,
+      3,
+      7,
+      7,
+      11,
+      5,
+      5,
+      20,
+      10
+    ],
+    "companions": [
+      {
+        "run": 47981049720,
+        "name": "Qualification Portability Rehearsal",
+        "conclusion": "success"
+      },
+      {
+        "run": 47981049906,
+        "name": "Qualification Contract Check",
+        "conclusion": "success"
+      },
+      {
+        "run": 47981049763,
+        "name": "Harness Artifact Portability",
+        "conclusion": "success"
+      }
+    ],
+    "anonymous_catalog": "success",
+    "actual_model_calls": 0
+  },
+  "artifacts": [
+    {
+      "id": 16133036803,
+      "name": "r4-public-actor-task-interview-plan",
+      "sha256": "a64e9907948cd335369eca714aca288d58d1c8dc3e08bcf7b6bd4636e2d8990c",
+      "size": 2435,
+      "member": "actor-interview-plan.json",
+      "member_sha256": "b9ea36fa266cf8bec07690218a81fed4d38079a47fbb8bf0e05cc573649da05f",
+      "verified_sha_crc_json": true,
+      "configured_templates": 4,
+      "task_bound_actors": 8,
+      "all_planned_not_executed": true
+    },
+    {
+      "id": 16131848973,
+      "name": "r4-public-canonical-producer-probe",
+      "sha256": "d07f4846906220256fc9faeb36b9fd294b7aef5a8f46566ef66cc8bf6d01348d",
+      "size": 961,
+      "member": "canonical-producer-fixture.json",
+      "member_sha256": "834f83389c3707f7922a2a5b27aa90e317cd3c58dd36d57b3b651d9542d37e4c",
+      "verified_sha_crc_json": true,
+      "real_python_known_output_cases": 4,
+      "model_calls": 0
+    },
+    {
+      "id": 16131604263,
+      "name": "r4-public-free-model-catalog",
+      "sha256": "26bed9f9003220b9c720d2b685c277a0453033b5cd3aba4ac5b79f4adcada92a",
+      "size": 525,
+      "member": "public-catalog.json",
+      "member_sha256": "7579bbdc69bfe5fcbe05287986e5b8478d552964e3cb45b19a850743ce85f39f",
+      "verified_sha_crc_json": true,
+      "models_visible": 2,
+      "anonymous_catalog_only": true
+    }
+  ],
+  "corrections": [
+    {
+      "invariant": "TASK_ACTOR_VENUE_TRUTH",
+      "issue": "Original scientific template mislabelled private disposable GARM as GitHub-hosted Ubuntu and inference environment as hosted-qualification",
+      "fix": "Template venue bound to agent-dispatch-disposable-private-capacity-one, management environment openrouter-management, actual runner identity UNKNOWN prior to native execution; all 8 planned task-bound identities regenerated",
+      "proof": "Public tests of exact model/harness/venue template identity and ZIP readback"
+    },
+    {
+      "invariant": "TRUSTED_PROTECTED_WORKCELL_COMMIT",
+      "issue": "Original canonical substrate profile commit carried public source git SHA, not actual protected GitHub run main SHA",
+      "fix": "Protected controller uses GITHUB_SHA as workcell provenance, passes --workcell-commit into live_screen and original canonical task receipt, independent screen requires exact matching protected commit",
+      "proof": "Synthetic SHA mismatch/absence/wrong-venue tests PASS; no actual protected run yet"
+    },
+    {
+      "invariant": "PROVIDER_JSON_UNAMBIGUOUS",
+      "issue": "Python json.load silently accepts duplicate object member names including authority flags and free request counters",
+      "fix": "object_pairs_hook rejects duplicates at arbitrary depth; Go counterpart independently qualified",
+      "proof": "Untrusted nested/root/authority/usage duplicate negative probes PASS"
+    }
+  ],
+  "public_go_quota_donor": {
+    "repo": "SemperSupra/agent-dispatch",
+    "pr": 1463,
+    "head": "43e0ea525ec6c58fd313de9d463ebd644a56eb5c",
+    "run": 47981316116,
+    "hygiene_run": 47981315966,
+    "go_test_race": "success",
+    "go_vet": "success",
+    "duplicate_cases": 6,
+    "new_go_test_functions_total": 7,
+    "live_provider_requests": 0,
+    "lease_issued": false
+  },
+  "protected_workcell": {
+    "source_sha": "9e08f04908a411e15c6ce9beb4ec31dd58f2968f",
+    "pr_number": 950,
+    "source_status": "DRAFT_UNMERGED",
+    "main_only": true,
+    "default_mode": "preflight-only",
+    "main_unchanged": true,
+    "inference_key_mint": "BLOCKED_WITHOUT_AUTHENTICATED_SHARED_QUOTA_LEASE",
+    "model_inference": "BLOCKED",
+    "privileged_actions_in_this_batch": 0
+  },
+  "limits": [
+    "A matching GITHUB_SHA supplied by trusted GitHub runtime is a controller provenance binding, not independent runner-kernel attestation",
+    "Current GitHub connector cannot inspect protected Environment secrets or dispatch protected workflow",
+    "Public free-model catalog and fake native actor tests do not establish actual task-goodput or effective model attribution",
+    "No management credentials, protected workflow dispatch, private hosted minutes, provider calls, paid resources or merges were used"
+  ],
+  "authority": {
+    "provider_model_calls": 0,
+    "management_key_calls": 0,
+    "temporary_keys_created": 0,
+    "protected_runs": 0,
+    "source_merges": 0
+  }
+}
