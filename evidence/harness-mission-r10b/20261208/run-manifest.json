@@ -55,7 +55,30 @@
     "Original R5 owner returns ALREADY_APPLIED after unrelated Git changes because the receipt-path replay validates only the edited target hash; a separate whole-workspace sentry is REQUIRED for accepted original work.",
     "All workcells use disposable Git and same-host fcntl/JSON effect records, not issuer-authenticated or remote atomic effects.",
     "Provider inference/actor cognition not tested; no model-goodput lift, production authorization or universal conflict-free PR merge.",
-    "Raw archive independently reread and SHA256-checked after Git evidence branch publication; initial manifest must note pending until then.",
     "No merges, protected runner, private source, user data or CPE promotion."
+  ],
+  "independent_binary_custody": {
+    "status": "PASS",
+    "method": "Read original gzip bytes from GitHub base64 file at exact evidence commit; independently compute SHA256 with positive-control-tested pure JavaScript; match initial Actions job-log digest, byte length, original git blob",
+    "checked_original_archives": 1,
+    "failed_archives_preserved": 0,
+    "all_matched": true
+  },
+  "companion_public_workflows_final": [
+    {
+      "run_id": 48058773685,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 48058773577,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run_id": 48058773707,
+      "status": "completed",
+      "conclusion": "success"
+    }
   ]
 }
