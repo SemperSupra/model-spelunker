@@ -28,7 +28,7 @@ for task,item in mod.TASKS.items():
  ("code_injection","__import__('os').system('x')","HOLD","HOLD"),
  ("whitespace_suffix",good_line+" other","HOLD","HOLD"),
  ("empty","","HOLD","HOLD"),
- ("unsupported_name",good_line.replace("values","records"),"HOLD","HOLD")]
+ ("unsupported_name",good_line.replace("values","records") if task=="ascending_pairs" else good_line.replace("value","record"),"HOLD","HOLD")]
  for label,text,strict_expected,syntax_expected in cases:
   strict=mod.direct_strict(task,text)
   syntax=mod.normalize(task,text)
