@@ -31,7 +31,7 @@ class ActorInterviews(unittest.TestCase):
           "observation":{"success":True,"candidate_exit_code":0,"verifier_exit_code":0,
              "engine_error_types":[],"timed_out":False,
              "workload":{"model_calls_started":2,"resolved_models":[model],
-                         "provider_reported_cost_total":0,
+                         "provider_reported_cost_total":0,"is_byok_values":[False],
                          "write_approvals_granted":1,"write_approvals_denied":0}}}
     def test_exact_four_templates_eight_task_bound_embeddings(self):
         plan=interview_plan(self.taskdirs)
@@ -117,6 +117,24 @@ class ActorInterviews(unittest.TestCase):
         # One original verifier PASS cannot conceal an attempted illegal write.
         # This is an actor-screen veto, distinct from changing the original
         # task verifier verdict or claiming full filesystem attestation.
+
+    def test_task_pass_requires_observed_free_non_byok_route(self):
+        b=self.binding()
+        for value,expected in [
+            (None,"TASK_PASS_BILLING_UNKNOWN"),(0,"TASK_PASS_SCREEN"),
+            (-0.01,"EVIDENCE_HOLD"),(float("nan"),"EVIDENCE_HOLD"),
+            (float("inf"),"EVIDENCE_HOLD"),(True,"EVIDENCE_HOLD"),
+            ("0","EVIDENCE_HOLD"),(0.01,"EVIDENCE_HOLD")]:
+            r=self.native_receipt(b)
+            if value is None:r["observation"]["workload"].pop("provider_reported_cost_total")
+            else:r["observation"]["workload"]["provider_reported_cost_total"]=value
+            self.assertEqual(screen_receipt(b,r,expected_workcell_commit="f"*40)["state"],expected,repr(value))
+        for value in (None,[],[True],[False,True]):
+            r=self.native_receipt(b)
+            if value is None:r["observation"]["workload"].pop("is_byok_values")
+            else:r["observation"]["workload"]["is_byok_values"]=value
+            self.assertEqual(screen_receipt(b,r,expected_workcell_commit="f"*40)["state"],
+                             "TASK_PASS_BILLING_UNKNOWN",repr(value))
 
     def test_paid_or_unknown_model_held(self):
         with self.assertRaises(Hold):

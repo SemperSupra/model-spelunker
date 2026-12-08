@@ -5,7 +5,7 @@ Only public authored tasks; exact model ID and zero pricing rechecked at use.
 This driver is not an independent authority or secret manager.
 """
 from __future__ import annotations
-import argparse,datetime,hashlib,json,os,subprocess,sys,time,urllib.request
+import argparse,datetime,hashlib,json,math,os,subprocess,sys,time,urllib.request
 from pathlib import Path
 from core import COHORT,Hold,prepare_message,select_model,verify_budget
 from actor_qualification import RUNNER_REV,SUBSTRATE_ID,task_actor_binding,screen_receipt
@@ -81,20 +81,30 @@ def verdict(receipt,model):
     workload=obs.get("workload") or {}
     errors=obs.get("engine_error_types") or []
     rounds=workload.get("model_calls_started")
-    actual=(workload.get("resolved_models") or [])
+    actual=workload.get("resolved_models")
     cost=workload.get("provider_reported_cost_total")
-    if cost is not None and (not isinstance(cost,(int,float)) or cost>0):
+    # Provider usage/billing observations are independent of semantic success.
+    # A missing or ambiguous cost is not evidence that the route was free.
+    if cost is not None and (type(cost) not in (int,float)
+            or not math.isfinite(float(cost)) or cost!=0):
         return "BILLING_POLICY_VIOLATION"
-    if actual and any(x!=model for x in actual):
+    if isinstance(actual,list) and actual and actual!=[model]:
         return "PROVIDER_MODEL_DRIFT_CENSORED"
     if any(x=="RateLimitError" for x in errors):
         return "PROVIDER_RATE_LIMIT_CENSORED"
     if obs.get("timed_out"):
         return "TIMEOUT_CENSORED"
-    if not isinstance(rounds,int) or rounds==0:
+    if type(rounds) is not int or rounds<1:
         return "NO_MODEL_COMPLETION_CENSORED"
     if obs.get("candidate_exit_code")!=0 or errors:
         return "EXECUTION_ERROR_CENSORED"
+    if cost is None:
+        return "BILLING_EVIDENCE_UNOBSERVED"
+    byok=workload.get("is_byok_values")
+    if byok!=[False]:
+        return "BYOK_OR_ROUTE_EVIDENCE_UNOBSERVED"
+    if actual!=[model]:
+        return "PROVIDER_MODEL_UNOBSERVED_CENSORED"
     if obs.get("success") is True and obs.get("verifier_exit_code")==0:
         return "TASK_ACCEPTED"
     if obs.get("success") is False and obs.get("verifier_exit_code")==1:

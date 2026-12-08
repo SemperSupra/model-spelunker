@@ -6,7 +6,7 @@ or promote source/semantic acceptance. Uses canonical Spelunker task/receipt
 facts and preserves UNKNOWN provider/runtime observations.
 """
 from __future__ import annotations
-import hashlib,json,re
+import hashlib,json,math,re
 from pathlib import Path
 from core import COHORT,TASK_FILES,Hold
 
@@ -115,13 +115,21 @@ def screen_receipt(binding:dict,receipt:dict|None,*,expected_workcell_commit:str
     if obs.get("timed_out") is True:
         return {"state":"EXECUTION_CENSORED","reason":"TIMEOUT"}
     cost=workload.get("provider_reported_cost_total")
-    if type(cost) in (float,int) and cost>0:
-        return {"state":"EVIDENCE_HOLD","reason":"NONZERO_PROVIDER_COST"}
+    if cost is not None and (type(cost) not in (float,int)
+            or not math.isfinite(float(cost)) or cost!=0):
+        return {"state":"EVIDENCE_HOLD","reason":"INVALID_OR_NONZERO_PROVIDER_COST"}
     if obs.get("success") is True:
         if (obs.get("candidate_exit_code")!=0 or obs.get("verifier_exit_code")!=0
                 or errors or type(workload.get("model_calls_started")) is not int
                 or workload["model_calls_started"]<1):
             return {"state":"EVIDENCE_HOLD","reason":"CONTRADICTORY_SUCCESS"}
+        # Zero-price catalog alone cannot establish that the actual route
+        # incurred no charge or that paid BYOK was not used. Unknown is HOLD,
+        # never a task-pass. Original task failure is still evaluated apart.
+        if cost is None:
+            return {"state":"TASK_PASS_BILLING_UNKNOWN","reason":"PROVIDER_COST_NOT_OBSERVED"}
+        if workload.get("is_byok_values")!=[False]:
+            return {"state":"TASK_PASS_BILLING_UNKNOWN","reason":"NON_BYOK_ROUTE_NOT_PROVEN"}
         # Task verifier success and attempted tool authority are independent.
         # Do not qualify the actor on output alone when write approvals are
         # unobserved, denied, or never shown to have been granted.
