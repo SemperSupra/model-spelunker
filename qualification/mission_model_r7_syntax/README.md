@@ -1,0 +1,11 @@
+# R7D: Compiler-guided one-token syntax recovery from frozen Qwen3 results
+
+Owner Model Spelunker #139, claim harness-crystallization-r7d-terminal-colon-20261206 in the same issue.
+
+The original R7 four genuine native Pi/Qwen3:1.7b calls already happened at source f0a7577e74172ae7fda943791f470946a7e33dce. Two median-of-three outputs were independently accepted by strict and normalized oracles; the two positive_triples outputs gave the corrected window bound but omitted the final Python colon, so full original task acceptance remained 2/4. The original CI failure for a no-op corruption control is still preserved; independent zero-model R7R review validated task outcomes separately. Do not rewrite original R7 history.
+
+The new posthoc experiment fixes only one terminal punctuation token, and only when a source-bound, exactly one-line for-loop output matches the tightly restricted original loop grammar, has no colon and passes AST recompilation of the exact one permitted line. It cannot change any other line, add a statement, rewrite the function, select a better model response, retry inference or silently accept unknown syntax. The resulting candidate is actually applied to a newly created disposable real Git checkout after source-pinned read-only Git HEAD/tree/clean status preflight. The independent critic does not import candidate normalizer or replay code. It rejects all changed-file/syntax/authority deviations, executes only separately authored known-good byte-identical source for held-out functionality, and checks deliberately corrupted evidence.
+
+This is seen-data POSTHOC development. Even if both examples are recovered, it is not additional original R7 task credit, a prospective goodput lift, safe production auto-repair, a model-reasoning improvement or a new general grammar parser. The original strict R7 remains 2/4; any new interpretation is separately labeled. Further qualification requires freezing this mechanism and running on new, unseen task families before considering application.
+
+Public standard free Ubuntu GHA source and offline replay jobs, zero new model calls, zero paid/private runners, no sovereign host/credential/AD authority, no private source, no merge, no CPE canonical promotion.
