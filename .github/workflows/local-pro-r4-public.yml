@@ -1,0 +1,94 @@
+name: Local Pro R4 Free OpenRouter Source and Catalog
+on:
+  pull_request:
+    paths:
+      - 'qualification/local_pro_r4/**'
+      - '.github/workflows/local-pro-r4-public.yml'
+      - '.github/workflows/local-pro-r4-trusted.yml'
+permissions:
+  contents: read
+jobs:
+  offline-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run source-index, pricing and quota negative controls
+        run: python3 qualification/local_pro_r4/test_core.py -v
+      - name: Exercise preparation against real public repository fixtures
+        run: python3 qualification/local_pro_r4/fixture_test.py
+      - name: Verify native prompt injection transport with dummy key and fake child
+        run: python3 qualification/local_pro_r4/test_native_actor.py -v
+      - name: Prove trusted-secret workflow is main-only
+        run: python3 qualification/local_pro_r4/test_trusted_static.py
+      - name: Verify trusted runner source is syntactically valid
+        run: python3 -m py_compile qualification/local_pro_r4/live_screen.py
+      - name: Verify classifier fail-closed controls
+        run: python3 qualification/local_pro_r4/test_live_screen.py -v
+      - name: Test first real actor interview model and credential gate
+        run: python3 qualification/local_pro_r4/test_single_model.py -v
+      - name: Test provider-native UTC free daily allowance counter and holds
+        run: python3 qualification/local_pro_r4/test_provider_quota.py -v
+      - name: Test ephemeral child credential rules without live provider
+        run: python3 qualification/local_pro_r4/test_trusted_gate.py -v
+      - name: Test same-run mint and cleanup with dummy provider
+        run: python3 qualification/local_pro_r4/test_trusted_gate_runtime.py -v
+      - name: Test separate credential, actor and cleanup process phases
+        run: python3 qualification/local_pro_r4/test_trusted_phases.py -v
+      - name: Qualify task-bound actor identity and failure predicates
+        run: python3 qualification/local_pro_r4/test_actor_qualification.py -v
+      - name: Checkout frozen canonical task producer and hidden verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: SemperSupra/model-spelunker
+          ref: 3cce7a3bec6df884b5856cd81e046ef594fcff02
+          path: canonical
+          persist-credentials: false
+      - name: Run real canonical producer through positive, negative and out-of-scope fake processes
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r4-real-producer"
+          python3 qualification/local_pro_r4/canonical_pipeline_probe.py \
+            --canonical canonical \
+            --output "$RUNNER_TEMP/r4-real-producer/canonical-producer-fixture.json"
+      - name: Preserve canonical producer / original verifier negative-case receipt
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: r4-public-canonical-producer-probe
+          path: ${{ runner.temp }}/r4-real-producer
+          if-no-files-found: error
+          retention-days: 30
+      - name: Materialize reviewed actor task-interview plan from public fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/r4-actor"
+          python3 qualification/local_pro_r4/interview_fixture_test.py --out "$RUNNER_TEMP/r4-actor/actor-interview-plan.json"
+      - name: Preserve planned actor/task fingerprints
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: r4-public-actor-task-interview-plan
+          path: ${{ runner.temp }}/r4-actor
+          retention-days: 30
+
+  anonymous-catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify live public OpenRouter free model metadata only
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r4"
+          python3 qualification/local_pro_r4/public_catalog.py \
+            --out "$RUNNER_TEMP/r4/public-catalog.json"
+      - name: Preserve census even on unavailable endpoint
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: r4-public-free-model-catalog
+          path: ${{ runner.temp }}/r4
+          if-no-files-found: warn
+          retention-days: 30
