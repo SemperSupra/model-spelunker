@@ -5,7 +5,8 @@ This module does not perform inference, own provider authority, or bypass the
 existing native OpenWorker file-tool permissions.
 """
 from __future__ import annotations
-import hashlib,json,math
+import hashlib,json
+from decimal import Decimal,InvalidOperation
 from pathlib import Path,PurePosixPath
 
 COHORT=("recursive/flint-v1.1:free","nvidia/nemotron-3-ultra-550b-a55b:free")
@@ -25,15 +26,17 @@ def _require_zero_price(pricing:dict,field:str)->None:
         raw=pricing[field]
     except KeyError:
         raise Hold("UNVERIFIABLE_PRICE_"+field.upper()) from None
-    if type(raw) is bool:
+    if type(raw) not in (str,int,float):
         raise Hold("UNVERIFIABLE_PRICE_"+field.upper())
+    # Provider pricing is untrusted decimal metadata, often represented as
+    # a string. Float conversion can silently round tiny paid prices to zero.
     try:
-        amount=float(raw)
-    except (TypeError,ValueError,OverflowError):
+        amount=Decimal(str(raw))
+    except (InvalidOperation,ValueError,OverflowError):
         raise Hold("UNVERIFIABLE_PRICE_"+field.upper()) from None
-    if not math.isfinite(amount):
+    if not amount.is_finite():
         raise Hold("UNVERIFIABLE_PRICE_"+field.upper())
-    if amount!=0:
+    if not amount.is_zero():
         raise Hold("NONZERO_PRICE_"+field.upper())
 
 def select_model(catalog:dict,model_id:str)->dict:
