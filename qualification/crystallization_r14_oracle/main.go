@@ -19,8 +19,8 @@ import (
  "strings"
  "time"
 )
-const producerCommit="53399add4d09885e758435b2da31461ad67817e6"
-const producerGitBlob="a51c760ec8c086ac4ac4085c8084cc5514bd12c5"
+const producerCommit="e29dcf4bfa25a89b16e9fcb9119ae3150fa97b9e"
+const producerGitBlob="c98a9900a1e770bd7f4f8625026f7b44e2a5d9ba"
 const modelDigest="8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
 const gitDonorBlob="b3fcd0b25aa65543b8edea5f71094706f0d5731f"
 const modelName="qwen3:1.7b"
@@ -52,6 +52,7 @@ type Cell struct{
  PromptSHA string `json:"prompt_sha256"`
  NativeExit *int `json:"native_exit"`
  Stdout string `json:"stdout"`
+ StdoutSHA string `json:"stdout_sha256"`
  Stderr string `json:"stderr"`
  WallSeconds float64 `json:"wall_seconds"`
  ProviderObserved int `json:"provider_observed"`
@@ -219,7 +220,8 @@ func evaluate(doc Receipt,producerSHA,receiptSHA,workspaceDir string)(Report,err
       "task/case/source/prompt/workcell lineage mismatch");e!=nil{return report,e}
   seen[cid]=true
   if e:=demand(cell.NativeExit!=nil&&exactInt(cell.NativeExit,0)&&
-      cell.ProviderObserved==1&&cell.WallSeconds>0&&len(cell.Trials)==2,
+      cell.ProviderObserved==1&&cell.WallSeconds>0&&len(cell.Trials)==2&&
+      cell.StdoutSHA==sha([]byte(cell.Stdout)),
       "native candidate/elapsed/dual-treatment receipt incomplete");e!=nil{return report,e}
   wire:=doc.Wire[i]
   if e:=demand(wire.CaseID==cid&&wire.Model==modelName&&wire.PromptSHA==cell.PromptSHA&&
