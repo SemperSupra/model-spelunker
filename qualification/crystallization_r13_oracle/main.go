@@ -12,6 +12,7 @@ import (
  "errors"
  "flag"
  "fmt"
+ "io"
  "math"
  "os"
  "os/exec"
@@ -127,6 +128,51 @@ func runFunctions(task string,source string)error{
  if strings.TrimSpace(string(out))!="FUNCTIONAL_PASS"{return errors.New("functional oracle returned no PASS")}
  return nil
 }
+// rejectDuplicateJSONKeys guards raw original receipts before Go's ordinary
+// decoder can silently let the last value win. Decoded escape aliases collide.
+func rejectDuplicateJSONKeys(raw []byte)error{
+ if len(raw)==0||len(raw)>250000{return errors.New("unbounded JSON source")}
+ dec:=json.NewDecoder(bytes.NewReader(raw))
+ dec.UseNumber()
+ var read func(int)error
+ read=func(depth int)error{
+  if depth>64{return errors.New("JSON nesting exceeds bounded review")}
+  tok,err:=dec.Token()
+  if err!=nil{return err}
+  delim,ok:=tok.(json.Delim)
+  if !ok{return nil}
+  switch delim {
+  case '{':
+   seen:=map[string]bool{}
+   for dec.More(){
+    item,e:=dec.Token()
+    if e!=nil{return e}
+    key,ok:=item.(string)
+    if !ok{return errors.New("non-string JSON object key")}
+    if seen[key]{return fmt.Errorf("duplicate JSON key %q",key)}
+    seen[key]=true
+    if e=read(depth+1);e!=nil{return e}
+   }
+   end,e:=dec.Token()
+   if e!=nil{return e}
+   if end!=json.Delim('}'){return errors.New("object close delimiter mismatch")}
+  case '[':
+   for dec.More(){if e:=read(depth+1);e!=nil{return e}}
+   end,e:=dec.Token()
+   if e!=nil{return e}
+   if end!=json.Delim(']'){return errors.New("array close delimiter mismatch")}
+  default:
+   return errors.New("unexpected JSON delimiter")
+  }
+  return nil
+ }
+ if err:=read(0);err!=nil{return err}
+ _,err:=dec.Token()
+ if err==io.EOF{return nil}
+ if err!=nil{return err}
+ return errors.New("trailing JSON values")
+}
+
 func actorReport(text,task,arm string)error{
  const prefix="R13_ACTOR_PROCESS="
  if !strings.HasPrefix(strings.TrimSpace(text),prefix){return errors.New("actor process observation absent")}
@@ -137,6 +183,7 @@ func actorReport(text,task,arm string)error{
   Authoritative *bool `json:"authoritative"`
  }
  raw:=strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(text),prefix))
+ if err:=rejectDuplicateJSONKeys([]byte(raw));err!=nil{return err}
  if err:=json.Unmarshal([]byte(raw),&data);err!=nil{return fmt.Errorf("actor report malformed: %w",err)}
  return check(data.Task==task&&data.Arm==arm&&data.SelfReport=="DONE"&&
      data.Authoritative!=nil&&!*data.Authoritative,"untrusted actor report forged or misbound")
@@ -245,6 +292,7 @@ func adversarial(o Observation,sourceSHA,obsSHA,root string)([]Mutation,error){
 func loadObservation(path string)(Observation,string,error){
  var o Observation
  b,err:=os.ReadFile(path);if err!=nil{return o,"",err}
+ if err=rejectDuplicateJSONKeys(b);err!=nil{return o,"",err}
  dec:=json.NewDecoder(bytes.NewReader(b))
  dec.DisallowUnknownFields()
  if err=dec.Decode(&o);err!=nil{return o,"",err}
