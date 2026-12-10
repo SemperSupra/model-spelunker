@@ -1,0 +1,175 @@
+{
+  "schema": "model-spelunker-harness-draft-reconciliation/v1",
+  "observed_date": "2026-12-08",
+  "repository": "SemperSupra/model-spelunker",
+  "main_sha": "077bf8f4d8ba66a77b73b74b6f10741df7531dc1",
+  "scope": "Eight selected, live observed open draft PRs; exact PR file paths, refs, and base branches. NOT all repository branches nor local worktrees",
+  "source_owner": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "drafts": [
+    {
+      "number": 494,
+      "sha": "c16786d4e950d5a7c07a01448261939268424835",
+      "base": "main",
+      "paths": [
+        ".github/workflows/mission-join-r5-public.yml",
+        "qualification/mission_join_r5/README.md",
+        "qualification/mission_join_r5/oracle.py",
+        "qualification/mission_join_r5/owner.py",
+        "qualification/mission_join_r5/runner.py"
+      ],
+      "class": "known-deterministic-task-donor",
+      "gate": "research-only; no production auth",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 500,
+      "sha": "59dd6e1e6cccc87c429adeef1d0ab57c683ae3f1",
+      "base": "main",
+      "paths": [
+        ".github/workflows/mission-model-r6-public.yml",
+        "qualification/mission_model_r6/README.md",
+        "qualification/mission_model_r6/independent_oracle.py",
+        "qualification/mission_model_r6/run_model.py"
+      ],
+      "class": "model-task-original-0-of-4",
+      "gate": "research-negative; preserve original acceptance",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 502,
+      "sha": "ce21f2ebfc97cea7bcba561b76da3fd109513868",
+      "base": "main",
+      "paths": [
+        ".github/workflows/mission-model-r6-retro.yml",
+        "qualification/mission_model_r6/retrospective/README.md",
+        "qualification/mission_model_r6/retrospective/controls.py",
+        "qualification/mission_model_r6/retrospective/judge.py",
+        "qualification/mission_model_r6/retrospective/normalize.py",
+        "qualification/mission_model_r6/retrospective/replay.py"
+      ],
+      "class": "posthoc-one-of-four",
+      "gate": "no retrospective original task credit",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 503,
+      "sha": "f0a7577e74172ae7fda943791f470946a7e33dce",
+      "base": "main",
+      "paths": [
+        ".github/workflows/mission-model-r7-public.yml",
+        "qualification/mission_model_r7/README.md",
+        "qualification/mission_model_r7/contract_tests.py",
+        "qualification/mission_model_r7/independent_oracle.py",
+        "qualification/mission_model_r7/run_model.py"
+      ],
+      "class": "prospective-r7-two-of-four",
+      "gate": "original native CI failed; separate reviewer needed",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 504,
+      "sha": "250298e93a3fa2a54b0113b6d3f54ca9164be53e",
+      "base": "main",
+      "paths": [
+        ".github/workflows/mission-model-r7-review.yml",
+        "qualification/mission_model_r7_review/README.md",
+        "qualification/mission_model_r7_review/review.py"
+      ],
+      "class": "frozen-evidence-independent-review",
+      "gate": "review only; no original CI rewrite",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 505,
+      "sha": "bcaee9203d026e0e2327e3e9cfa03dc0b15f013e",
+      "base": "main",
+      "paths": [
+        ".github/workflows/mission-model-r7-syntax.yml",
+        "qualification/mission_model_r7_syntax/README.md",
+        "qualification/mission_model_r7_syntax/colon.py",
+        "qualification/mission_model_r7_syntax/controls.py",
+        "qualification/mission_model_r7_syntax/judge.py",
+        "qualification/mission_model_r7_syntax/replay.py"
+      ],
+      "class": "r7d-posthoc-colon-repair",
+      "gate": "needs independent prospective R8",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 495,
+      "sha": "dd73f06c9b45e17c0447fa8ce06ab0dacec4a4bb",
+      "base": "rdte/pi-real-qwen-r5-20261206",
+      "paths": [
+        "qualification/pi_counted_budget_r6/README.md",
+        "qualification/pi_real_model_r5/run_bridge.py"
+      ],
+      "class": "stacked-model-token-donor",
+      "gate": "non-main base; separate owner rebase qualification",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 478,
+      "sha": "7868f51a57a147ded8f4f552ad530e8a8831b3a3",
+      "base": "main",
+      "paths": [
+        ".github/workflows/local-pro-r4-public.yml",
+        ".github/workflows/local-pro-r4-trusted.yml",
+        "qualification/local_pro_r4/ACTOR-INTERVIEWS.md",
+        "qualification/local_pro_r4/README.md",
+        "qualification/local_pro_r4/actor_qualification.py",
+        "qualification/local_pro_r4/canonical_pipeline_probe.py",
+        "qualification/local_pro_r4/core.py",
+        "qualification/local_pro_r4/fixture_test.py",
+        "qualification/local_pro_r4/interview_fixture_test.py",
+        "qualification/local_pro_r4/live_screen.py",
+        "qualification/local_pro_r4/native_actor.py",
+        "qualification/local_pro_r4/protocol.json",
+        "qualification/local_pro_r4/provider_quota.py",
+        "qualification/local_pro_r4/public_catalog.py",
+        "qualification/local_pro_r4/test_actor_qualification.py",
+        "qualification/local_pro_r4/test_core.py",
+        "qualification/local_pro_r4/test_live_screen.py",
+        "qualification/local_pro_r4/test_native_actor.py",
+        "qualification/local_pro_r4/test_provider_quota.py",
+        "qualification/local_pro_r4/test_single_model.py",
+        "qualification/local_pro_r4/test_trusted_gate.py",
+        "qualification/local_pro_r4/test_trusted_gate_runtime.py",
+        "qualification/local_pro_r4/test_trusted_phases.py",
+        "qualification/local_pro_r4/test_trusted_static.py",
+        "qualification/local_pro_r4/trusted_gate.py",
+        "qualification/local_pro_r4/trusted_phases.py"
+      ],
+      "class": "protected-model-inference-actor",
+      "gate": "AD quota+credentials+trusted owner HOLD; no public secret run",
+      "draft": true,
+      "merged": false
+    }
+  ],
+  "exact_path_overlap_pairs": [],
+  "counts": {
+    "selected_open_draft": 8,
+    "main_base": 7,
+    "nonmain_stacked": 1,
+    "exact_path_overlap_pairs": 0
+  },
+  "decisions": [
+    "Preserve original negative CI and exact archive custody, especially #503",
+    "Keep research source PRs draft until separately admitted consumer+owner decision",
+    "Protected #478 remains read-only source evidence; no key mint/inference",
+    "Maintain #495 stacked base; no unreviewed rebase/retarget",
+    "No automatic merge, close, force push, branch deletion or policy/CPE promotion"
+  ],
+  "unknown": [
+    "Local worktrees and unpushed branches not observable with connected GitHub tools",
+    "No semantic overlap inference from distinct filenames",
+    "PR mergeability is not release admission; requires exact-head tests and source owner"
+  ],
+  "origin": "Live tool readback of #494,#500,#502,#503,#504,#505,#495,#478; portfolio R7 owner closeout #7458069606"
+}
