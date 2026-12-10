@@ -1,0 +1,70 @@
+name: R7 native Pi source-budget adaptation on exact public GGUF
+on:
+  pull_request:
+    paths:
+      - 'qualification/pi_native_fix_r7/**'
+      - '.github/workflows/pi-native-fix-r7.yml'
+permissions:
+  contents: read
+jobs:
+  native-cpu:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          ref: 8c97012f779d137e3a45523f829bd75d118b15ce
+          path: donor
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - name: Fetch and verify source-pinned public CPU model and installed native Pi
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r7/bin" "$RUNNER_TEMP/r7/pi" "$RUNNER_TEMP/r7/evidence"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 150 -o "$RUNNER_TEMP/r7/llama.tar.gz" \
+            'https://github.com/ggml-org/llama.cpp/releases/download/b13024/llama-b13024-bin-ubuntu-x64.tar.gz'
+          echo 'a0a13d30a81bd6ed7d801f11567c6768a4b91eed237ea513b6cebabbf3520a46  '"$RUNNER_TEMP/r7/llama.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/r7/llama.tar.gz" -C "$RUNNER_TEMP/r7/bin"
+          LLAMA_BIN="$(find "$RUNNER_TEMP/r7/bin" -type f -name llama-server -print -quit)"
+          test -x "$LLAMA_BIN"
+          echo "LLAMA_BIN=$LLAMA_BIN" >> "$GITHUB_ENV"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 260 -o "$RUNNER_TEMP/r7/model.gguf" \
+            'https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/41ba88dbac95fed2528c92514c131d73eb5a174b/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf?download=true'
+          echo '6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653  '"$RUNNER_TEMP/r7/model.gguf" | sha256sum --check
+          echo "GGUF=$RUNNER_TEMP/r7/model.gguf" >> "$GITHUB_ENV"
+          cp donor/qualification/pi_intervention_r1/package.json donor/qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r7/pi/"
+          npm ci --prefix "$RUNNER_TEMP/r7/pi" --ignore-scripts --no-audit --no-fund
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'r7/pi/package-lock.json'
+          d=json.loads(p.read_text())['packages']['node_modules/@earendil-works/pi-coding-agent']
+          assert d['version']=='1.6.0'
+          assert d['integrity']=='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          PY
+          echo "PI_BIN=$RUNNER_TEMP/r7/pi/node_modules/.bin/pi" >> "$GITHUB_ENV"
+          echo "PI_SOURCE=$RUNNER_TEMP/r7/pi/node_modules/@earendil-works/pi-ai/dist/api/simple-options.js" >> "$GITHUB_ENV"
+      - name: Direct native Pi original/adapted controlled 3x2 model-backed task check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qualification/pi_native_fix_r7/run_direct.py
+          python3 qualification/pi_native_fix_r7/run_direct.py \
+            --pi "$PI_BIN" --module "$PI_SOURCE" --model "$GGUF" --server "$LLAMA_BIN" \
+            --out "$RUNNER_TEMP/r7/evidence/direct-r7.json" \
+            2>&1 | tee "$RUNNER_TEMP/r7/evidence/native-console.log"
+      - name: Preserve original, failed, and source-identity evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: r7-native-pi-source
+          path: ${{ runner.temp }}/r7/evidence/
+          retention-days: 1
+          if-no-files-found: warn
