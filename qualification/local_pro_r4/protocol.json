@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "scope": "R4_OPENROUTER_FREE_RDT_E_PUBLIC_SYNTHETIC_PROOF",
+  "models": [
+    "recursive/flint-v1.1:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free"
+  ],
+  "tasks": [
+    "boundary-bugfix-v0",
+    "repository-reconciliation-v0"
+  ],
+  "preparation": [
+    "none",
+    "source-index"
+  ],
+  "max_model_turns_per_trial": 4,
+  "max_initial_trial_cells": 8,
+  "maximum_logical_model_turns": 32,
+  "daily_request_budget_ceil": 40,
+  "quota_reserve": 10,
+  "per_minute_model_cap": 20,
+  "expected_free_pricing": {
+    "prompt": "0",
+    "completion": "0"
+  },
+  "source_index_max_bytes": 8192,
+  "experimental_design": "2x2x2 exploratory: model x task x source preparation, no candidate repair, no hidden acceptance feedback",
+  "safety_boundaries": [
+    "No paid model or BYOK route; exact :free IDs checked against live pricing and tool capability at admission.",
+    "OpenRouter key only from the existing trusted hosted-qualification environment on protected main, never PR events.",
+    "Repo input only public authored fixtures, no real user, sovereign source, private CPE, DLE or credentials.",
+    "Any missing signal/429/403/quota/route mismatch remains UNAVAILABLE or CENSORED, never semantic FAIL.",
+    "No covert retries, no model downgrade/fallback. Same task/tool envelope, final original deterministic external verifier.",
+    "Only GHA public source/unit/census runs until a trusted-main owner admits live key-backed workflow.",
+    "No task answer/verify.py text in deterministic preparation, only already-readable normative/state documents.",
+    "R2 earlier local CPU observations are not the within-OpenRouter baseline; no cross-venue model ranking.",
+    "No arbitrary URL/path fetching or new registry, scheduler, agent control plane, or hidden acceptance feedback."
+  ]
+}
