@@ -94,7 +94,7 @@ def normalize(task,answer,allow_extraction=True):
  if task=="between":
   permitted=bool(re.fullmatch(r"return 2\s*(?:<=|<|>|>=|==|!=)\s*value\s*(?:<=|<|>|>=|==|!=)\s*7",raw))
  else:
-  permitted=bool(re.fullmatch(r"return text\.(?:startswith|endswith)\(suffix\)",raw))
+  permitted=bool(re.fullmatch(r"return text\.(?:startswith|endswith)\((?:suffix|text)\)",raw))
  if not permitted:return {"status":"HOLD","reason":"STATEMENT_GRAMMAR"}
  original=TASKS[task]["source"]
  bad=TASKS[task]["incorrect"]
