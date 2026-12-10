@@ -1,0 +1,24 @@
+{
+  "schema": "crystallization-r13-hardened-evidence/v1",
+  "run": 48600577125,
+  "job": 149345313051,
+  "go_head": "9071f218961de242e4fde938d45be75215b76b73",
+  "producer_head": "34480507a153f199f5826ffa02194c905dbad3ca",
+  "archive_sha256": "853f6900338e4242f7b843ad1e0f2e3ae1256e6f7994f0b4899afd7efcc35ca0",
+  "archive_bytes": 2157,
+  "archive_blob": "54f22634795d8ae4dad175eb05c3ce5120011075",
+  "members": {
+    "observations.json": "a6671fd13454ac951bee4b1c62dc4a8c15bc85a2bd1760afb9587d47ad9d4843",
+    "independent-report.json": "96c76b386f68b30b0cc9aa7a650932f2c7d5b315f073845a8730e9cdc4a04aae"
+  },
+  "source_tests": "TestRawDuplicateKeysFailClosed PASS",
+  "original_effects": {
+    "subprocesses": 8,
+    "exit_zero": 8,
+    "accepted": 2,
+    "held": 6,
+    "negative_controls": 16,
+    "model_calls": 0
+  },
+  "authority": "PUBLIC_SYNTHETIC_RESEARCH_NOT_PRODUCTION_OR_MODEL_GOODPUT"
+}
