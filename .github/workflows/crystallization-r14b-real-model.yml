@@ -132,9 +132,10 @@ jobs:
       - name: Independent Go actual worktree and semantic original-task acceptance
         run: |
           set -Eeuo pipefail
-          go run ./qualification/crystallization_r14_oracle \
-            --producer r14a-donor/qualification/crystallization_r14_model/run_model.py \
-            --producer-repo r14a-donor \
+          cd qualification/crystallization_r14_oracle
+          go run . \
+            --producer ../../r14a-donor/qualification/crystallization_r14_model/run_model.py \
+            --producer-repo ../../r14a-donor \
             --observations "$RUNNER_TEMP/r14-evidence/observations.json" \
             --out "$RUNNER_TEMP/r14-evidence/independent-verdict.json"
           python3 - <<'PY'
