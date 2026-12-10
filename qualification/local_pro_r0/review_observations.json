@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-06 04:30:53 UTC",
+  "scope": "Independent source review and native Python/CLI witnesses in cloud scratch; public synthetic fixtures only. Not a hosted GitHub Actions result or model benchmark.",
+  "original_subjects": {
+    "profile_sha256": "d96a8e95c486ce3f2fa9c880a5624913b76888e90ecebf21219abd3423d5e1fd",
+    "acceptor_sha256": "4698e2c29caa4b0bdd11968309c925069b31c2b9e4e85088071ef43163ac093f"
+  },
+  "corrected_subjects": {
+    "profile_sha256": "a5e9fede59497a3ef9bbac06bf89f7c2a5fe54125d161ac65371b6e51868dc8e",
+    "acceptor_sha256": "d67d643ed484614dabd0fbb6e60e436e51b2c51d8c80367087a0166e54cebf45"
+  },
+  "observations": [
+    {
+      "case": "started_attempt_exception_accounting",
+      "original": {
+        "observed_executor_calls": 1,
+        "retained_attempts": 0,
+        "status": "UNKNOWN"
+      },
+      "corrected": {
+        "observed_executor_calls": 1,
+        "retained_attempts": 1,
+        "status": "UNKNOWN"
+      }
+    },
+    {
+      "case": "producer_snapshot_manifest_mismatch",
+      "original": {
+        "status": "FROZEN",
+        "froze_replaced_bytes": true
+      },
+      "corrected": {
+        "status": "UNKNOWN",
+        "froze_replaced_bytes": false
+      }
+    },
+    {
+      "case": "acceptance_output_overwrites_frozen_artifact",
+      "original": {
+        "exit_code": 0,
+        "accepted": true,
+        "artifact_changed": true,
+        "evaluator_ran": true
+      },
+      "corrected": {
+        "exit_code": 2,
+        "accepted": null,
+        "artifact_changed": false,
+        "evaluator_ran": false
+      }
+    }
+  ],
+  "replay": "qualification/local_pro_r0/review_replay.py --profile <exact-profile> --acceptor <exact-acceptor> --expect red|green",
+  "disposition": "Three original defects reproduced; all three corrected behaviors independently replayed. Full candidate acceptance and cloud evidence remain separate."
+}
