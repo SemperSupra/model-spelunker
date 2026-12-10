@@ -3,7 +3,7 @@
 No user credentials, no arbitrary tools, no source changes beyond disposable Git worktrees.
 """
 from __future__ import annotations
-import argparse, ast, hashlib, importlib.util, json, os, random, re, socket
+import argparse, ast, contextlib, hashlib, importlib.util, json, os, random, re, socket
 import subprocess, tempfile, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -211,8 +211,8 @@ def main():
  try:
   for rep,task in ORDER:
    item=TASKS[task];case=f"rep{rep}-{task}"
-   with tempfile.TemporaryDirectory(prefix="r14-model-") as directory:
-    base=Path(directory);prompt=build_prompt(task)
+   with contextlib.nullcontext(str(a.out/"workspaces"/case)) as directory:
+    base=Path(directory);base.mkdir(parents=True,exist_ok=False);prompt=build_prompt(task)
     home=base/"home";agent=base/"agent";home.mkdir();agent.mkdir()
     models={"providers":{"fixture":{"baseUrl":f"http://127.0.0.1:{server.server_address[1]}/v1",
       "api":"openai-completions","apiKey":"synthetic-not-secret",
@@ -253,7 +253,7 @@ def main():
        "final_source":final,"final_sha256":sha(final.encode()),
        "workspace_status":workspace,"effect_attempted":candidate["status"]=="CANDIDATE"})
     wire=[x for x in data["wire"] if x.get("case_id")==case]
-    row={"case_id":case,"rep":rep,"task":task,"source_sha256":sha(item["source"].encode()),
+    row={"case_id":case,"rep":rep,"task":task,"workcell_root":str(base),"source_sha256":sha(item["source"].encode()),
       "prompt":prompt,"prompt_sha256":sha(prompt.encode()),"native_exit":exitcode,
       "stdout":stdout,"stderr":stderr[-1400:],"wall_seconds":elapsed,
       "provider_observed":len(wire),"treatments":treatment_rows}
