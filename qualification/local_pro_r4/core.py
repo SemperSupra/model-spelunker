@@ -21,12 +21,27 @@ class Hold(ValueError): pass
 def fingerprint(blob:bytes)->str:
     return "sha256:"+hashlib.sha256(blob).hexdigest()
 
+def read_provider_model_catalog(stream):
+    """Preserve provider numeric JSON lexemes and reject ambiguous fields."""
+    def unique_keys(pairs):
+        result={}
+        for name,value in pairs:
+            if name in result:raise Hold("PROVIDER_RESPONSE_DUPLICATE_JSON_FIELD")
+            result[name]=value
+        return result
+    def reject_constant(value):
+        raise Hold("PROVIDER_RESPONSE_NONFINITE_JSON_CONSTANT")
+    # Default float decoding silently converts 1e-400 to 0.0. Decimal
+    # retains the original numeric token's nonzero value before admission.
+    return json.load(stream,parse_float=Decimal,object_pairs_hook=unique_keys,
+                     parse_constant=reject_constant)
+
 def _require_zero_price(pricing:dict,field:str)->None:
     try:
         raw=pricing[field]
     except KeyError:
         raise Hold("UNVERIFIABLE_PRICE_"+field.upper()) from None
-    if type(raw) not in (str,int,float):
+    if type(raw) not in (str,int,float,Decimal):
         raise Hold("UNVERIFIABLE_PRICE_"+field.upper())
     # Provider pricing is untrusted decimal metadata, often represented as
     # a string. Float conversion can silently round tiny paid prices to zero.
