@@ -1,0 +1,55 @@
+name: Crystallization R14 Independent Original Evidence Custody
+on:
+  pull_request:
+    paths:
+      - 'evidence/harness-crystallization-r14/**'
+      - '.github/workflows/crystallization-r14-evidence-verify.yml'
+permissions:
+  contents: read
+jobs:
+  verify-original-archive:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact research evidence PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Recompute archive and original member digests independent of model source
+        run: |
+          set -Eeuo pipefail
+          cd evidence/harness-crystallization-r14/20261210
+          echo "f3e650b9b1b3344cc14928eed51c30fe67c4f90d69ad1e364c3d94cc51e428cb  original-run-48629492929.tar.gz" | sha256sum --check
+          test "$(wc -c < original-run-48629492929.tar.gz)" -eq 3616
+          diff -u <(tar -tzf original-run-48629492929.tar.gz | sort) <(printf '%s\n' independent-verdict.json observations.json | sort)
+          tar -xOzf original-run-48629492929.tar.gz observations.json | sha256sum | grep -Fx "4eebe6be0c82fa30ab99b5aed5214609b9e63a5b3e08639cb1e275d07e60ba52  -"
+          tar -xOzf original-run-48629492929.tar.gz independent-verdict.json | sha256sum | grep -Fx "453a09686eee7225654855389a17becb4b891156ce94ad86bb82867be059cf37  -"
+          python3 - <<'PY'
+          import hashlib,io,json,pathlib,tarfile
+          path=pathlib.Path("original-run-48629492929.tar.gz")
+          with tarfile.open(path,mode="r:gz") as t:
+           members=t.getmembers()
+           assert set(x.name for x in members)=={"observations.json","independent-verdict.json"}
+           assert all(x.isfile() and x.size>0 and x.size<250000 for x in members)
+           data={x.name:json.loads(t.extractfile(x).read()) for x in members}
+          o=data["observations.json"];v=data["independent-verdict.json"]
+          assert o["schema"]=="mission-model-r14/prospective-v1"
+          assert len(o["cells"])==len(o["wire"])==4
+          assert o["attempted_real_model_calls"]==4
+          assert v["schema"]=="crystallization-r14b-real-model-independent-go/v1"
+          assert v["real_model_calls"]==4 and v["original_model_task_attempts"]==4
+          assert v["strict_accepted"]==1 and v["normalized_accepted"]==1
+          assert v["unique_accepted_original_objectives"]==1 and v["normalizer_marginal_accepted"]==0
+          assert len(v["cases"])==4
+          assert sum(x["unique_accepted"] for x in v["cases"])==1
+          assert len(v["adversarial_controls"])==16
+          assert all(x["rejected"] for x in v["adversarial_controls"])
+          for cell in o["cells"]:
+           assert hashlib.sha256(cell["stdout"].encode()).hexdigest()==cell["stdout_sha256"]
+          print("R14_ORIGINAL_EVIDENCE_INDEPENDENT_PASS")
+          print("R14_ACCEPTED_CASES="+json.dumps([r["case_id"] for r in v["cases"] if r["unique_accepted"]]))
+          print("R14_MODEL_WALL="+str(v["model_wall_seconds_observed"]))
+          print("R14_ACTOR_WALL="+str(v["actor_wall_seconds_observed"]))
+          PY

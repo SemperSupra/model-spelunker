@@ -1,0 +1,63 @@
+{
+  "schema": "harness-crystallization-r14-real-native-model-original-evidence/v1",
+  "date": "2026-12-10",
+  "owner_issue": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "producer_pr": "https://github.com/SemperSupra/model-spelunker/pull/540",
+  "independent_oracle_pr": "https://github.com/SemperSupra/model-spelunker/pull/541",
+  "producer_commit": "8f6da51f011ecda6b6647c770b1c9fc1c8f3e190",
+  "producer_blob": "6ecbf82bb97830c472820de5dc8d531afecfe5ef",
+  "independent_oracle_commit": "d4aa14c0d4ccc9e9ba1ec964c9f4824732194626",
+  "original_public_ci": {
+    "run_id": 48629492929,
+    "job_id": 149449207603,
+    "status": "completed",
+    "conclusion": "success",
+    "origin_type": "PUBLIC_STANDARD_GITHUB_HOSTED_UBUNTU_CPU"
+  },
+  "configured_actor": {
+    "harness": "native Pi1.6",
+    "model": "qwen3:1.7b",
+    "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "engine": "Ollama0.34.1 public CPU",
+    "no_external_model_keys": true
+  },
+  "original_archive": {
+    "path": "evidence/harness-crystallization-r14/20261210/original-run-48629492929.tar.gz",
+    "encoding": "BINARY_GZIP_TAR_GIT_BLOB",
+    "git_blob_sha": "c6b19aa586a5c85c5cbbe7d1a4df397e70177777",
+    "bytes_reported_by_original_ci": 3616,
+    "sha256_reported_by_original_ci": "f3e650b9b1b3344cc14928eed51c30fe67c4f90d69ad1e364c3d94cc51e428cb",
+    "member_sha256_reported_by_original_ci": {
+      "observations.json": "4eebe6be0c82fa30ab99b5aed5214609b9e63a5b3e08639cb1e275d07e60ba52",
+      "independent-verdict.json": "453a09686eee7225654855389a17becb4b891156ce94ad86bb82867be059cf37"
+    },
+    "original_log_chunks": 21
+  },
+  "original_independent_verdict": {
+    "actual_real_model_calls": 4,
+    "original_task_attempts": 4,
+    "strict_accepted": 1,
+    "normalized_accepted": 1,
+    "unique_task_accepted": 1,
+    "normalizer_marginal_accepted": 0,
+    "negative_controls_rejected": 16,
+    "model_inference_wall_seconds_observed": 223.9526,
+    "actor_case_wall_seconds_observed": 225.2785,
+    "partial_run_wall_seconds_observed": 225.7535,
+    "unknown_costs": [
+      "full_model_download_setup_wall",
+      "exact_input_output_tokens",
+      "energy",
+      "cost_of_independent_review"
+    ],
+    "statistical_inference": "EXPLORATORY_4_GENERATIONS_NO_CAUSAL_GAIN"
+  },
+  "claims": {
+    "original_source_integrity": "RECORDED_BY_CI_AND_INDEPENDENT_GO_ORACLE",
+    "original_external_archive_sha256": "RECOMPUTE_PENDING",
+    "model_quality": "ONE_ACCEPTED_OF_FOUR_THIS_TASK_COHORT",
+    "intervention_gain": "ZERO_ADDITIONAL_ACCEPTED_TASKS_THIS_EXPLORATORY_COHORT",
+    "not_equivalent_to_original_R13_deterministic_process_trial": true
+  },
+  "authority": "EXPERIMENTAL_EVIDENCE_ONLY_DRAFT_UNMERGED_NO_PRODUCTION_OR_CPE_PROMOTION"
+}
