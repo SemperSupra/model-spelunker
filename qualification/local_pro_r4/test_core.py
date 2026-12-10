@@ -92,6 +92,20 @@ class AdmissionTests(unittest.TestCase):
         good={"prompt":0,"completion":"0.0","request":0,"image":"0","audio":0.0}
         self.assertTrue(core.select_model({"data":[entry(pricing=good)]},core.COHORT[0])["zero_prompt_completion_request"])
 
+    def test_subnormal_nonzero_prices_never_underflow_to_free(self):
+        # float("1e-400") becomes 0.0, but its exact decimal value is
+        # nonzero. A string provider price must retain decimal semantics.
+        for field in ("prompt","completion","request","image","audio"):
+            for value in ("1e-400","-1e-9999","2e-324","0.000000000000000000000000001"):
+                with self.subTest(field=field,value=value):
+                    price={"prompt":"0","completion":"0",field:value}
+                    with self.assertRaisesRegex(core.Hold,"^NONZERO_PRICE_"+field.upper()+"$"):
+                        core.select_model({"data":[entry(pricing=price)]},core.COHORT[0])
+        for value in ("0e-400","-0","0.00000000000"):
+            with self.subTest(exact_zero=value):
+                price={"prompt":value,"completion":"0"}
+                self.assertTrue(core.select_model({"data":[entry(pricing=price)]},core.COHORT[0])["zero_prompt_completion_request"])
+
     def test_fallback_and_missing_tools_rejected(self):
         for data,model in [({"data":[entry()]},"openrouter/free"),
              ({"data":[entry(parameters=["response_format"])]},core.COHORT[0]),
