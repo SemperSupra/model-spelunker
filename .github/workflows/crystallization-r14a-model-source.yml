@@ -1,0 +1,27 @@
+name: Crystallization R14-A Freeze Native Pi Qwen3 Model Repair Source
+on:
+  pull_request:
+    paths:
+      - 'qualification/crystallization_r14_model/**'
+      - '.github/workflows/crystallization-r14a-model-source.yml'
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact model treatment source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Freeze source and 22 offline structural/negative controls
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/crystallization_r14_model/*.py
+          python3 qualification/crystallization_r14_model/contract_tests.py
+          git status --porcelain=v1
+          git rev-parse HEAD
+          sha256sum qualification/crystallization_r14_model/run_model.py
