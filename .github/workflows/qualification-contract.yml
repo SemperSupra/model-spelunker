@@ -268,9 +268,6 @@ jobs:
             --actor-profile qualification/actors/contract-test-portable.json \
             --substrate-profile qualification/fixtures/substrate-profile-container-v2.json
 
-      - name: Self-test hosted substrate receipt provenance
-        run: python -m qualification.test_hosted_substrate
-
       - name: Self-test portable launch packet fault injection
         run: PYTHONPATH=. python qualification/test_portable_launch_packet_faults.py
 
@@ -496,6 +493,25 @@ jobs:
           assert good1["candidate"]["configuration_digest"] == good2["candidate"]["configuration_digest"]
           print("PASS repeated reps create distinct receipts and failed evidence is preserved")
           PY
+
+  hosted-substrate-provenance:
+    name: Hosted substrate receipt provenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the actual hosted runner binding
+        run: python3 -m qualification.hosted_substrate "$GITHUB_SHA" gha-linux-x64-openworker-prebuilt-ollama --check-runner
+      - name: Validate deterministic native receipts
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qualification-receipt-schema"
+          "$RUNNER_TEMP/qualification-receipt-schema/bin/python" -m pip install --disable-pip-version-check --no-input jsonschema==4.25.1
+          "$RUNNER_TEMP/qualification-receipt-schema/bin/python" -m qualification.test_hosted_substrate -v
 
   tool-result-retention-portability:
     name: Bounded tool-result receipts (${{ matrix.os }})
