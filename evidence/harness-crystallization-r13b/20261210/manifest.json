@@ -1,0 +1,48 @@
+{
+  "schema": "harness-crystallization-r13b-native-original-archive/v1",
+  "date": "2026-12-10",
+  "owner_issue": "https://github.com/SemperSupra/model-spelunker/issues/139",
+  "source_pr": "https://github.com/SemperSupra/model-spelunker/pull/537",
+  "producer_pr": "https://github.com/SemperSupra/model-spelunker/pull/534",
+  "producer_commit": "34480507a153f199f5826ffa02194c905dbad3ca",
+  "producer_git_blob": "c5734939f6515b24b624c0aaef94bd91294afcc0",
+  "go_oracle_head": "1cc9fcda1ee2bcc208e0f78b47963c37927ab8f4",
+  "original_ci_run": 48599092538,
+  "original_ci_job": 149339942453,
+  "original_ci_conclusion": "success",
+  "archive": {
+    "path": "evidence/harness-crystallization-r13b/20261210/original-run-48599092538.tar.gz.base64",
+    "encoding": "RFC4648_BASE64_ONE_LINE",
+    "compressed_format": "gzip-tar",
+    "sha256_from_original_ci": "7e5df940b8a6546a8a325a92565cb0d4fa8b245cb246a49d5bd14fc5cb6dcdbc",
+    "bytes_from_original_ci": 2091,
+    "files": [
+      "observations.json",
+      "independent-report.json"
+    ],
+    "member_sha256_from_original_ci": {
+      "independent-report.json": "06ea0db54610d8245655a21f857b2c801b6bd3880ad062e6af2fe1587f88d0f0",
+      "observations.json": "42f81f3c7a3473aa94e11cb33f8d26120093fd27371b0a61969c66c9de78d675"
+    }
+  },
+  "observations": {
+    "actual_synthetic_subprocesses": 8,
+    "exit_zero": 8,
+    "accepted_original_task_attempts": 2,
+    "held_task_attempts": 6,
+    "false_green": 6,
+    "adversarial_receipt_controls_rejected": 16,
+    "model_calls": 0,
+    "interpretation": "PROSPECTIVE_SYNTHETIC_GIT_EFFECT_ACCEPTANCE_ONLY"
+  },
+  "independent_external_hash_verification": "NOT_PERFORMED_IN_THIS_IMPORT_STEP",
+  "git_branch_status": "EVIDENCE_ONLY_BRANCH_UNMERGED",
+  "limits": [
+    "deterministic scripted producer, not language model cognition",
+    "no actual Pi actor in R13",
+    "no causal accepted-work-per-resource improvement",
+    "full inclusive costs unknown",
+    "public synthetic only; no authenticated production effect",
+    "original unsuccessful task attempts preserved"
+  ]
+}
