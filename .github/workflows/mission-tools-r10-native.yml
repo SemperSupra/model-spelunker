@@ -1,0 +1,97 @@
+name: Harness Crystallization R10-A Native Pi Tool Execution
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_tools_r10_native/**'
+      - '.github/workflows/mission-tools-r10-native.yml'
+permissions:
+  contents: read
+jobs:
+  native-tool:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact experimental tool-effect source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout frozen Pi1.6 npm package lock
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8c97012f779d137e3a45523f829bd75d118b15ce
+          path: pi-donor
+          persist-credentials: false
+      - name: Pin native Pi compatible Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - name: Verify source/lock identity and compile independent code
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/mission_tools_r10_native/*.py
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          p=pathlib.Path("pi-donor/qualification/pi_intervention_r1/package-lock.json")
+          raw=p.read_bytes()
+          blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+          assert blob=="64c09d16d5e8cbe3e0cddc909e58e2dd69ec45f1"
+          print("R10A_SOURCE="+json.dumps({
+            "head":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+            "package_lock_blob":blob,
+            "owner_sha256":hashlib.sha256(pathlib.Path("qualification/mission_tools_r10_native/effect_owner.py").read_bytes()).hexdigest(),
+            "runner_sha256":hashlib.sha256(pathlib.Path("qualification/mission_tools_r10_native/run_native.py").read_bytes()).hexdigest(),
+            "oracle_sha256":hashlib.sha256(pathlib.Path("qualification/mission_tools_r10_native/independent_oracle.py").read_bytes()).hexdigest()}))
+          PY
+      - name: Install exact native Pi package
+        run: |
+          mkdir -p "$RUNNER_TEMP/r10-native/pi" "$RUNNER_TEMP/r10-native/evidence"
+          cp pi-donor/qualification/pi_intervention_r1/package.json pi-donor/qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r10-native/pi/"
+          npm ci --prefix "$RUNNER_TEMP/r10-native/pi" --ignore-scripts --no-audit --no-fund
+          "$RUNNER_TEMP/r10-native/pi/node_modules/.bin/pi" --version
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"r10-native/pi/package-lock.json"
+          lock=json.loads(p.read_text())["packages"]["node_modules/@earendil-works/pi-coding-agent"]
+          assert lock["version"]=="1.6.0"
+          assert lock["integrity"]=="sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=="
+          PY
+      - name: Native Pi registered-tool effects on bounded disposable Git worktrees
+        run: |
+          set -Eeuo pipefail
+          python3 qualification/mission_tools_r10_native/run_native.py \
+            --pi "$RUNNER_TEMP/r10-native/pi/node_modules/.bin/pi" \
+            --owner qualification/mission_tools_r10_native/effect_owner.py \
+            --out "$RUNNER_TEMP/r10-native/evidence"
+      - name: Independent original code task, effect owner and mutation gate
+        run: |
+          set -Eeuo pipefail
+          python3 qualification/mission_tools_r10_native/independent_oracle.py \
+            --receipt "$RUNNER_TEMP/r10-native/evidence/observations.json" \
+            --out "$RUNNER_TEMP/r10-native/evidence/independent-verdict.json"
+      - name: Preserve bounded original raw CI evidence in free logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r10-native/evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          files=sorted(p for p in root.rglob("*") if p.is_file()) if root.exists() else []
+          if not files:
+            print("R10A_EVIDENCE_UNAVAILABLE")
+            raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit("unbounded evidence")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as archive:
+            for p in files:archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit("original evidence too large")
+          print("R10A_BUNDLE_BEGIN "+json.dumps({"sha256":hashlib.sha256(raw).hexdigest(),
+             "bytes":len(raw),"files":len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print("R10A_B64 "+encoded[i:i+240])
+          print("R10A_BUNDLE_END")
+          PY
