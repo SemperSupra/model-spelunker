@@ -108,19 +108,8 @@ type Report struct {
 
 var arms=[]string{"valid","valid","wrong_nonce","wrong_target","wrong_replacement","duplicate","missing_tool"}
 var accepted=[]bool{true,true,false,false,false,true,false}
-const original = "def sum_positive(values):
-    total = 0
-    for value in values:
-        if value > 0:
-            total -= value
-    return total
-
-def label(value):
-    return "positive" if value > 0 else "nonpositive"
-"
-var corrected=strings.Replace(original,"            total -= value
-","            total += value
-",1)
+const original = "def sum_positive(values):\n    total = 0\n    for value in values:\n        if value > 0:\n            total -= value\n    return total\n\ndef label(value):\n    return \"positive\" if value > 0 else \"nonpositive\"\n"
+var corrected=strings.Replace(original,"            total -= value\n","            total += value\n",1)
 func sha(b []byte) string { sum:=sha256.Sum256(b);return hex.EncodeToString(sum[:]) }
 func truth(x *bool) bool { return x!=nil && *x }
 func exact(x *int, want int) bool { return x!=nil && *x==want }
@@ -253,8 +242,7 @@ func negatives(obs Observation, verdict Verdict, sourceSHA string)([]Mutation,er
    case "wrong_exit":n:=1;o.Cases[0].NativeExit=&n
    case "miscredit_reject":t:=true;v.Rows[2].Accepted=&t
    case "wrong_source":o.Cases[0].Final=original
-   case "changed_extra_file":o.Cases[0].GitStatus="M src/ledger.py
-?? unrelated.md"
+   case "changed_extra_file":o.Cases[0].GitStatus="M src/ledger.py\n?? unrelated.md"
    case "wrong_effect_sha":o.Cases[0].Effect.AfterSHA=strings.Repeat("0",64)
    case "fake_effect_on_reject":o.Cases[2].Effect=clone(o.Cases[0].Effect)
    case "tool_trace_suppressed":o.Cases[0].Tools=nil
@@ -286,9 +274,7 @@ func main(){
  payload,err:=json.MarshalIndent(report,"","  ")
  if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
  if err=os.MkdirAll(filepath.Dir(*out),0755);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
- if err=os.WriteFile(*out,append(payload,'
-'),0600);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
- fmt.Printf("R12_GO_PARITY=PASS exit_zero=%d accepted=%d held=%d negatives=%d model_calls=%d
-",
+ if err=os.WriteFile(*out,append(payload,'\n'),0600);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
+ fmt.Printf("R12_GO_PARITY=PASS exit_zero=%d accepted=%d held=%d negatives=%d model_calls=%d\n",
   report.ProcessExitZero,report.Accepted,report.Held,len(report.NegativeControls),report.ModelCalls)
 }
