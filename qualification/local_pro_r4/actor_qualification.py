@@ -33,6 +33,16 @@ def tree_digest(root:Path)->str:
         h.update(path.read_bytes());h.update(b"\0")
     return "sha256:"+h.hexdigest()
 
+def _canonical_relative_write_target(value:object)->bool:
+    """One lexically unambiguous relative file target, never a root/alias."""
+    if type(value) is not str or not value:
+        return False
+    # Backslashes and colons can be separators/drives/ADS on other supported
+    # platforms; control characters make evidence/log identity ambiguous.
+    if "\\" in value or ":" in value or any(ord(c)<32 or ord(c)==127 for c in value):
+        return False
+    return all(part not in ("",".","..") for part in value.split("/"))
+
 def task_actor_binding(model:str,preparation:str,taskdir:Path)->dict:
     if model not in COHORT:raise Hold("MODEL_NOT_IN_FREE_COHORT")
     if preparation not in POSSIBLE_PREPARATIONS:raise Hold("UNKNOWN_PREPARATION")
@@ -44,7 +54,7 @@ def task_actor_binding(model:str,preparation:str,taskdir:Path)->dict:
     writes=task.get("allowed_write_paths")
     if toolset!=expected_tools or not isinstance(writes,list) or len(writes)!=1:
         raise Hold("TASK_TOOL_AUTHORITY_DRIFT")
-    if any(not isinstance(p,str) or not p or p.startswith("/") or ".." in Path(p).parts for p in writes):
+    if any(not _canonical_relative_write_target(p) for p in writes):
         raise Hold("TASK_WRITE_AUTHORITY_INVALID")
     instruction=task.get("instruction")
     if not isinstance(instruction,str) or not instruction:raise Hold("TASK_INSTRUCTION_INVALID")
