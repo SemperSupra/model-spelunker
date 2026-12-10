@@ -1,0 +1,91 @@
+name: Harness Crystallization R10-B Native Git Owner Replay/Faults
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_effect_r10/**'
+      - '.github/workflows/mission-effect-r10-public.yml'
+permissions:
+  contents: read
+jobs:
+  owner-faults:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout frozen experimental sentry/reviewer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout exact qualified R5 local Git effect-owner donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c16786d4e950d5a7c07a01448261939268424835
+          path: r5-donor
+          persist-credentials: false
+      - name: Checkout exact R5 read-only Git checkout preflight
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b8005fa1a4731c02f704f42d819dfa452cdf1ce7
+          path: git-donor
+          persist-credentials: false
+      - name: Verify donors, source identities and Python syntax
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/mission_effect_r10/*.py
+          python3 - <<'PY'
+          import hashlib,pathlib,json,subprocess
+          pairs={
+            'r5-donor/qualification/mission_join_r5/owner.py':'3f4d6165b07e36e93031162d0ebdcd0faa03611e',
+            'git-donor/qualification/git_checkout_preflight_r0.py':'b3fcd0b25aa65543b8edea5f71094706f0d5731f'}
+          for path,blob in pairs.items():
+            raw=pathlib.Path(path).read_bytes()
+            assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==blob
+          root=pathlib.Path('qualification/mission_effect_r10')
+          print('R10B_SOURCE='+json.dumps({
+            'exact_source':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+            'donor_blobs':pairs,
+            'sentry_sha256':hashlib.sha256((root/'sentry.py').read_bytes()).hexdigest(),
+            'runner_sha256':hashlib.sha256((root/'probe.py').read_bytes()).hexdigest(),
+            'oracle_sha256':hashlib.sha256((root/'independent_oracle.py').read_bytes()).hexdigest(),
+            'model_calls':0}))
+          PY
+      - name: Execute actual R5 Git effect-owner under 12 adversarial faults
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/r10b-evidence"
+          python3 qualification/mission_effect_r10/probe.py \
+            --owner r5-donor/qualification/mission_join_r5/owner.py \
+            --preflight git-donor/qualification/git_checkout_preflight_r0.py \
+            --sentry qualification/mission_effect_r10/sentry.py \
+            --out "$RUNNER_TEMP/r10b-evidence"
+      - name: Independent original code/workspace and adversarial receipt gate
+        run: |
+          set -Eeuo pipefail
+          python3 qualification/mission_effect_r10/independent_oracle.py \
+            --receipt "$RUNNER_TEMP/r10b-evidence/observations.json" \
+            --out "$RUNNER_TEMP/r10b-evidence/independent-verdict.json"
+      - name: Preserve bounded original raw evidence in public job logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r10b-evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          files=sorted(p for p in root.rglob("*") if p.is_file()) if root.exists() else []
+          if not files:
+            print("R10B_EVIDENCE_UNAVAILABLE")
+            raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit("unbounded evidence")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as archive:
+            for p in files:archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit("raw original evidence too large")
+          print("R10B_BUNDLE_BEGIN "+json.dumps({"sha256":hashlib.sha256(raw).hexdigest(),
+             "bytes":len(raw),"files":len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print("R10B_B64 "+encoded[i:i+240])
+          print("R10B_BUNDLE_END")
+          PY
