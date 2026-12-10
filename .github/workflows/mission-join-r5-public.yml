@@ -1,0 +1,106 @@
+name: Harness Crystallization R5 - Joined Engineering Task
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_join_r5/**'
+      - '.github/workflows/mission-join-r5-public.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mission-join-r5-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout frozen candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch frozen R2 native Pi lock donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8c97012f779d137e3a45523f829bd75d118b15ce
+          path: pi-donor
+          persist-credentials: false
+      - name: Fetch frozen Git preflight donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b8005fa1a4731c02f704f42d819dfa452cdf1ce7
+          path: preflight-donor
+          persist-credentials: false
+      - name: Pin native Pi compatible Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - name: Source and syntax preflight
+        run: |
+          python3 -m py_compile qualification/mission_join_r5/owner.py qualification/mission_join_r5/runner.py qualification/mission_join_r5/oracle.py
+          python3 - <<'PY'
+          import hashlib,pathlib,json,subprocess
+          paths = {
+            'preflight-donor/qualification/git_checkout_preflight_r0.py':'b3fcd0b25aa65543b8edea5f71094706f0d5731f',
+            'pi-donor/qualification/pi_intervention_r1/package-lock.json':'64c09d16d5e8cbe3e0cddc909e58e2dd69ec45f1'}
+          for file,expected in paths.items():
+              raw=pathlib.Path(file).read_bytes()
+              git=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              assert git==expected,(file,git)
+          print("R5_SOURCE_BINDING="+json.dumps({'head':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+               'donor_git_blobs':paths,'owner_sha256':hashlib.sha256(pathlib.Path('qualification/mission_join_r5/owner.py').read_bytes()).hexdigest(),
+               'runner_sha256':hashlib.sha256(pathlib.Path('qualification/mission_join_r5/runner.py').read_bytes()).hexdigest(),
+               'oracle_sha256':hashlib.sha256(pathlib.Path('qualification/mission_join_r5/oracle.py').read_bytes()).hexdigest()}))
+          PY
+      - name: Install exact Pi artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/r5-install" "$RUNNER_TEMP/r5-evidence"
+          cp pi-donor/qualification/pi_intervention_r1/package.json pi-donor/qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r5-install/"
+          npm ci --prefix "$RUNNER_TEMP/r5-install" --ignore-scripts --no-audit --no-fund
+          "$RUNNER_TEMP/r5-install/node_modules/.bin/pi" --version
+          node --version
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'r5-install/package-lock.json'
+          lock=json.loads(p.read_text())['packages']['node_modules/@earendil-works/pi-coding-agent']
+          assert lock['version']=='1.6.0'
+          assert lock['integrity']=='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          PY
+      - name: Execute native end-to-end bounded Git repairs and faults
+        run: |
+          python3 qualification/mission_join_r5/runner.py \
+            --pi "$RUNNER_TEMP/r5-install/node_modules/.bin/pi" \
+            --owner qualification/mission_join_r5/owner.py \
+            --preflight preflight-donor/qualification/git_checkout_preflight_r0.py \
+            --out "$RUNNER_TEMP/r5-evidence"
+      - name: Independently judge accepted original task
+        run: |
+          python3 qualification/mission_join_r5/oracle.py \
+            --receipt "$RUNNER_TEMP/r5-evidence/observations.json" \
+            --out "$RUNNER_TEMP/r5-evidence/independent-verdict.json"
+      - name: Preserve bounded evidence in log
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r5-evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          files=sorted(p for p in root.rglob("*") if p.is_file()) if root.exists() else []
+          if not files:
+              print("R5_EVIDENCE_UNAVAILABLE")
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit("unbounded evidence")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as tar:
+              for p in files:tar.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit("compressed evidence too large")
+          print("R5_BUNDLE_BEGIN "+json.dumps({"sha256":hashlib.sha256(raw).hexdigest(),
+             "bytes":len(raw),"files":len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print("R5_B64 "+encoded[i:i+240])
+          print("R5_BUNDLE_END")
+          PY
