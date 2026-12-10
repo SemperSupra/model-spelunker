@@ -106,6 +106,47 @@ class AdmissionTests(unittest.TestCase):
                 price={"prompt":value,"completion":"0"}
                 self.assertTrue(core.select_model({"data":[entry(pricing=price)]},core.COHORT[0])["zero_prompt_completion_request"])
 
+    def test_wire_json_prices_do_not_underflow_at_anon_or_trusted_entrypoints(self):
+        # Exercise the actual anonymous and trusted read paths with a mocked
+        # HTTP body, not a pre-decoded catalog. No network or provider key.
+        import io,sys
+        from unittest.mock import patch
+        import public_catalog,live_screen
+        for number in ("1e-400","-1e-9999","2e-324"):
+            with self.subTest(price=number):
+                body=('{"data":[{"id":"'+core.COHORT[0]+'","pricing":{"prompt":'
+                      +number+',"completion":0},"supported_parameters":["tools"],'
+                      '"context_length":8192}]}').encode("utf-8")
+                with tempfile.TemporaryDirectory() as d:
+                    target=Path(d)/"catalog.json"
+                    with patch("urllib.request.urlopen",return_value=io.BytesIO(body)):
+                        with patch.object(sys,"argv",["public_catalog.py","--out",str(target)]):
+                            public_catalog.main()
+                    result=json.loads(target.read_text(encoding="utf-8"))
+                    first=result["models"][0]
+                    self.assertEqual(first["status"],"HOLD")
+                    self.assertEqual(first["reason"],"NONZERO_PRICE_PROMPT")
+                with patch("urllib.request.urlopen",return_value=io.BytesIO(body)):
+                    observed=live_screen.get_json("https://openrouter.ai/api/v1/models")
+                    with self.assertRaisesRegex(core.Hold,"^NONZERO_PRICE_PROMPT$"):
+                        core.select_model(observed,core.COHORT[0])
+
+    def test_anonymous_catalog_duplicate_price_key_never_admits(self):
+        import io,sys
+        from unittest.mock import patch
+        import public_catalog
+        body=('{"data":[{"id":"'+core.COHORT[0]+'","pricing":'
+              '{"prompt":"0.01","prompt":"0","completion":"0"},'
+              '"supported_parameters":["tools"],"context_length":8192}]}').encode()
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/"catalog.json"
+            with patch("urllib.request.urlopen",return_value=io.BytesIO(body)):
+                with patch.object(sys,"argv",["public_catalog.py","--out",str(target)]):
+                    public_catalog.main()
+            result=json.loads(target.read_text(encoding="utf-8"))
+            self.assertFalse(result["catalog_available"])
+            self.assertTrue(all(x["status"]=="UNOBSERVED" for x in result["models"]))
+
     def test_fallback_and_missing_tools_rejected(self):
         for data,model in [({"data":[entry()]},"openrouter/free"),
              ({"data":[entry(parameters=["response_format"])]},core.COHORT[0]),
