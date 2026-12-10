@@ -2,7 +2,7 @@
 """Anonymous public OpenRouter catalog admission. Never calls a model."""
 import argparse,datetime,json,sys,urllib.request
 from pathlib import Path
-from core import COHORT,Hold,select_model
+from core import COHORT,Hold,select_model,read_provider_model_catalog
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--out",type=Path,required=True)
@@ -12,7 +12,7 @@ def main():
     try:
         req=urllib.request.Request("https://openrouter.ai/api/v1/models",
            headers={"Accept":"application/json","User-Agent":"model-spelunker-r4-public-census"})
-        with urllib.request.urlopen(req,timeout=22) as r:data=json.load(r)
+        with urllib.request.urlopen(req,timeout=22) as r:data=read_provider_model_catalog(r)
         for mid in COHORT:
             try:
                 v=select_model(data,mid)

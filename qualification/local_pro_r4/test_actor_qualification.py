@@ -144,6 +144,34 @@ class ActorInterviews(unittest.TestCase):
                 (bdir/"task.json").write_text(json.dumps(doc))
                 self.assertEqual(task_actor_binding(COHORT[0],"none",bdir)["embodiment"]["authority"]["allowed_write_paths"],[valid])
 
+    def test_task_digest_rejects_hidden_directory_symlink(self):
+        # A symlink to a directory was silently omitted by the historical
+        # rglob(... if is_file()) filter, so a mutated package kept its hash.
+        import sys
+        if sys.platform=="win32":
+            self.skipTest("Windows symlink creation requires dedicated privileges")
+        d=self.taskdirs["boundary-bugfix-v0"]
+        baseline=self.binding()["embodiment"]["task"]["package_digest"]
+        outside=Path(self.temp.name)/"source-outside";outside.mkdir()
+        (outside/"secret.txt").write_text("not task evidence\n")
+        pointer=d/"unaccounted-directory"
+        pointer.symlink_to(outside,target_is_directory=True)
+        try:
+            with self.assertRaisesRegex(Hold,"^TASK_SYMLINK$"):
+                self.binding()
+        finally:
+            pointer.unlink()
+        self.assertEqual(self.binding()["embodiment"]["task"]["package_digest"],baseline)
+
+    def test_task_json_rejects_duplicate_authority_fields(self):
+        d=self.taskdirs["boundary-bugfix-v0"]
+        path=d/"task.json"
+        original=path.read_text(encoding="utf-8")
+        # Even two identical field values are ambiguous origin metadata.
+        path.write_text('{"allowed_write_paths":["src/retry.py"],'+original.lstrip()[1:],encoding="utf-8")
+        with self.assertRaisesRegex(Hold,"^TASK_JSON_DUPLICATE_FIELD$"):
+            self.binding()
+
     def test_task_correctness_not_authority_admission(self):
         b=self.binding()
         for key,value,expected in [
