@@ -24,11 +24,26 @@ def canonical_json(obj:object)->bytes:
     return json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf-8")
 def fingerprint(obj:object)->str:
     return "sha256:"+hashlib.sha256(canonical_json(obj)).hexdigest()
+def reject_duplicate_task_fields(pairs):
+    """Task authority is untrusted JSON: ambiguous repeated fields HOLD."""
+    result={}
+    for name,value in pairs:
+        if name in result:raise Hold("TASK_JSON_DUPLICATE_FIELD")
+        result[name]=value
+    return result
+
 def tree_digest(root:Path)->str:
+    # Preserve the existing canonical file-only digest for valid packages;
+    # reject symlink directories and unusual nodes previously omitted by
+    # rglob(... if is_file()). This is identity, not kernel containment.
+    if root.is_symlink():raise Hold("TASK_SYMLINK")
     root=root.resolve(strict=True)
+    if not root.is_dir():raise Hold("TASK_TREE_NOT_DIRECTORY")
     h=hashlib.sha256()
-    for path in sorted(x for x in root.rglob("*") if x.is_file()):
+    for path in sorted(root.rglob("*")):
         if path.is_symlink():raise Hold("TASK_SYMLINK")
+        if path.is_dir():continue
+        if not path.is_file():raise Hold("TASK_NONREGULAR_ENTRY")
         h.update(path.relative_to(root).as_posix().encode());h.update(b"\0")
         h.update(path.read_bytes());h.update(b"\0")
     return "sha256:"+h.hexdigest()
@@ -56,7 +71,8 @@ def _canonical_relative_write_target(value:object)->bool:
 def task_actor_binding(model:str,preparation:str,taskdir:Path)->dict:
     if model not in COHORT:raise Hold("MODEL_NOT_IN_FREE_COHORT")
     if preparation not in POSSIBLE_PREPARATIONS:raise Hold("UNKNOWN_PREPARATION")
-    task=json.loads((taskdir/"task.json").read_text(encoding="utf-8"))
+    task=json.loads((taskdir/"task.json").read_text(encoding="utf-8"),
+                    object_pairs_hook=reject_duplicate_task_fields)
     task_id=task.get("id")
     if task_id not in TASK_FILES:raise Hold("TASK_NOT_IN_R4_COHORT")
     expected_tools=["list_files","read_file","write_file"]
