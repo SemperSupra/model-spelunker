@@ -1,0 +1,57 @@
+name: Harness Crystallization R11 Independent Terminalization
+on:
+  push:
+    branches:
+      - exp/harness-crystallization-r11-terminal-gate-20261210
+    paths:
+      - 'qualification/mission_terminal_r11/**'
+      - '.github/workflows/mission-terminal-r11-public.yml'
+  pull_request:
+    paths:
+      - 'qualification/mission_terminal_r11/**'
+      - '.github/workflows/mission-terminal-r11-public.yml'
+permissions:
+  contents: read
+jobs:
+  frozen-terminalization:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact experimental R11 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Source identity
+        run: git rev-parse HEAD
+      - name: Checkout immutable R10-A original public evidence
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3365efbb077849c1a2b3176cc566261edc86b87d
+          path: r10-evidence
+          persist-credentials: false
+      - name: Independent Python source and negative-contract controls
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/mission_terminal_r11/*.py
+          python3 -m unittest discover -s qualification/mission_terminal_r11 -p 'test_*.py' -v
+      - name: Exact archived native exit vs accepted outcome
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/r11"
+          python3 qualification/mission_terminal_r11/gate.py \
+            --archive r10-evidence/evidence/harness-mission-r10a/20261208/r3-qualified-native-tool-effect.tar.gz \
+            --out "$RUNNER_TEMP/r11/terminal-gate.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"r11/terminal-gate.json"
+          d=json.loads(p.read_text())
+          assert d["native_exit_zero_count"]==7
+          assert d["native_exit_zero_but_task_held"]==4
+          assert d["original_accepted_task_attempts"]==3
+          assert d["real_model_calls"]==0
+          assert len(d["adversarial_controls"])==15
+          assert all(x["rejected"] for x in d["adversarial_controls"])
+          print("R11_PUBLIC_ORIGINAL_ARCHIVE_GATE=PASS")
+          PY
