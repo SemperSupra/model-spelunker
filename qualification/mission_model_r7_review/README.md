@@ -1,0 +1,11 @@
+# R7R: Corrected independent review of frozen real-model R7 results
+
+Owner: Model Spelunker #139, claim harness-crystallization-r7-review-frozen-20261206 in the issue.
+
+R7 prospective model experiment was already executed at exact public draft source commit f0a7577e74172ae7fda943791f470946a7e33dce. The actual native Pi1.6/Qwen3:1.7b inference and Git task observations are in public Actions run47652762722, real job146092295695. Both the strict and normalized interpretations scored 2/4 accepted task records, the same two median-of-three outputs; neither normalized sliding-window task passed. The native job's final CI status was FAILURE because one independent critic negative control was a no-op (set the existing valid status to itself). Do not conceal or relabel that original failure.
+
+The original source/real model call evidence (gzip-tar SHA256 db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb) is fetched from immutable, separate evidence commit f257423f1fe044d4c4a976176727cc7830bfee72. The original reviewer Git blob a0b88b2f839ac031daa6d06039b96b3bf9b20824 comes from the same frozen source commit as the inference. No new model calls, no native actor process and no model retry.
+
+An independent offline public CPU reader does four things: (1) checks exact original job archive and initial failed verdict, (2) independently recomputes original task acceptance and source/effect scope against frozen original results without importing the producer, (3) replays the original independent source-bound critic and requires agreement, and (4) changes the defective adversarial test to flip the existing status instead of repeating it. The unchanged-document positive control must remain accepted; all eleven genuinely changed negative witnesses must be rejected.
+
+This is a correction to evidence review and not to the frozen R7 model output or original Git effect. It does not show added normalizer goodput, model competence on other tasks, safety/production admission, full source/dynamic code sandboxing, credential grants, or sovereign HIL. R7 source PR503 remains draft/unmerged; this separate review is likewise draft. Source/CI/evidence disposition goes to existing DLE owners #139, Governance #249/#261, and CPE research-only #202 after actual terminal readback.
