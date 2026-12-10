@@ -1,5 +1,11 @@
 name: Harness Crystallization R11 Independent Terminalization
 on:
+  push:
+    branches:
+      - exp/harness-crystallization-r11-terminal-gate-20261210
+    paths:
+      - 'qualification/mission_terminal_r11/**'
+      - '.github/workflows/mission-terminal-r11-public.yml'
   pull_request:
     paths:
       - 'qualification/mission_terminal_r11/**'
@@ -8,15 +14,17 @@ permissions:
   contents: read
 jobs:
   frozen-terminalization:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout exact experimental R11 source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Source identity
+        run: git rev-parse HEAD
       - name: Checkout immutable R10-A original public evidence
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
