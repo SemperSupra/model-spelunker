@@ -101,6 +101,25 @@ class ActorInterviews(unittest.TestCase):
         (self.taskdirs["boundary-bugfix-v0"]/"task.json").write_text(json.dumps(doc))
         changed=self.binding()
         self.assertNotEqual(b["actor_binding_id"],changed["actor_binding_id"])
+    def test_write_target_path_canonicality(self):
+        # The task envelope grants a specific file target, not a directory,
+        # equivalent-path alias, Windows drive/UNC path or control char.
+        bdir=self.taskdirs["boundary-bugfix-v0"]
+        doc=json.loads((bdir/"task.json").read_text())
+        for path in (".","./src/retry.py","src//retry.py",
+                     "src/retry.py/","C:\\\\Windows\\\\temp.txt",
+                     "\\\\server\\\\share\\\\secret.txt",
+                     "src\\\\retry.py","src:alternate.py","src\\nretry.py",
+                     "/tmp/escape.py","src/../escape.py"):
+            with self.subTest(path=repr(path)):
+                doc["allowed_write_paths"]=[path]
+                (bdir/"task.json").write_text(json.dumps(doc))
+                with self.assertRaisesRegex(Hold,"^TASK_WRITE_AUTHORITY_INVALID$"):
+                    task_actor_binding(COHORT[0],"none",bdir)
+        doc["allowed_write_paths"]=["src/retry.py"]
+        (bdir/"task.json").write_text(json.dumps(doc))
+        self.assertEqual(task_actor_binding(COHORT[0],"none",bdir)["embodiment"]["authority"]["allowed_write_paths"],["src/retry.py"])
+
     def test_task_correctness_not_authority_admission(self):
         b=self.binding()
         for key,value,expected in [
