@@ -35,7 +35,7 @@
     "model_calls": 0,
     "interpretation": "PROSPECTIVE_SYNTHETIC_GIT_EFFECT_ACCEPTANCE_ONLY"
   },
-  "independent_external_hash_verification": "NOT_PERFORMED_IN_THIS_IMPORT_STEP",
+  "independent_external_hash_verification": "PASS_RECOMPUTED_SHA256_AND_ORIGINAL_LOG_BASE64_IDENTITY",
   "git_branch_status": "EVIDENCE_ONLY_BRANCH_UNMERGED",
   "limits": [
     "deterministic scripted producer, not language model cognition",
@@ -44,5 +44,17 @@
     "full inclusive costs unknown",
     "public synthetic only; no authenticated production effect",
     "original unsuccessful task attempts preserved"
-  ]
+  ],
+  "independent_verification": {
+    "method": "self-tested independent JavaScript RFC4648 base64 decoder + SHA-256 compression",
+    "sha256_selftest_input": "abc",
+    "sha256_selftest_pass": true,
+    "original_ci_log_job": 149339942453,
+    "source_base64_chunks": 13,
+    "byte_for_byte_log_vs_git_text_match": true,
+    "archive_bytes_recomputed": 2091,
+    "archive_sha256_recomputed": "7e5df940b8a6546a8a325a92565cb0d4fa8b245cb246a49d5bd14fc5cb6dcdbc",
+    "archive_digest_matches_original_ci": true,
+    "member_content_reparse_not_performed_in_this_check": true
+  }
 }
