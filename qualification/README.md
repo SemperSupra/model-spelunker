@@ -42,6 +42,16 @@ Do not add a scheduler, database, dashboard, agent registry, or new execution
 service here. Agent Dispatch remains the execution/routing authority and the
 infrastructure repository owns worker substrate construction.
 
+## Versioned DLE cold-start recovery
+
+The [v1 task](tasks/dle-cold-start-recovery-v1/task.json) declares the exact
+output fields and vocabulary. Its fixed fixture has a stale cache revision and
+denied release. The verifier checks the specific six-field result for that
+fixture. Current-cache, allowed-release, and BLOCKED responses require separate
+fixtures and acceptance rules. Revision equality alone does not establish
+source or cache authority. Existing v0 tasks and observations retain their
+original version and verdicts.
+
 ## Failure observations
 
 The terminal `failure_class` stays deliberately small:

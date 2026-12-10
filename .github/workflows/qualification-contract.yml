@@ -184,6 +184,7 @@ jobs:
           python qualification/tasks/validation-discovery-v0/verify.py --self-test
           python qualification/tasks/boundary-bugfix-v0/verify.py --self-test
           python qualification/tasks/repository-reconciliation-v0/verify.py --self-test
+          python qualification/tasks/dle-cold-start-recovery-v1/verify.py --self-test
           python qualification/tasks/api-boundary-classification-v0/verify.py --self-test
           python qualification/tasks/method-ir-siglip2-b16-256-v0/verify.py --self-test
           python qualification/tasks/api-boundary-classification-v1/verify.py --self-test
