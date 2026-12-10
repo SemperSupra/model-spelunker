@@ -6,7 +6,7 @@ or promote source/semantic acceptance. Uses canonical Spelunker task/receipt
 facts and preserves UNKNOWN provider/runtime observations.
 """
 from __future__ import annotations
-import hashlib,json,math,re
+import hashlib,json,math,re,unicodedata
 from pathlib import Path
 from core import COHORT,TASK_FILES,Hold
 
@@ -39,9 +39,19 @@ def _canonical_relative_write_target(value:object)->bool:
         return False
     # Backslashes and colons can be separators/drives/ADS on other supported
     # platforms; control characters make evidence/log identity ambiguous.
-    if "\\" in value or ":" in value or any(ord(c)<32 or ord(c)==127 for c in value):
+    if "\\" in value or ":" in value or any(
+        unicodedata.category(c) in ("Cc","Cf","Cs","Zl","Zp") for c in value
+    ):
         return False
-    return all(part not in ("",".","..") for part in value.split("/"))
+    reserved={"CON","PRN","AUX","NUL","CONIN$","CONOUT$"}
+    for part in value.split("/"):
+        if part in ("",".","..") or part.endswith(("."," ")):
+            return False
+        # Win32 device aliases also apply to extensions, e.g. NUL.txt.
+        stem=part.split(".",1)[0].rstrip(" ").upper()
+        if stem in reserved or re.fullmatch(r"(?:COM|LPT)[1-9]",stem):
+            return False
+    return True
 
 def task_actor_binding(model:str,preparation:str,taskdir:Path)->dict:
     if model not in COHORT:raise Hold("MODEL_NOT_IN_FREE_COHORT")
