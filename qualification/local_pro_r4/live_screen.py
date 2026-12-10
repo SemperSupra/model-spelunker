@@ -7,7 +7,7 @@ This driver is not an independent authority or secret manager.
 from __future__ import annotations
 import argparse,datetime,hashlib,json,math,os,subprocess,sys,time,urllib.request
 from pathlib import Path
-from core import COHORT,Hold,prepare_message,select_model,verify_budget
+from core import COHORT,Hold,prepare_message,select_model,verify_budget,read_provider_model_catalog
 from actor_qualification import RUNNER_REV,SUBSTRATE_ID,task_actor_binding,screen_receipt
 from provider_quota import extract_free_model_daily,QuotaObservationHold
 
@@ -36,6 +36,8 @@ def get_json(url,key=None):
     if key:headers["Authorization"]="Bearer "+key
     req=urllib.request.Request(url,headers=headers)
     with urllib.request.urlopen(req,timeout=22) as response:
+        if url=="https://openrouter.ai/api/v1/models":
+            return read_provider_model_catalog(response)
         return json.load(response,object_pairs_hook=reject_duplicate_provider_keys)
 def admit(key,selected_model):
     require(bool(key),"TRUSTED_KEY_NOT_PRESENT")
