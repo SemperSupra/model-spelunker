@@ -141,13 +141,21 @@ jobs:
       CANDIDATE_META: '/tmp/model-spelunker-openworker-prebuilt-candidate.json'
       RECEIPT: '/tmp/model-spelunker-openworker-prebuilt-receipt.json'
       DIAGNOSTICS: '/tmp/model-spelunker-openworker-prebuilt-diagnostics.json'
-      SUBSTRATE_PROFILE_COMMIT: 'prebuilt-openworker-ollama-v1'
+      SUBSTRATE_PROFILE_ID: 'gha-linux-x64-openworker-prebuilt-ollama'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - name: Checkout qualification harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Bind Git-tracked hosted substrate
+        run: |
+          set -euo pipefail
+          digest="$(python3 -m qualification.hosted_substrate "$GITHUB_SHA" "$SUBSTRATE_PROFILE_ID" --check-runner)"
+          printf 'SUBSTRATE_PROFILE_DIGEST=%s\n' "$digest" >> "$GITHUB_ENV"
+          python3 -m venv "$RUNNER_TEMP/qualification-receipt-schema"
+          "$RUNNER_TEMP/qualification-receipt-schema/bin/python" -m pip install --disable-pip-version-check --no-input jsonschema==4.25.1
 
       - name: Match candidate Python ABI
         if: inputs.python_version != ''
@@ -323,8 +331,9 @@ jobs:
             --pass-env MODEL_SPELUNKER_REASONING_EFFORT \
             --pass-env MODEL_SPELUNKER_MODEL \
             --task-commit "$GITHUB_SHA" \
-            --substrate-profile-id gha-linux-x64-openworker-prebuilt-ollama \
-            --substrate-profile-commit "$SUBSTRATE_PROFILE_COMMIT" \
+            --substrate-profile-id "$SUBSTRATE_PROFILE_ID" \
+            --substrate-profile-commit "$GITHUB_SHA" \
+            --substrate-profile-digest "$SUBSTRATE_PROFILE_DIGEST" \
             --diagnostics "$DIAGNOSTICS" \
             "${snapshot_args[@]}" \
             "${experiment_args[@]}" \
@@ -335,6 +344,7 @@ jobs:
           qualification_rc=$?
           set -e
           test -f "$RECEIPT"
+          "$RUNNER_TEMP/qualification-receipt-schema/bin/python" -m qualification.hosted_substrate "$GITHUB_SHA" "$SUBSTRATE_PROFILE_ID" --receipt "$RECEIPT"
           if [[ "$MODEL_SPELUNKER_OUTPUT_DIAGNOSTIC_MODE" == "boundary-output-v1" ]]; then
             python qualification/diagnose_openworker_boundary.py \
               --snapshot-dir "$BOUNDARY_SNAPSHOT" \

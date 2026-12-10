@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "runner": {
+    "venue": "github-actions",
+    "label": "ubuntu-24.04",
+    "os": "Linux",
+    "arch": "X64",
+    "distribution": "ubuntu",
+    "version": "24.04"
+  },
+  "profile_ids": [
+    "gha-linux-x64-codex-exec-ollama",
+    "gha-linux-x64-codex-exec-prebuilt-ollama",
+    "gha-linux-x64-goose-prebuilt-ollama",
+    "gha-linux-x64-openworker-prebuilt-ollama"
+  ]
+}
