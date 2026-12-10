@@ -19,8 +19,8 @@ import (
  "strings"
  "time"
 )
-const producerCommit="e29dcf4bfa25a89b16e9fcb9119ae3150fa97b9e"
-const producerGitBlob="c98a9900a1e770bd7f4f8625026f7b44e2a5d9ba"
+const producerCommit="8f6da51f011ecda6b6647c770b1c9fc1c8f3e190"
+const producerGitBlob="6ecbf82bb97830c472820de5dc8d531afecfe5ef"
 const modelDigest="8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
 const gitDonorBlob="b3fcd0b25aa65543b8edea5f71094706f0d5731f"
 const modelName="qwen3:1.7b"
