@@ -17,7 +17,6 @@ import (
  "os/exec"
  "path/filepath"
  "strings"
- "time"
 )
 const producerCommit="8f6da51f011ecda6b6647c770b1c9fc1c8f3e190"
 const producerGitBlob="6ecbf82bb97830c472820de5dc8d531afecfe5ef"
