@@ -255,7 +255,7 @@ def main():
     wire=[x for x in data["wire"] if x.get("case_id")==case]
     row={"case_id":case,"rep":rep,"task":task,"workcell_root":str(base),"source_sha256":sha(item["source"].encode()),
       "prompt":prompt,"prompt_sha256":sha(prompt.encode()),"native_exit":exitcode,
-      "stdout":stdout,"stderr":stderr[-1400:],"wall_seconds":elapsed,
+      "stdout":stdout,"stdout_sha256":sha(stdout.encode()),"stderr":stderr[-1400:],"wall_seconds":elapsed,
       "provider_observed":len(wire),"treatments":treatment_rows}
     data["cells"].append(row);persist()
     print("R14_CASE="+json.dumps({"case":case,"exit":exitcode,"real_model_calls":len(wire),
