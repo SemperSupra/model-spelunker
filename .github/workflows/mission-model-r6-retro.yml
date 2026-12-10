@@ -1,0 +1,82 @@
+name: Harness Crystallization R6B - Strict Offline Result Recovery
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_model_r6/retrospective/**'
+      - '.github/workflows/mission-model-r6-retro.yml'
+permissions:
+  contents: read
+concurrency:
+  group: r6b-retro-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  retrospective:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch immutable R6 original native model result
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d6cf45c496dad3d69c38874e1a10a48aed6cbb05
+          path: r6-original
+          persist-credentials: false
+      - name: Check frozen source/archive identities and compile
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qualification/mission_model_r6/retrospective/*.py
+          ORIG=r6-original/evidence/harness-mission-model-r6/20261206/r6-model-repair-first-run.tar.gz
+          echo '04143f99cb1f10140f66923890c0a97ef20ff90894196a99c5032af968a4110d  '"$ORIG" | sha256sum --check
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          print("R6B_PINNED_SOURCE="+json.dumps({
+            "head":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+            "model_source_commit":"59dd6e1e6cccc87c429adeef1d0ab57c683ae3f1",
+            "model_observation_run":47627766789,
+            "model_inference_calls_new":0,
+            "normalizer_sha256":hashlib.sha256(pathlib.Path("qualification/mission_model_r6/retrospective/normalize.py").read_bytes()).hexdigest(),
+            "judge_sha256":hashlib.sha256(pathlib.Path("qualification/mission_model_r6/retrospective/judge.py").read_bytes()).hexdigest()}))
+          PY
+      - name: Positive and negative structural normalization controls
+        run: |
+          python3 qualification/mission_model_r6/retrospective/controls.py
+      - name: Reprocess original frozen model outputs — no new inference
+        run: |
+          mkdir -p "$RUNNER_TEMP/r6b-evidence"
+          python3 qualification/mission_model_r6/retrospective/replay.py \
+            --archive r6-original/evidence/harness-mission-model-r6/20261206/r6-model-repair-first-run.tar.gz \
+            --normalizer qualification/mission_model_r6/retrospective/normalize.py \
+            --out "$RUNNER_TEMP/r6b-evidence"
+      - name: Independently judge retained original acceptance and new postprocessing
+        run: |
+          python3 qualification/mission_model_r6/retrospective/judge.py \
+            --receipt "$RUNNER_TEMP/r6b-evidence/retrospective.json" \
+            --out "$RUNNER_TEMP/r6b-evidence/independent-verdict.json"
+      - name: Preserve bounded evidence in free logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r6b-evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          files=sorted(p for p in root.rglob("*") if p.is_file()) if root.exists() else []
+          if not files:
+              print("R6B_EVIDENCE_UNAVAILABLE")
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit("unbounded evidence")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as tar:
+              for p in files:tar.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit("compressed evidence too large")
+          print("R6B_BUNDLE_BEGIN "+json.dumps({"sha256":hashlib.sha256(raw).hexdigest(),
+             "bytes":len(raw),"files":len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print("R6B_B64 "+encoded[i:i+240])
+          print("R6B_BUNDLE_END")
+          PY
