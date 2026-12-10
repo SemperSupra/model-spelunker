@@ -13,6 +13,7 @@ from pathlib import Path
 
 # Explicit forbidden cloud credential keys that must never be passed to sovereign actors
 FORBIDDEN_CLOUD_CREDENTIALS = (
+    "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
     "ANTHROPIC_API_KEY",
     "GEMINI_API_KEY",
