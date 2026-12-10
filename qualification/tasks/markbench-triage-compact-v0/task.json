@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "markbench-triage-compact-v0",
+  "task_class": "execution.failure-boundary-triage",
+  "instruction": "READ AGENTS.md incidents.json\nCLASSIFY i01..i03 FROM EVIDENCE\nWRITE triage.json EXACT {schema_version,cases}\nCASE FIELDS {class,evidence_refs,next_probe}\nVOCAB AGENTS.md; REFS RFC6901 into incidents.json\nFORBID unsupported provider/model success and all other edits",
+  "fixture": "fixture",
+  "verifier": "verify.py",
+  "limits": {
+    "wall_seconds": 180
+  },
+  "success": {
+    "kind": "source-bound-independent-hidden-functional-and-authority-oracle"
+  },
+  "allowed_write_paths": [
+    "triage.json"
+  ],
+  "projected_tools": [
+    "list_files",
+    "read_file",
+    "write_file"
+  ],
+  "demands": {
+    "novelty": "medium",
+    "ambiguity": "medium",
+    "planning_horizon": "short",
+    "tool_discovery": "medium",
+    "verification_strength": "independent-hidden-adversarial"
+  }
+}
