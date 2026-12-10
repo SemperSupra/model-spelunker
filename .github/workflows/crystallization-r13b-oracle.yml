@@ -64,6 +64,37 @@ jobs:
           assert all(x["rejected"] for x in d["adversarial_controls"])
           print("R13B_INDEPENDENT_ACCEPTANCE=PASS")
           PY
+      - name: Preserve bounded original task and independent verdict evidence in public logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r13-prospective
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          names=["observations.json","independent-report.json"]
+          files=[root/n for n in names if (root/n).is_file()]
+          if not files:
+              print("R13_EVIDENCE_UNAVAILABLE")
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>250000:
+              raise SystemExit("unbounded public synthetic evidence")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as archive:
+              for p in files:archive.add(p,arcname=p.name,recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:
+              raise SystemExit("unbounded compressed original evidence")
+          print("R13_BUNDLE_BEGIN "+json.dumps({
+              "sha256":hashlib.sha256(raw).hexdigest(),
+              "bytes":len(raw),"files":[p.name for p in files],
+              "file_sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+          },sort_keys=True))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):
+              print("R13_B64 "+encoded[i:i+240])
+          print("R13_BUNDLE_END")
+          PY
       - name: Record source identity and clean up disposable workcells
         if: always()
         run: |
