@@ -1,0 +1,186 @@
+name: Crystallization R14-B Real Native Pi Qwen3 Independent Goodput
+on:
+  pull_request:
+    paths:
+      - 'qualification/crystallization_r14_oracle/**'
+      - '.github/workflows/crystallization-r14b-real-model.yml'
+permissions:
+  contents: read
+jobs:
+  real-model-independent-oracle:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OLLAMA_VERSION: '0.34.1'
+      OLLAMA_SHA256: f361dc3992ec07e4ad429f4bb2d10d4663ba2c295f9a9a688c7d52f4ba650034
+      OLLAMA_HOST: '127.0.0.1:11434'
+      OLLAMA_CONTEXT_LENGTH: '32768'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OLLAMA_MODELS: /tmp/model-spelunker-crystallization-r14
+    steps:
+      - name: Checkout independent Go oracle from exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout independently frozen R14-A source-only model treatment
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8f6da51f011ecda6b6647c770b1c9fc1c8f3e190
+          path: r14a-donor
+          persist-credentials: false
+      - name: Checkout locked native Pi npm package source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8c97012f779d137e3a45523f829bd75d118b15ce
+          path: pi-donor
+          persist-credentials: false
+      - name: Checkout source-pinned Git checkout preflight
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b8005fa1a4731c02f704f42d819dfa452cdf1ce7
+          path: git-donor
+          persist-credentials: false
+      - name: Pin native Pi compatible Node runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - name: Pin Go independent reviewer toolchain
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.24.5'
+          check-latest: false
+          cache: false
+      - name: Source and bounded offline experiment preflight
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile r14a-donor/qualification/crystallization_r14_model/*.py
+          python3 r14a-donor/qualification/crystallization_r14_model/contract_tests.py
+          python3 - <<'PY'
+          import hashlib,pathlib,subprocess
+          assert subprocess.check_output(['git','-C','r14a-donor','rev-parse','HEAD'],text=True).strip()=='8f6da51f011ecda6b6647c770b1c9fc1c8f3e190'
+          pins={
+           'r14a-donor/qualification/crystallization_r14_model/run_model.py':'6ecbf82bb97830c472820de5dc8d531afecfe5ef',
+           'git-donor/qualification/git_checkout_preflight_r0.py':'b3fcd0b25aa65543b8edea5f71094706f0d5731f',
+           'pi-donor/qualification/pi_intervention_r1/package-lock.json':'64c09d16d5e8cbe3e0cddc909e58e2dd69ec45f1'}
+          for path,expected in pins.items():
+           raw=pathlib.Path(path).read_bytes()
+           blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+           assert blob==expected,(path,blob)
+          print("R14_EXACT_SOURCE_PREFLIGHT=PASS")
+          PY
+      - name: Independent Go original-task oracle tests and portable build
+        working-directory: qualification/crystallization_r14_oracle
+        run: |
+          set -Eeuo pipefail
+          go test -race -count=1 -v ./...
+          go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o "$RUNNER_TEMP/r14-windows-amd64.exe" .
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o "$RUNNER_TEMP/r14-macos-arm64" .
+      - name: Install exact Pi and source-pinned free Ollama CPU backend
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/r14-ollama" "$RUNNER_TEMP/r14-pi" "$RUNNER_TEMP/r14-evidence" "$OLLAMA_MODELS"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 180 \
+            -o "$RUNNER_TEMP/r14-ollama.tar.zst" \
+            "https://github.com/ollama/ollama/releases/download/v$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/r14-ollama.tar.zst" | sha256sum --check
+          zstd -d --stdout "$RUNNER_TEMP/r14-ollama.tar.zst" | tar -xf - -C "$RUNNER_TEMP/r14-ollama"
+          echo "$RUNNER_TEMP/r14-ollama/bin" >> "$GITHUB_PATH"
+          cp pi-donor/qualification/pi_intervention_r1/package.json pi-donor/qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r14-pi/"
+          npm ci --prefix "$RUNNER_TEMP/r14-pi" --ignore-scripts --no-audit --no-fund
+          echo "PI_NATIVE_BIN=$RUNNER_TEMP/r14-pi/node_modules/.bin/pi" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'r14-pi/package-lock.json'
+          identity=json.loads(p.read_text())['packages']['node_modules/@earendil-works/pi-coding-agent']
+          assert identity['version']=='1.6.0'
+          assert identity['integrity']=='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          PY
+      - name: Start exact isolated real Qwen3 1.7B inference
+        run: |
+          set -Eeuo pipefail
+          nohup env OLLAMA_HOST="$OLLAMA_HOST" OLLAMA_MODELS="$OLLAMA_MODELS" \
+            OLLAMA_NUM_PARALLEL="$OLLAMA_NUM_PARALLEL" \
+            OLLAMA_MAX_LOADED_MODELS="$OLLAMA_MAX_LOADED_MODELS" \
+            OLLAMA_CONTEXT_LENGTH="$OLLAMA_CONTEXT_LENGTH" ollama serve >"$RUNNER_TEMP/r14-ollama.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS "http://$OLLAMA_HOST/api/tags" >/dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS "http://$OLLAMA_HOST/api/tags" >/dev/null
+          ollama pull qwen3:1.7b
+          python3 - <<'PY'
+          import json,urllib.request
+          with urllib.request.urlopen('http://127.0.0.1:11434/api/tags',timeout=10) as response:
+           models=json.load(response)['models']
+          found=[row for row in models if row.get('name')=='qwen3:1.7b']
+          assert len(found)==1
+          assert str(found[0]['digest']).removeprefix('sha256:')=='8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7'
+          print("R14_NATIVE_MODEL_EXACT_PIN_PASS")
+          PY
+      - name: Run four actual native Pi model generations and two deterministic parser views
+        run: |
+          set -Eeuo pipefail
+          python3 r14a-donor/qualification/crystallization_r14_model/run_model.py \
+            --pi "$PI_NATIVE_BIN" \
+            --git-donor git-donor/qualification/git_checkout_preflight_r0.py \
+            --out "$RUNNER_TEMP/r14-evidence"
+      - name: Independent Go actual worktree and semantic original-task acceptance
+        run: |
+          set -Eeuo pipefail
+          cd qualification/crystallization_r14_oracle
+          go run . \
+            --producer ../../r14a-donor/qualification/crystallization_r14_model/run_model.py \
+            --producer-repo ../../r14a-donor \
+            --observations "$RUNNER_TEMP/r14-evidence/observations.json" \
+            --out "$RUNNER_TEMP/r14-evidence/independent-verdict.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'r14-evidence/independent-verdict.json'
+          d=json.loads(p.read_text())
+          assert d['schema']=='crystallization-r14b-real-model-independent-go/v1'
+          assert d['real_model_calls']==4 and d['original_model_task_attempts']==4
+          assert d['unique_accepted_original_objectives']<=4
+          assert len(d['adversarial_controls'])==16
+          assert all(x['rejected'] for x in d['adversarial_controls'])
+          assert d['model_wall_seconds_observed']>0
+          assert d['actor_wall_seconds_observed']>0
+          print("R14B_INDEPENDENT_ACCEPTANCE_EVIDENCE=PASS")
+          PY
+      - name: Retain original bounded public receipts and all failures in free CI logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r14-evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          names=["observations.json","independent-verdict.json"]
+          files=[root/n for n in names if (root/n).is_file()]
+          if not files:
+           print("R14_EVIDENCE_UNAVAILABLE")
+           raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit("unbounded original public receipt")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as archive:
+           for p in files:archive.add(p,arcname=p.name,recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit("compressed original receipt over free log budget")
+          print("R14_BUNDLE_BEGIN "+json.dumps({"sha256":hashlib.sha256(raw).hexdigest(),
+           "bytes":len(raw),"files":[p.name for p in files],
+           "file_sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}},sort_keys=True))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print("R14_B64 "+encoded[i:i+240])
+          print("R14_BUNDLE_END")
+          PY
+      - name: Record exact source identities and discard disposable workcells
+        if: always()
+        run: |
+          git rev-parse HEAD
+          git -C r14a-donor rev-parse HEAD
+          sha256sum qualification/crystallization_r14_oracle/main.go r14a-donor/qualification/crystallization_r14_model/run_model.py
+          rm -rf "$RUNNER_TEMP/r14-evidence/workspaces"
