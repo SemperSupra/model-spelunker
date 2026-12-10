@@ -74,6 +74,24 @@ class AdmissionTests(unittest.TestCase):
             else: data={"data":[entry(pricing=pricing)]}
             with self.assertRaises(core.Hold):
                 core.select_model(data,core.COHORT[0])
+    def test_typed_zero_price_rejects_malformed_and_nonzero(self):
+        # The provider catalog is untrusted JSON: bool False converts to
+        # float(0), but must never establish a zero-dollar price.
+        for field in ("prompt","completion","request","image","audio"):
+            with self.subTest(field=field):
+                price={"prompt":"0","completion":"0",field:False}
+                with self.assertRaisesRegex(core.Hold,"^UNVERIFIABLE_PRICE_"+field.upper()+"$"):
+                    core.select_model({"data":[entry(pricing=price)]},core.COHORT[0])
+                price[field]="0.001"
+                with self.assertRaisesRegex(core.Hold,"^NONZERO_PRICE_"+field.upper()+"$"):
+                    core.select_model({"data":[entry(pricing=price)]},core.COHORT[0])
+        for bad in ("NaN","Infinity","-Infinity"):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(core.Hold,"^UNVERIFIABLE_PRICE_PROMPT$"):
+                    core.select_model({"data":[entry(pricing={"prompt":bad,"completion":"0"})]},core.COHORT[0])
+        good={"prompt":0,"completion":"0.0","request":0,"image":"0","audio":0.0}
+        self.assertTrue(core.select_model({"data":[entry(pricing=good)]},core.COHORT[0])["zero_prompt_completion_request"])
+
     def test_fallback_and_missing_tools_rejected(self):
         for data,model in [({"data":[entry()]},"openrouter/free"),
              ({"data":[entry(parameters=["response_format"])]},core.COHORT[0]),
