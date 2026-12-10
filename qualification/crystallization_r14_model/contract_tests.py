@@ -15,7 +15,7 @@ assert mod.MODEL_DIGEST=="8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff13
 rows=[]
 for task,item in mod.TASKS.items():
  good=("return 2 <= value <= 7" if task=="between" else "return text.endswith(suffix)")
- wrong=("return 2 <= value < 7" if task=="between" else "return text.startswith(suffix)")
+ wrong=("return 2 <= value < 7" if task=="between" else "return text.endswith(text)")
  full=item["source"].replace(item["incorrect"],"    "+good,1)
  fenced=chr(96)*3+"python\n"+good+"\n"+chr(96)*3
  mutated=full.replace("return 'nonnegative'","return 'altered'")
