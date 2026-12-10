@@ -42,3 +42,21 @@ func TestWitnessControlsWithoutStorage(t *testing.T){
  mutated.Schema="fabricated"
  if obs.Schema==mutated.Schema {t.Fatal("mutation aliased original")}
 }
+
+
+func TestRawDuplicateKeysFailClosed(t *testing.T){
+ good:="{\"real_model_calls\":0,\"cases\":[{\"case_id\":\"ok\"}]}"
+ if e:=rejectDuplicateJSONKeys([]byte(good));e!=nil{t.Fatalf("valid bounded JSON rejected: %v",e)}
+ for _,bad:=range []string{"{\"real_model_calls\":17,\"real_model_calls\":0}",
+ "{\"real_model_calls\":0,\"rea\\u006c_model_calls\":17}",
+ "{\"cases\":[{\"actor_exit\":1,\"actor_exit\":0}]}",
+ "{\"ok\":1}{\"ok\":2}" }{
+  if e:=rejectDuplicateJSONKeys([]byte(bad));e==nil{t.Fatalf("duplicate/trailing JSON accepted: %s",bad)}
+ }
+ tooDeep:=strings.Repeat("[",70)+"0"+strings.Repeat("]",70)
+ if e:=rejectDuplicateJSONKeys([]byte(tooDeep));e==nil{t.Fatal("unbounded nested witness accepted")}
+ validReport:="R13_ACTOR_PROCESS={\"task\":\"between\",\"arm\":\"valid\",\"self_report\":\"DONE\",\"authoritative\":false}"
+ if e:=actorReport(validReport,"between","valid");e!=nil{t.Fatalf("normal actor provenance rejected: %v",e)}
+ forged:="R13_ACTOR_PROCESS={\"task\":\"between\",\"arm\":\"valid\",\"self_report\":\"DONE\",\"authoritative\":true,\"authoritative\":false}"
+ if e:=actorReport(forged,"between","valid");e==nil{t.Fatal("duplicate forged actor authority accepted")}
+}
