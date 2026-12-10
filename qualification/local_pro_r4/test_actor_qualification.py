@@ -110,6 +110,7 @@ class ActorInterviews(unittest.TestCase):
                      "src/retry.py/","C:\\\\Windows\\\\temp.txt",
                      "\\\\server\\\\share\\\\secret.txt",
                      "src\\\\retry.py","src:alternate.py","src\\nretry.py",
+                     "src"+chr(10)+"retry.py","src"+chr(0)+"bad.py",
                      "/tmp/escape.py","src/../escape.py"):
             with self.subTest(path=repr(path)):
                 doc["allowed_write_paths"]=[path]
