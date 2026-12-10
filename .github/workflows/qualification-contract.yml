@@ -268,6 +268,9 @@ jobs:
             --actor-profile qualification/actors/contract-test-portable.json \
             --substrate-profile qualification/fixtures/substrate-profile-container-v2.json
 
+      - name: Self-test hosted substrate receipt provenance
+        run: python -m qualification.test_hosted_substrate
+
       - name: Self-test portable launch packet fault injection
         run: PYTHONPATH=. python qualification/test_portable_launch_packet_faults.py
 

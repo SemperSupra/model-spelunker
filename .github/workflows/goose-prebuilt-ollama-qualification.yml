@@ -49,12 +49,20 @@ jobs:
       DIAGNOSTICS: '/tmp/model-spelunker-goose-prebuilt-diagnostics.json'
       GOOSE_XDG_CONFIG_HOME: '/tmp/model-spelunker-goose-prebuilt-config'
       GOOSE_XDG_DATA_HOME: '/tmp/model-spelunker-goose-prebuilt-data'
-      SUBSTRATE_PROFILE_COMMIT: 'prebuilt-goose-ollama-v1'
+      SUBSTRATE_PROFILE_ID: 'gha-linux-x64-goose-prebuilt-ollama'
     steps:
       - name: Checkout qualification harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Bind Git-tracked hosted substrate
+        run: |
+          set -euo pipefail
+          digest="$(python3 -m qualification.hosted_substrate "$GITHUB_SHA" "$SUBSTRATE_PROFILE_ID" --check-runner)"
+          printf 'SUBSTRATE_PROFILE_DIGEST=%s\n' "$digest" >> "$GITHUB_ENV"
+          python3 -m venv "$RUNNER_TEMP/qualification-receipt-schema"
+          "$RUNNER_TEMP/qualification-receipt-schema/bin/python" -m pip install --disable-pip-version-check --no-input jsonschema==4.25.1
 
       - name: Hydrate admitted Goose artifact
         shell: bash
@@ -174,8 +182,9 @@ jobs:
           set +e
           python qualification/run_task.py \
             --task-commit "$GITHUB_SHA" \
-            --substrate-profile-id gha-linux-x64-goose-prebuilt-ollama \
-            --substrate-profile-commit "$SUBSTRATE_PROFILE_COMMIT" \
+            --substrate-profile-id "$SUBSTRATE_PROFILE_ID" \
+            --substrate-profile-commit "$GITHUB_SHA" \
+            --substrate-profile-digest "$SUBSTRATE_PROFILE_DIGEST" \
             --diagnostics "$DIAGNOSTICS" \
             "qualification/tasks/$QUALIFICATION_TASK" \
             "$CANDIDATE_META" \
@@ -184,6 +193,7 @@ jobs:
           qualification_rc=$?
           set -e
           test -f "$RECEIPT"
+          "$RUNNER_TEMP/qualification-receipt-schema/bin/python" -m qualification.hosted_substrate "$GITHUB_SHA" "$SUBSTRATE_PROFILE_ID" --receipt "$RECEIPT"
           QUALIFICATION_RC="$qualification_rc" python3 - <<'PY'
           import json,os
           from pathlib import Path
