@@ -1,0 +1,65 @@
+name: Harness Crystallization R12 Independent Go Parity
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_terminal_r12/**'
+      - '.github/workflows/mission-terminal-r12-go-public.yml'
+permissions:
+  contents: read
+jobs:
+  independent-go-parity:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact Go parity candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout frozen original R10-A evidence
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3365efbb077849c1a2b3176cc566261edc86b87d
+          path: r10-evidence
+          persist-credentials: false
+      - name: Pin Go standard library toolchain
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.24.5'
+          check-latest: false
+          cache: false
+      - name: Verify native source and Go portable contract
+        working-directory: qualification/mission_terminal_r12
+        run: |
+          set -Eeuo pipefail
+          go version
+          go test -race -count=1 -v ./...
+          go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o "$RUNNER_TEMP/r12-windows-amd64.exe" .
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o "$RUNNER_TEMP/r12-darwin-arm64" .
+      - name: Independently read original archive and terminate effects
+        working-directory: qualification/mission_terminal_r12
+        run: |
+          set -Eeuo pipefail
+          go run . \
+            --archive ../../r10-evidence/evidence/harness-mission-r10a/20261208/r3-qualified-native-tool-effect.tar.gz \
+            --out "$RUNNER_TEMP/r12-parity-report.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"r12-parity-report.json"
+          d=json.loads(p.read_text())
+          assert d["schema"]=="crystallization-r12-independent-go-parity/v1"
+          assert d["process_exit_zero"]==7
+          assert d["independently_accepted"]==3
+          assert d["exit_zero_but_held"]==4
+          assert d["real_model_calls"]==0
+          assert len(d["negative_controls"])==16
+          assert all(x["rejected"] for x in d["negative_controls"])
+          print("R12_HOSTED_ARCHIVE_CROSS_LANGUAGE_PARITY=PASS")
+          PY
+      - name: Record source identity
+        if: always()
+        run: |
+          git rev-parse HEAD
+          sha256sum qualification/mission_terminal_r12/main.go
