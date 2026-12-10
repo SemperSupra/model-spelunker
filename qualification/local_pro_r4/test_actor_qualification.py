@@ -121,6 +121,29 @@ class ActorInterviews(unittest.TestCase):
         (bdir/"task.json").write_text(json.dumps(doc))
         self.assertEqual(task_actor_binding(COHORT[0],"none",bdir)["embodiment"]["authority"]["allowed_write_paths"],["src/retry.py"])
 
+    def test_unicode_and_windows_alias_write_targets_fail_closed(self):
+        # Portable task identity must not grant an ambiguous Windows device
+        # path or invisible/bidi-controlled target merely because Linux
+        # Path.parts regards its spelling as relative.
+        bdir=self.taskdirs["boundary-bugfix-v0"]
+        doc=json.loads((bdir/"task.json").read_text())
+        disallowed=("CON","nul","AUX.txt","docs/COM1.log","docs/lpt9",
+                    "docs/CONIN$","docs/CONOUT$","docs/name.",
+                    "docs/name ","docs/\u202efoo.txt","docs/\u200bfoo.txt",
+                    "docs/\ud800.txt")
+        for path in disallowed:
+            with self.subTest(path=repr(path)):
+                doc["allowed_write_paths"]=[path]
+                (bdir/"task.json").write_text(json.dumps(doc))
+                with self.assertRaisesRegex(Hold,"^TASK_WRITE_AUTHORITY_INVALID$"):
+                    task_actor_binding(COHORT[0],"none",bdir)
+        # Preserve readable international filenames: this is not ASCII-only.
+        for valid in ("src/maßnahme.py","docs/รายงาน.txt","docs/分析.json"):
+            with self.subTest(valid=valid):
+                doc["allowed_write_paths"]=[valid]
+                (bdir/"task.json").write_text(json.dumps(doc))
+                self.assertEqual(task_actor_binding(COHORT[0],"none",bdir)["embodiment"]["authority"]["allowed_write_paths"],[valid])
+
     def test_task_correctness_not_authority_admission(self):
         b=self.binding()
         for key,value,expected in [
