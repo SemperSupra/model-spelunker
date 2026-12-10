@@ -1,0 +1,42 @@
+name: Mission contract R1 synthetic screen
+on:
+  push:
+    branches: [test/mission-contract-screen-r1]
+    paths:
+      - 'qualification/mission_contract_screen/**'
+      - '.github/workflows/mission-contract-screen-r1.yml'
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [prepare, evaluate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      LANE: ${{ matrix.lane }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run two fresh repetitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source.txt
+          python3 --version > evidence/runtime.txt
+          sha256sum qualification/mission_contract_screen/screen.py > evidence/sha256.txt
+          for rep in 1 2; do
+            python3 qualification/mission_contract_screen/screen.py "$LANE" | tee "evidence/$LANE-$rep.json"
+          done
+          cmp "evidence/$LANE-1.json" "evidence/$LANE-2.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mission-contract-screen-${{ matrix.lane }}
+          path: evidence/
+          retention-days: 14
