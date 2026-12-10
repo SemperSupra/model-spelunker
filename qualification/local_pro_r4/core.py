@@ -5,7 +5,7 @@ This module does not perform inference, own provider authority, or bypass the
 existing native OpenWorker file-tool permissions.
 """
 from __future__ import annotations
-import hashlib,json
+import hashlib,json,math
 from pathlib import Path,PurePosixPath
 
 COHORT=("recursive/flint-v1.1:free","nvidia/nemotron-3-ultra-550b-a55b:free")
@@ -20,6 +20,22 @@ class Hold(ValueError): pass
 def fingerprint(blob:bytes)->str:
     return "sha256:"+hashlib.sha256(blob).hexdigest()
 
+def _require_zero_price(pricing:dict,field:str)->None:
+    try:
+        raw=pricing[field]
+    except KeyError:
+        raise Hold("UNVERIFIABLE_PRICE_"+field.upper()) from None
+    if type(raw) is bool:
+        raise Hold("UNVERIFIABLE_PRICE_"+field.upper())
+    try:
+        amount=float(raw)
+    except (TypeError,ValueError,OverflowError):
+        raise Hold("UNVERIFIABLE_PRICE_"+field.upper()) from None
+    if not math.isfinite(amount):
+        raise Hold("UNVERIFIABLE_PRICE_"+field.upper())
+    if amount!=0:
+        raise Hold("NONZERO_PRICE_"+field.upper())
+
 def select_model(catalog:dict,model_id:str)->dict:
     if type(model_id) is not str or model_id not in COHORT or not model_id.endswith(":free"):
         raise Hold("UNAPPROVED_MODEL")
@@ -30,19 +46,14 @@ def select_model(catalog:dict,model_id:str)->dict:
     row=matches[0]
     pricing=row.get("pricing")
     if not isinstance(pricing,dict):raise Hold("UNVERIFIABLE_PRICE")
-    # OpenRouter model pricing values are dollars per token; zero is exactly
-    # zero independently of that unit. Missing fields are NOT zero.
+    # Catalog prices are untrusted JSON. In Python, float(False)==0.0:
+    # never let a boolean assert a zero-dollar price. A positive/negative
+    # amount and a malformed/nonfinite value are different fail-closed holds.
     for field in ("prompt","completion"):
-        try:
-            if float(pricing[field])!=0:raise Hold("NONZERO_PRICE_"+field.upper())
-        except (TypeError,KeyError,ValueError,OverflowError):
-            raise Hold("UNVERIFIABLE_PRICE_"+field.upper()) from None
+        _require_zero_price(pricing,field)
     for field in ("request","image","audio"):
         if field in pricing:
-            try:
-                if float(pricing[field])!=0:raise Hold("NONZERO_PRICE_"+field.upper())
-            except (TypeError,ValueError,OverflowError):
-                raise Hold("UNVERIFIABLE_PRICE_"+field.upper()) from None
+            _require_zero_price(pricing,field)
     parameters=row.get("supported_parameters")
     if not isinstance(parameters,list) or "tools" not in parameters:raise Hold("TOOLS_UNAVAILABLE")
     ctx=row.get("context_length")
