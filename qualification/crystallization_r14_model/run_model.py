@@ -89,6 +89,13 @@ def normalize(task,answer,allow_extraction=True):
   return {"status":"HOLD","reason":"UNAPPROVED_BACKTICK"}
  if not re.fullmatch(r"return[ ]+.{1,256}",raw) or "\n" in raw:
   return {"status":"HOLD","reason":"UNAPPROVED_RETURN_SHAPE"}
+ # Source-known grammar includes both right and wrong semantics. It is not
+ # an answer oracle; correct task behavior is independently held by R14-B.
+ if task=="between":
+  permitted=bool(re.fullmatch(r"return 2\s*(?:<=|<|>|>=|==|!=)\s*value\s*(?:<=|<|>|>=|==|!=)\s*7",raw))
+ else:
+  permitted=bool(re.fullmatch(r"return text\.(?:startswith|endswith)\(suffix\)",raw))
+ if not permitted:return {"status":"HOLD","reason":"STATEMENT_GRAMMAR"}
  original=TASKS[task]["source"]
  bad=TASKS[task]["incorrect"]
  rows=original.splitlines()
