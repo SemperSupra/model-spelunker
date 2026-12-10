@@ -35,7 +35,7 @@
     "model_calls": 0,
     "interpretation": "PROSPECTIVE_SYNTHETIC_GIT_EFFECT_ACCEPTANCE_ONLY"
   },
-  "independent_external_hash_verification": "PASS_RECOMPUTED_SHA256_AND_ORIGINAL_LOG_BASE64_IDENTITY",
+  "independent_external_hash_verification": "PASS_RECOMPUTED_SHA256_ORIGINAL_LOG_AND_TWO_JSON_MEMBERS",
   "git_branch_status": "EVIDENCE_ONLY_BRANCH_UNMERGED",
   "limits": [
     "deterministic scripted producer, not language model cognition",
@@ -55,6 +55,24 @@
     "archive_bytes_recomputed": 2091,
     "archive_sha256_recomputed": "7e5df940b8a6546a8a325a92565cb0d4fa8b245cb246a49d5bd14fc5cb6dcdbc",
     "archive_digest_matches_original_ci": true,
-    "member_content_reparse_not_performed_in_this_check": true
+    "member_content_reparse_not_performed_in_this_check": false,
+    "independent_python_stdlib_replay": {
+      "decoded_gzip_tar": true,
+      "archive_size_bytes": 2091,
+      "archive_sha256": "7e5df940b8a6546a8a325a92565cb0d4fa8b245cb246a49d5bd14fc5cb6dcdbc",
+      "original_member_set": [
+        "observations.json",
+        "independent-report.json"
+      ],
+      "member_sha256_verified": {
+        "observations.json": "42f81f3c7a3473aa94e11cb33f8d26120093fd27371b0a61969c66c9de78d675",
+        "independent-report.json": "06ea0db54610d8245655a21f857b2c801b6bd3880ad062e6af2fe1587f88d0f0"
+      },
+      "member_bytes": {
+        "observations.json": 6678,
+        "independent-report.json": 3797
+      },
+      "both_json_decoded_successfully": true
+    }
   }
 }
