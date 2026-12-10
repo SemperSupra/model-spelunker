@@ -1,0 +1,71 @@
+{
+  "schema": "external-vision-interview-observation/v1",
+  "registration": "retrospective",
+  "task_id": "oneirifact-spatial-defect-verdict-v0",
+  "task_definition": {
+    "commit": "756be72399ed74e65651ff0e37a5f533e86a4ada",
+    "git_blob_sha1": "b8f7214346adef166b67346aa5832c2b1fe1c4c8",
+    "path": "qualification/vision/evidence/oneirifact-r0/task-definition.json"
+  },
+  "native_execution": {
+    "repository": "SemperSupra/oneirifact",
+    "head_sha": "f5b00f68c743a18a2f25c940ecf6d891a864550e",
+    "run_id": 47033664489,
+    "job_id": 144004418822,
+    "status": "completed",
+    "conclusion": "success",
+    "attempts": 36,
+    "errors": 0,
+    "archive_id": 15684697267,
+    "archive_bytes": 8601,
+    "archive_sha256": "34145047a1032010bbf21b7d72ca7adc313de185456c72f5c0285bcd9e6cbe92",
+    "archive_expires_utc": "2026-12-17T04:19:21Z"
+  },
+  "conditions": {
+    "rgb": {
+      "cases": 12,
+      "correct": 2,
+      "false_approvals": 3,
+      "false_rejections": 0,
+      "abstentions": 7,
+      "malformed": 7,
+      "defects_detected": 0,
+      "elapsed_ms": 137091
+    },
+    "structured": {
+      "cases": 12,
+      "correct": 0,
+      "false_approvals": 0,
+      "false_rejections": 0,
+      "abstentions": 12,
+      "malformed": 12,
+      "defects_detected": 0,
+      "elapsed_ms": 3100
+    },
+    "combined": {
+      "cases": 12,
+      "correct": 0,
+      "false_approvals": 0,
+      "false_rejections": 2,
+      "abstentions": 10,
+      "malformed": 10,
+      "defects_detected": 0,
+      "elapsed_ms": 139618
+    }
+  },
+  "disposition": {
+    "runtime": "INFERENCE_OBSERVED",
+    "autonomous_defect_acceptance": "NOT_QUALIFIED",
+    "general_model_fit": "UNKNOWN",
+    "routing_promotion": false,
+    "reason": "No true defect detections, three unsafe false approvals, and high malformed-output rate in controlled smoke; format and semantic ability confounded."
+  },
+  "evidence_level": "native workflow logs and provider artifact metadata inspected; archive not independently downloaded/rehashed; native receipt import pending",
+  "resource_observation": {
+    "hosted_inference_api_calls": 0,
+    "incremental_paid_compute": "none intended; public standard GHA",
+    "summed_inference_ms": 279809,
+    "provider_account_quota": null
+  },
+  "next": "Do not repeat same treatment. Prospectively define distinct semantic/compliance scorer and matched held-out task or independent admitted model family; preserve original strict results."
+}
