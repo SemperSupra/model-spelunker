@@ -84,7 +84,7 @@ def validate_packet(
         import jsonschema
         jsonschema.Draft7Validator(schema).validate(packet)
 
-    if packet["task"]["profile_ref"] != str(task_dir/"task.json"):
+    if packet["task"]["profile_ref"] != (task_dir/"task.json").as_posix():
         raise ValueError("task profile_ref does not match supplied task package")
     actual_task_digest=tree_digest(task_dir)
     if packet["task"]["package_digest"] != actual_task_digest:
@@ -92,12 +92,12 @@ def validate_packet(
             f"task package digest mismatch: {packet['task']['package_digest']} != {actual_task_digest}"
         )
 
-    if packet["actor"]["profile_ref"] != str(actor_profile):
+    if packet["actor"]["profile_ref"] != actor_profile.as_posix():
         raise ValueError("actor profile_ref does not match supplied actor profile")
 
     validate_harness_realization_binding(actor, ROOT)
 
-    if packet["substrate"]["profile_ref"] != str(substrate_profile):
+    if packet["substrate"]["profile_ref"] != substrate_profile.as_posix():
         raise ValueError("substrate profile_ref does not match supplied substrate profile")
     actual_substrate_digest=canonical_digest(substrate)
     if packet["substrate"]["profile_digest"] != actual_substrate_digest:
