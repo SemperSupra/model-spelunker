@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +60,16 @@ class TaskWorkspaceLayoutTests(unittest.TestCase):
                 expected_sha,
                 f"historical invalid task {task_id} changed in place; mint a new task version instead",
             )
+
+    def test_public_candidate_review_smoke(self):
+        task_dir = TASKS / "candidate-contract-review-v1-smoke"
+        task = json.loads((task_dir / "task.json").read_text(encoding="utf-8"))
+        self.assertEqual(task["allowed_write_paths"], ["review.json"])
+        validate_task_workspace_layout(task_dir, task)
+        subprocess.run(
+            [sys.executable, str(task_dir / task["verifier"]), "--self-test"],
+            check=True,
+        )
 
     def test_fixture_prefix_is_rejected_before_execution(self):
         with tempfile.TemporaryDirectory() as tmp:

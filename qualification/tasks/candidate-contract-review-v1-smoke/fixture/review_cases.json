@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "contract": "Inspect alpha and beta. Each references list must be lexicographically sorted and unique. Empty lists are valid; missing or null lists are insufficient evidence. A demonstrated defect takes precedence over insufficient evidence. Use JSON Pointers such as /fields/alpha/refs.",
+  "cases": [
+    {"id": "g7m", "fields": {"alpha": {"refs": ["a", "c"]}, "beta": {"refs": ["b"]}}},
+    {"id": "p2n", "fields": {"alpha": {"refs": ["a", "a"]}, "beta": {"refs": ["b", "c"]}}},
+    {"id": "t9k", "fields": {"alpha": {"refs": ["a", "b"]}, "beta": {}}},
+    {"id": "w4r", "fields": {"alpha": {"refs": ["z", "b"]}, "beta": {"refs": null}}},
+    {"id": "h8d", "fields": {"alpha": {"refs": []}, "beta": {"refs": []}}}
+  ]
+}
