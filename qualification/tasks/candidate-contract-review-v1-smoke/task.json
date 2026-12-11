@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "candidate-contract-review-v1-smoke",
+  "task_class": "validation.candidate-contract-review",
+  "instruction": "Read review_cases.json. Review only the two required reference lists per case using its contract. Write review.json with exactly schema_version=1 and cases. Each row has exactly id, verdict, defect_paths. Return FAIL for any demonstrated defect, with all exact sorted unique defect pointers; otherwise UNKNOWN if evidence is missing; otherwise PASS. Do not edit the candidates.",
+  "fixture": "fixture",
+  "verifier": "verify.py",
+  "limits": {"wall_seconds": 120},
+  "success": {"kind": "deterministic-final-state"},
+  "allowed_write_paths": ["review.json"],
+  "projected_tools": ["read_file", "write_file"]
+}
