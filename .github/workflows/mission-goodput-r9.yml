@@ -1,0 +1,113 @@
+name: Harness Crystallization R9-B Original-Work Goodput Evidence Reconciliation
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_goodput_r9/**'
+      - '.github/workflows/mission-goodput-r9.yml'
+permissions:
+  contents: read
+jobs:
+  frozen-goodput:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Checkout exact independent accountant source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch R5 original known-operation and failed/recovered evidence owner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8d75976a196cbfa684b3ee5f648f96ec6219c040
+          path: originals/r5
+          persist-credentials: false
+      - name: Fetch R6 original actual Qwen2.5 task-failure archive
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b850057695275e1b7d5180d55e86ee0206046830
+          path: originals/r6
+          persist-credentials: false
+      - name: Fetch R7 original Qwen3 task and failed native critic
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 72297a60b0ab4c21a1ebc2ac73d4b0ef31be3fd0
+          path: originals/r7
+          persist-credentials: false
+      - name: Fetch independently authored R7R corrected frozen original evidence review
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 08d4ccca555120aad8861e11588c66de1299912b
+          path: originals/r7r
+          persist-credentials: false
+      - name: Fetch R8 prospective original Qwen3 independent task acceptance
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e5dd8a231132602df3a9f5413a6b3dba7d0a072
+          path: originals/r8
+          persist-credentials: false
+      - name: Check exact immutable original archive source SHA and syntax
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/mission_goodput_r9/*.py
+          echo 'b2cc35ca45328e337873f35f2525826b59b4f275f0924a1353a9ce58998aa521  originals/r5/evidence/harness-mission-r5/20261206/r2-qualified-pass.tar.gz' | sha256sum --check
+          echo '04143f99cb1f10140f66923890c0a97ef20ff90894196a99c5032af968a4110d  originals/r6/evidence/harness-mission-model-r6/20261206/r6-model-repair-first-run.tar.gz' | sha256sum --check
+          echo 'db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb  originals/r7/evidence/harness-mission-model-r7/20261206/r7-original-failed-critic.tar.gz' | sha256sum --check
+          echo 'a8143e6262613f21660a2368ed60eee8da3ef2fc8fb17c2cd5bb8f43f86d65bf  originals/r7r/evidence/harness-mission-model-r7-review/20261206/r7r-corrected-review.tar.gz' | sha256sum --check
+          echo 'd133af098b886bf30c95874bd596f0573bfc6852535f6c5745ef4d28650b4fec  originals/r8/evidence/harness-mission-model-r8/20261208/r8-public-native-prospective.tar.gz' | sha256sum --check
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          root=pathlib.Path('qualification/mission_goodput_r9')
+          print('R9B_SOURCE='+json.dumps({
+            'exact_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+            'new_model_calls':0,'raw_source_archives':5,
+            'accountant_sha256':hashlib.sha256((root/'account.py').read_bytes()).hexdigest(),
+            'verifier_sha256':hashlib.sha256((root/'verify.py').read_bytes()).hexdigest()}))
+          PY
+      - name: Recompute accepted original work and costs across five pinned archives
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/r9b-evidence"
+          python3 qualification/mission_goodput_r9/account.py \
+            --r5 originals/r5/evidence/harness-mission-r5/20261206/r2-qualified-pass.tar.gz \
+            --r6 originals/r6/evidence/harness-mission-model-r6/20261206/r6-model-repair-first-run.tar.gz \
+            --r7 originals/r7/evidence/harness-mission-model-r7/20261206/r7-original-failed-critic.tar.gz \
+            --r7r originals/r7r/evidence/harness-mission-model-r7-review/20261206/r7r-corrected-review.tar.gz \
+            --r8 originals/r8/evidence/harness-mission-model-r8/20261208/r8-public-native-prospective.tar.gz \
+            --out "$RUNNER_TEMP/r9b-evidence/accepted-work-ledger.json"
+      - name: Independent oracle and adversarial false-goodput mutation controls
+        run: |
+          set -Eeuo pipefail
+          python3 qualification/mission_goodput_r9/verify.py \
+            --r5 originals/r5/evidence/harness-mission-r5/20261206/r2-qualified-pass.tar.gz \
+            --r6 originals/r6/evidence/harness-mission-model-r6/20261206/r6-model-repair-first-run.tar.gz \
+            --r7 originals/r7/evidence/harness-mission-model-r7/20261206/r7-original-failed-critic.tar.gz \
+            --r7r originals/r7r/evidence/harness-mission-model-r7-review/20261206/r7r-corrected-review.tar.gz \
+            --r8 originals/r8/evidence/harness-mission-model-r8/20261208/r8-public-native-prospective.tar.gz \
+            --ledger "$RUNNER_TEMP/r9b-evidence/accepted-work-ledger.json" \
+            --out "$RUNNER_TEMP/r9b-evidence/independent-verdict.json"
+      - name: Retain compressed bounded public source and failure evidence in CI logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r9b-evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ['RDTE_EVIDENCE'])
+          files=sorted(p for p in root.rglob('*') if p.is_file()) if root.exists() else []
+          if not files:
+            print('R9B_EVIDENCE_UNAVAILABLE')
+            raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit('unbounded original evidence')
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode='w') as archive:
+            for p in files:archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit('compressed log evidence oversized')
+          print('R9B_BUNDLE_BEGIN '+json.dumps({'sha256':hashlib.sha256(raw).hexdigest(),
+              'bytes':len(raw),'files':len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print('R9B_B64 '+encoded[i:i+240])
+          print('R9B_BUNDLE_END')
+          PY
