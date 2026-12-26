@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "scope": "PUBLIC_SCRIPTED_NATIVE_TRANSPORT_MECHANICS_ONLY",
+  "r0": "476d023149150427c53646b6d376c23225eae8e1",
+  "runner": "fecb431cd156b7749570f5788ddb4f900137ab42",
+  "harness_source": "5bc10d928e0b64aae74313349a3b17bd19643ae2",
+  "artifact": "ghcr.io/sempersupra/model-spelunker-harness-openworker@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83",
+  "languages": {
+    "en": "Replace the entire contents of value.txt with READY followed by a newline.",
+    "de": "Ersetze den gesamten Inhalt von value.txt durch READY, gefolgt von einem Zeilenumbruch.",
+    "th": "แทนที่เนื้อหาทั้งหมดของ value.txt ด้วย READY ตามด้วยอักขระขึ้นบรรทัดใหม่"
+  },
+  "arms": [
+    "native",
+    "single",
+    "repair"
+  ],
+  "cases": [
+    "clean",
+    "wrong",
+    "terminal_repeat"
+  ],
+  "reps": 3,
+  "trial_budget_seconds": 20,
+  "closeout_reserve_seconds": 4,
+  "max_tokens": 256,
+  "max_iterations": 4,
+  "repeat_limit": 2,
+  "expected": {
+    "clean": {
+      "native": [
+        1,
+        2,
+        "PASS"
+      ],
+      "single": [
+        1,
+        2,
+        "PASS"
+      ],
+      "repair": [
+        1,
+        2,
+        "PASS"
+      ]
+    },
+    "wrong": {
+      "native": [
+        1,
+        2,
+        "FAIL"
+      ],
+      "single": [
+        1,
+        2,
+        "FAIL"
+      ],
+      "repair": [
+        2,
+        5,
+        "PASS"
+      ]
+    },
+    "terminal_repeat": {
+      "native": [
+        1,
+        3,
+        "NOT_EVALUATED"
+      ],
+      "single": [
+        1,
+        3,
+        "NOT_EVALUATED"
+      ],
+      "repair": [
+        1,
+        3,
+        "NOT_EVALUATED"
+      ]
+    }
+  },
+  "expected_columns": [
+    "attempts",
+    "http_requests",
+    "final"
+  ],
+  "limits": [
+    "One semantic family; translations are clustered transport variants.",
+    "All provider replies and usage are authored; zero actual model inference.",
+    "Existing artifact identity is not current operational placement admission.",
+    "Baseline uses unchanged canonical runner and native adapter, same route settings and separate final checker.",
+    "No hidden-test separation or hostile same-UID isolation claimed.",
+    "No goodput or model quality inference from scripted latency.",
+    "Negative or incomplete executions must remain evidence; no automatic retry."
+  ]
+}
