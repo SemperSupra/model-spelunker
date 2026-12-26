@@ -1,0 +1,115 @@
+name: Harness Crystallization R7D - Compiler-Guided Offline Syntax Recovery
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_model_r7_syntax/**'
+      - '.github/workflows/mission-model-r7-syntax.yml'
+permissions:
+  contents: read
+concurrency:
+  group: r7d-syntax-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  source-controls:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Compile strict one-token candidate and run authored controls
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/mission_model_r7_syntax/*.py
+          python3 qualification/mission_model_r7_syntax/controls.py
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          root=pathlib.Path('qualification/mission_model_r7_syntax')
+          print('R7D_SOURCE='+json.dumps({
+            'exact_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+            'recovery_sha256':hashlib.sha256((root/'colon.py').read_bytes()).hexdigest(),
+            'judge_sha256':hashlib.sha256((root/'judge.py').read_bytes()).hexdigest(),
+            'model_calls_new':0}))
+          PY
+
+  offline-real-git:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout frozen original real Pi/Qwen3 output archive
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 72297a60b0ab4c21a1ebc2ac73d4b0ef31be3fd0
+          path: r7-frozen
+          persist-credentials: false
+      - name: Checkout frozen Git HEAD/tree/clean-status donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b8005fa1a4731c02f704f42d819dfa452cdf1ce7
+          path: git-donor
+          persist-credentials: false
+      - name: Verify native archive/source identities before replay
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/mission_model_r7_syntax/*.py
+          python3 qualification/mission_model_r7_syntax/controls.py
+          echo 'db5cda3d420e48350cc712f9afd95cd29852ce8a1853b8091672959f5593eecb  r7-frozen/evidence/harness-mission-model-r7/20261206/r7-original-failed-critic.tar.gz' | sha256sum --check
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          p=pathlib.Path('git-donor/qualification/git_checkout_preflight_r0.py')
+          raw=p.read_bytes()
+          blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+          assert blob=='b3fcd0b25aa65543b8edea5f71094706f0d5731f'
+          print('R7D_PINNED_SOURCE='+json.dumps({
+            'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+            'original_model_run':47652762722,'new_model_calls':0,
+            'git_donor_blob':blob,
+            'normalizer_sha256':hashlib.sha256(pathlib.Path('qualification/mission_model_r7_syntax/colon.py').read_bytes()).hexdigest(),
+            'judge_sha256':hashlib.sha256(pathlib.Path('qualification/mission_model_r7_syntax/judge.py').read_bytes()).hexdigest()}))
+          PY
+      - name: Replay frozen native model output into disposable Git worktrees
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/r7d-evidence"
+          python3 qualification/mission_model_r7_syntax/replay.py \
+            --archive r7-frozen/evidence/harness-mission-model-r7/20261206/r7-original-failed-critic.tar.gz \
+            --normalizer qualification/mission_model_r7_syntax/colon.py \
+            --git-donor git-donor/qualification/git_checkout_preflight_r0.py \
+            --out "$RUNNER_TEMP/r7d-evidence"
+      - name: Independently judge actual repaired source/functional and negative controls
+        run: |
+          set -Eeuo pipefail
+          python3 qualification/mission_model_r7_syntax/judge.py \
+            --receipt "$RUNNER_TEMP/r7d-evidence/retrospective.json" \
+            --out "$RUNNER_TEMP/r7d-evidence/independent-verdict.json"
+      - name: Preserve bounded original receipts in free logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r7d-evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ['RDTE_EVIDENCE'])
+          files=sorted(p for p in root.rglob('*') if p.is_file()) if root.exists() else []
+          if not files:
+              print('R7D_EVIDENCE_UNAVAILABLE')
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit('unbounded evidence')
+          buffer=io.BytesIO()
+          with tarfile.open(fileobj=buffer,mode='w') as archive:
+              for p in files:archive.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buffer.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit('compressed evidence over free log budget')
+          print('R7D_BUNDLE_BEGIN '+json.dumps({'sha256':hashlib.sha256(raw).hexdigest(),
+             'bytes':len(raw),'files':len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print('R7D_B64 '+encoded[i:i+240])
+          print('R7D_BUNDLE_END')
+          PY
