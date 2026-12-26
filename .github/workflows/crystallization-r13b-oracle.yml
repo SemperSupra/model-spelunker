@@ -1,0 +1,104 @@
+name: Crystallization R13-B Prospective Independent Go Oracle
+on:
+  pull_request:
+    paths:
+      - 'qualification/crystallization_r13_oracle/**'
+      - '.github/workflows/crystallization-r13b-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  source-frozen-prospective:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - name: Checkout independent Go oracle candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout original frozen R13-A producer (different branch)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 34480507a153f199f5826ffa02194c905dbad3ca
+          path: r13a-donor
+          persist-credentials: false
+      - name: Pin standard-library Go toolchain
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.24.5'
+          check-latest: false
+          cache: false
+      - name: Independent Go structural, functional and portability tests
+        working-directory: qualification/crystallization_r13_oracle
+        run: |
+          set -Eeuo pipefail
+          go fmt ./...
+          go test -race -count=1 -v ./...
+          go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o "$RUNNER_TEMP/r13b-windows-amd64.exe" .
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o "$RUNNER_TEMP/r13b-darwin-arm64" .
+      - name: Execute eight new source-frozen native subprocess and real Git cases
+        run: |
+          set -Eeuo pipefail
+          python3 -I -S r13a-donor/qualification/crystallization_r13_candidate/producer.py --out "$RUNNER_TEMP/r13-prospective"
+      - name: Independently adjudicate actual effects, held-out tests and adversarial witnesses
+        working-directory: qualification/crystallization_r13_oracle
+        run: |
+          set -Eeuo pipefail
+          go run . \
+            --observations "$RUNNER_TEMP/r13-prospective/observations.json" \
+            --producer ../../r13a-donor/qualification/crystallization_r13_candidate/producer.py \
+            --producer-repo ../../r13a-donor \
+            --out "$RUNNER_TEMP/r13-prospective/independent-report.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"r13-prospective/independent-report.json"
+          d=json.loads(p.read_text())
+          assert d["schema"]=="crystallization-r13b-prospective-go/v1"
+          assert d["actual_subprocesses"]==8 and d["exit_zero"]==8
+          assert d["accepted_unique_task_attempts"]==2
+          assert d["held_task_attempts"]==6 and d["exit_zero_but_held"]==6
+          assert d["real_model_calls"]==0 and d["actor_wall_seconds_sum"]>0
+          assert len(d["adversarial_controls"])==16
+          assert all(x["rejected"] for x in d["adversarial_controls"])
+          print("R13B_INDEPENDENT_ACCEPTANCE=PASS")
+          PY
+      - name: Preserve bounded original task and independent verdict evidence in public logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r13-prospective
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          names=["observations.json","independent-report.json"]
+          files=[root/n for n in names if (root/n).is_file()]
+          if not files:
+              print("R13_EVIDENCE_UNAVAILABLE")
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>250000:
+              raise SystemExit("unbounded public synthetic evidence")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as archive:
+              for p in files:archive.add(p,arcname=p.name,recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:
+              raise SystemExit("unbounded compressed original evidence")
+          print("R13_BUNDLE_BEGIN "+json.dumps({
+              "sha256":hashlib.sha256(raw).hexdigest(),
+              "bytes":len(raw),"files":[p.name for p in files],
+              "file_sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+          },sort_keys=True))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):
+              print("R13_B64 "+encoded[i:i+240])
+          print("R13_BUNDLE_END")
+          PY
+      - name: Record source identity and clean up disposable workcells
+        if: always()
+        run: |
+          git rev-parse HEAD
+          git -C r13a-donor rev-parse HEAD
+          sha256sum qualification/crystallization_r13_oracle/main.go r13a-donor/qualification/crystallization_r13_candidate/producer.py
+          rm -rf "$RUNNER_TEMP/r13-prospective"
