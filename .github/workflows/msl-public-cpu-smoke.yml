@@ -1,0 +1,70 @@
+name: MSL Public Synthetic CPU Smoke
+
+on:
+  pull_request:
+    paths:
+      - 'qualification/msl_public_r0/**'
+      - '.github/workflows/msl-public-cpu-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: msl-public-cpu-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  small-model:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - actor: smollm2-135m
+            model: HuggingFaceTB/SmolLM2-135M-Instruct
+            revision: 12fd25f77366fa6b3b4b768ec3050bf629380bac
+          - actor: qwen25-05b
+            model: Qwen/Qwen2.5-0.5B-Instruct
+            revision: 7ae557604adf67be50417f59c2c2f167def9a775
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Checkout without persistent credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+      - name: Independent deterministic oracle
+        run: python qualification/msl_public_r0/run.py --self-test
+      - name: Install CPU inference runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --no-input --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0'
+          python -m pip install --quiet --no-input 'transformers==4.49.0' 'safetensors==0.5.3' 'tokenizers==0.21.1'
+          python -m pip check
+      - name: Run pinned synthetic semantic interview
+        run: |
+          python qualification/msl_public_r0/run.py \
+            --model '${{ matrix.model }}' \
+            --revision '${{ matrix.revision }}' \
+            --output '${{ runner.temp }}/msl-public-${{ matrix.actor }}.json'
+      - name: Upload public synthetic receipt
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: msl-public-${{ matrix.actor }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/msl-public-${{ matrix.actor }}.json
+          retention-days: 14
+          if-no-files-found: ignore
