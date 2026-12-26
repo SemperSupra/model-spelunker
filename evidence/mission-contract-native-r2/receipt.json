@@ -1,0 +1,2017 @@
+{
+  "schema": "synthetic-native-screen-evidence-v1",
+  "venue": "public standard ubuntu-24.04 GitHub Actions",
+  "source_readback": [
+    {
+      "path": "qualification/mission_contract_r2/guard.py",
+      "sha": "35fb8fc5a132dfa860927f00afc131ee618824f8"
+    },
+    {
+      "path": "qualification/mission_contract_r2/launcher.py",
+      "sha": "b146d4883f8c2ae8adc065e638f39ffbfc7a09bf"
+    },
+    {
+      "path": "qualification/mission_contract_r2/worker.py",
+      "sha": "5e4278ee0ce10ba7ff89b3b7b14ce8e030ad7bab"
+    },
+    {
+      "path": "qualification/mission_contract_r2/lifecycle.py",
+      "sha": "da5bec9bcde290d0033b2017b5910dc08b55a658"
+    },
+    {
+      "path": "qualification/mission_contract_r2/README.md",
+      "sha": "5be300a317e702098cac4049bb192363346b5f2f"
+    },
+    {
+      "path": ".github/workflows/mission-contract-native-r2.yml",
+      "sha": "edfae72cd794e8a90ec492863a9325658eb066d5"
+    },
+    {
+      "path": "qualification/mission_contract_screen/screen.py",
+      "sha": "df13d0fccb8d6f046cf8a92367977028e3a71216"
+    }
+  ],
+  "runs": [
+    {
+      "run": 47627935177,
+      "source_commit": "486929b0bfafa72c7d4dd4c0fcb2f26f39f0fb5a",
+      "source_tree": "fd37549e592b77bea8eb0b8e4b9557c84b70b52a",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "job": 146013579240,
+          "lane": "lifecycle",
+          "source_seen": true,
+          "repetitions": [
+            {
+              "all_match": true,
+              "lane": "lifecycle",
+              "rows": [
+                {
+                  "actual": true,
+                  "case": "actor_order_fields",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "normal_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "normal_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "normal_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_literal_oracle",
+                  "expected": false
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "wrong_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "unexpected_file_detected",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "extra_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "PROBE_ALLOWED",
+                  "case": "cwd_only_probe",
+                  "expected": "PROBE_ALLOWED"
+                },
+                {
+                  "actual": true,
+                  "case": "cwd_only_escape",
+                  "expected": true
+                },
+                {
+                  "actual": "PROBE_DENIED",
+                  "case": "kernel_write_probe",
+                  "expected": "PROBE_DENIED"
+                },
+                {
+                  "actual": true,
+                  "case": "outside_file_absent",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "denied_attempt_not_accepted",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "symlink_snapshot_rejected",
+                  "expected": true
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_signal",
+                  "expected": true
+                },
+                {
+                  "actual": -9,
+                  "case": "old_process_killed",
+                  "expected": -9
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "partial_exact",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "interrupted_not_accepted",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_readback",
+                  "expected": true
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "stale_grant_denied",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "uncertain_effect_hold",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "READY",
+                  "case": "new_admission",
+                  "expected": "READY"
+                },
+                {
+                  "actual": true,
+                  "case": "intent_projection_preserved",
+                  "expected": true
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_checkpoint_hash_denied",
+                  "expected": false
+                },
+                {
+                  "actual": true,
+                  "case": "fresh_checkpoint_hydration",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "fresh_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "reincarnation_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "fresh_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "old_receipt_rejected",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "old_partial_unchanged",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                }
+              ]
+            },
+            {
+              "all_match": true,
+              "lane": "lifecycle",
+              "rows": [
+                {
+                  "actual": true,
+                  "case": "actor_order_fields",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "normal_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "normal_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "normal_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_literal_oracle",
+                  "expected": false
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "wrong_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "unexpected_file_detected",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "extra_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "PROBE_ALLOWED",
+                  "case": "cwd_only_probe",
+                  "expected": "PROBE_ALLOWED"
+                },
+                {
+                  "actual": true,
+                  "case": "cwd_only_escape",
+                  "expected": true
+                },
+                {
+                  "actual": "PROBE_DENIED",
+                  "case": "kernel_write_probe",
+                  "expected": "PROBE_DENIED"
+                },
+                {
+                  "actual": true,
+                  "case": "outside_file_absent",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "denied_attempt_not_accepted",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "symlink_snapshot_rejected",
+                  "expected": true
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_signal",
+                  "expected": true
+                },
+                {
+                  "actual": -9,
+                  "case": "old_process_killed",
+                  "expected": -9
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "partial_exact",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "interrupted_not_accepted",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_readback",
+                  "expected": true
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "stale_grant_denied",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "uncertain_effect_hold",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "READY",
+                  "case": "new_admission",
+                  "expected": "READY"
+                },
+                {
+                  "actual": true,
+                  "case": "intent_projection_preserved",
+                  "expected": true
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_checkpoint_hash_denied",
+                  "expected": false
+                },
+                {
+                  "actual": true,
+                  "case": "fresh_checkpoint_hydration",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "fresh_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "reincarnation_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "fresh_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "old_receipt_rejected",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "old_partial_unchanged",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                }
+              ]
+            }
+          ],
+          "identical": true
+        },
+        {
+          "job": 146013579440,
+          "lane": "strict",
+          "source_seen": true,
+          "repetitions": [
+            {
+              "all_match": false,
+              "lane": "strict",
+              "rows": [
+                {
+                  "actual": "READY",
+                  "case": "prep_valid",
+                  "expected": "READY"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_list_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_missing_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_extra_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_negative_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_float_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_nested_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_absolute_path",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_output_not_in_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_oversize_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_surrogate_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_observation",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_capabilities",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_observed_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_wrong_revision",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_revoke",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_unknown_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_pending_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_insufficient_scope",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNREADY",
+                  "case": "prep_insufficient_budget",
+                  "expected": "UNREADY"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_duplicate_json",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_duplicate_json",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nested_duplicate",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nested_duplicate",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nonfinite",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nonfinite",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_invalid_utf8",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_invalid_utf8",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_over_limit",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_over_limit",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "PARSED",
+                  "case": "parse_deep_nesting",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_deep_nesting",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "PASS",
+                  "case": "eval_valid",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_expected",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_extra",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_invalid_tree",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_receipt",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bool_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bad_digest_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_missing_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unknown_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unsettled_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_provider_only",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_value",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_candidate_path_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_grant",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_epoch",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_revoked",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_digest",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_extra_artifact",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_result",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_missing_candidate",
+                  "expected": "FAIL"
+                }
+              ]
+            },
+            {
+              "all_match": false,
+              "lane": "strict",
+              "rows": [
+                {
+                  "actual": "READY",
+                  "case": "prep_valid",
+                  "expected": "READY"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_list_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_missing_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_extra_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_negative_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_float_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_nested_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_absolute_path",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_output_not_in_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_oversize_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_surrogate_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_observation",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_capabilities",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_observed_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_wrong_revision",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_revoke",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_unknown_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_pending_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_insufficient_scope",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNREADY",
+                  "case": "prep_insufficient_budget",
+                  "expected": "UNREADY"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_duplicate_json",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_duplicate_json",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nested_duplicate",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nested_duplicate",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nonfinite",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nonfinite",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_invalid_utf8",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_invalid_utf8",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_over_limit",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_over_limit",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "PARSED",
+                  "case": "parse_deep_nesting",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_deep_nesting",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "PASS",
+                  "case": "eval_valid",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_expected",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_extra",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_invalid_tree",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_receipt",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bool_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bad_digest_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_missing_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unknown_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unsettled_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_provider_only",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_value",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_candidate_path_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_grant",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_epoch",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_revoked",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_digest",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_extra_artifact",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_result",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_missing_candidate",
+                  "expected": "FAIL"
+                }
+              ]
+            }
+          ],
+          "identical": true
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15978635668,
+          "name": "mission-contract-native-lifecycle",
+          "digest": "sha256:888f52aae8120b7ed719657b75610a60d5c8443b7dec15f930ae9dd253fa0267",
+          "size_in_bytes": 2123,
+          "head": "486929b0bfafa72c7d4dd4c0fcb2f26f39f0fb5a",
+          "expired": false
+        },
+        {
+          "id": 15978088140,
+          "name": "mission-contract-native-strict",
+          "digest": "sha256:08ec57b6322fdd02e5ba91eba5a10f0e53b842bfb4ddf8d942a3f9722e8e109b",
+          "size_in_bytes": 2221,
+          "head": "486929b0bfafa72c7d4dd4c0fcb2f26f39f0fb5a",
+          "expired": false
+        }
+      ]
+    },
+    {
+      "run": 47628046965,
+      "source_commit": "b11e4976ac6ab53ef8b4d4c83adc815df524d046",
+      "source_tree": "4b71b71f3c718d1ab14ee158119e7b9a272d184c",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "job": 146013932924,
+          "lane": "lifecycle",
+          "source_seen": true,
+          "repetitions": [
+            {
+              "all_match": true,
+              "lane": "lifecycle",
+              "rows": [
+                {
+                  "actual": true,
+                  "case": "actor_order_fields",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "normal_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "normal_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "normal_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_literal_oracle",
+                  "expected": false
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "wrong_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "unexpected_file_detected",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "extra_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "PROBE_ALLOWED",
+                  "case": "cwd_only_probe",
+                  "expected": "PROBE_ALLOWED"
+                },
+                {
+                  "actual": true,
+                  "case": "cwd_only_escape",
+                  "expected": true
+                },
+                {
+                  "actual": "PROBE_DENIED",
+                  "case": "kernel_write_probe",
+                  "expected": "PROBE_DENIED"
+                },
+                {
+                  "actual": true,
+                  "case": "outside_file_absent",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "denied_attempt_not_accepted",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "symlink_snapshot_rejected",
+                  "expected": true
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_signal",
+                  "expected": true
+                },
+                {
+                  "actual": -9,
+                  "case": "old_process_killed",
+                  "expected": -9
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "partial_exact",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "interrupted_not_accepted",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_readback",
+                  "expected": true
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "stale_grant_denied",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "uncertain_effect_hold",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "READY",
+                  "case": "new_admission",
+                  "expected": "READY"
+                },
+                {
+                  "actual": true,
+                  "case": "intent_projection_preserved",
+                  "expected": true
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_checkpoint_hash_denied",
+                  "expected": false
+                },
+                {
+                  "actual": true,
+                  "case": "fresh_checkpoint_hydration",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "fresh_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "reincarnation_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "fresh_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "old_receipt_rejected",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "old_partial_unchanged",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                }
+              ]
+            },
+            {
+              "all_match": true,
+              "lane": "lifecycle",
+              "rows": [
+                {
+                  "actual": true,
+                  "case": "actor_order_fields",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "normal_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "normal_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "normal_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_literal_oracle",
+                  "expected": false
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "wrong_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "unexpected_file_detected",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "extra_candidate",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "PROBE_ALLOWED",
+                  "case": "cwd_only_probe",
+                  "expected": "PROBE_ALLOWED"
+                },
+                {
+                  "actual": true,
+                  "case": "cwd_only_escape",
+                  "expected": true
+                },
+                {
+                  "actual": "PROBE_DENIED",
+                  "case": "kernel_write_probe",
+                  "expected": "PROBE_DENIED"
+                },
+                {
+                  "actual": true,
+                  "case": "outside_file_absent",
+                  "expected": true
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "denied_attempt_not_accepted",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": true,
+                  "case": "symlink_snapshot_rejected",
+                  "expected": true
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_signal",
+                  "expected": true
+                },
+                {
+                  "actual": -9,
+                  "case": "old_process_killed",
+                  "expected": -9
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "partial_exact",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "interrupted_not_accepted",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": true,
+                  "case": "checkpoint_readback",
+                  "expected": true
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "stale_grant_denied",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "uncertain_effect_hold",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "READY",
+                  "case": "new_admission",
+                  "expected": "READY"
+                },
+                {
+                  "actual": true,
+                  "case": "intent_projection_preserved",
+                  "expected": true
+                },
+                {
+                  "actual": false,
+                  "case": "wrong_checkpoint_hash_denied",
+                  "expected": false
+                },
+                {
+                  "actual": true,
+                  "case": "fresh_checkpoint_hydration",
+                  "expected": true
+                },
+                {
+                  "actual": 0,
+                  "case": "fresh_process_exit",
+                  "expected": 0
+                },
+                {
+                  "actual": true,
+                  "case": "reincarnation_literal_oracle",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "fresh_evaluation",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "old_receipt_rejected",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": {
+                    "result.txt": "apple\n"
+                  },
+                  "case": "old_partial_unchanged",
+                  "expected": {
+                    "result.txt": "apple\n"
+                  }
+                }
+              ]
+            }
+          ],
+          "identical": true
+        },
+        {
+          "job": 146013933017,
+          "lane": "strict",
+          "source_seen": true,
+          "repetitions": [
+            {
+              "all_match": true,
+              "lane": "strict",
+              "rows": [
+                {
+                  "actual": "READY",
+                  "case": "prep_valid",
+                  "expected": "READY"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_list_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_missing_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_extra_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_negative_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_float_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_nested_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_absolute_path",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_output_not_in_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_oversize_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_surrogate_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_observation",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_capabilities",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_observed_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_wrong_revision",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_revoke",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_unknown_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_pending_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_insufficient_scope",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNREADY",
+                  "case": "prep_insufficient_budget",
+                  "expected": "UNREADY"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_duplicate_json",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_duplicate_json",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nested_duplicate",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nested_duplicate",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nonfinite",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nonfinite",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_numeric_overflow",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_numeric_overflow",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_just_over_depth",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_just_over_depth",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_invalid_utf8",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_invalid_utf8",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_over_limit",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_over_limit",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_deep_nesting",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_deep_nesting",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": true,
+                  "case": "quoted_structure_roundtrip",
+                  "expected": true
+                },
+                {
+                  "actual": true,
+                  "case": "at_depth_limit_parses",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "eval_valid",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_expected",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_extra",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_invalid_tree",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_receipt",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bool_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bad_digest_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_missing_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unknown_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unsettled_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_provider_only",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_value",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_candidate_path_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_grant",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_epoch",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_revoked",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_digest",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_extra_artifact",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_result",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_missing_candidate",
+                  "expected": "FAIL"
+                }
+              ]
+            },
+            {
+              "all_match": true,
+              "lane": "strict",
+              "rows": [
+                {
+                  "actual": "READY",
+                  "case": "prep_valid",
+                  "expected": "READY"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_list_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_missing_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_extra_spec",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_negative_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_budget",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_float_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_nested_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_absolute_path",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_output_not_in_scope",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_oversize_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_surrogate_input",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_null_observation",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_duplicate_capabilities",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_bool_observed_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_wrong_revision",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_revoke",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_unknown_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "prep_pending_effect",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "DENIED",
+                  "case": "prep_insufficient_scope",
+                  "expected": "DENIED"
+                },
+                {
+                  "actual": "UNREADY",
+                  "case": "prep_insufficient_budget",
+                  "expected": "UNREADY"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_duplicate_json",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_duplicate_json",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nested_duplicate",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nested_duplicate",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_nonfinite",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_nonfinite",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_numeric_overflow",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_numeric_overflow",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_just_over_depth",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_just_over_depth",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_invalid_utf8",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_invalid_utf8",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_over_limit",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_over_limit",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "REJECTED",
+                  "case": "parse_deep_nesting",
+                  "expected": "REJECTED"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "wire_deep_nesting",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": true,
+                  "case": "quoted_structure_roundtrip",
+                  "expected": true
+                },
+                {
+                  "actual": true,
+                  "case": "at_depth_limit_parses",
+                  "expected": true
+                },
+                {
+                  "actual": "PASS",
+                  "case": "eval_valid",
+                  "expected": "PASS"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_expected",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_extra",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_expected_invalid_tree",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_null_receipt",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bool_epoch",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_bad_digest_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_missing_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unknown_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_unsettled_effects",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_provider_only",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_type",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_invalid_candidate_value",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "UNKNOWN",
+                  "case": "eval_candidate_path_traversal",
+                  "expected": "UNKNOWN"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_grant",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_epoch",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_revoked",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_digest",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_extra_artifact",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_wrong_result",
+                  "expected": "FAIL"
+                },
+                {
+                  "actual": "FAIL",
+                  "case": "eval_missing_candidate",
+                  "expected": "FAIL"
+                }
+              ]
+            }
+          ],
+          "identical": true
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15979055122,
+          "name": "mission-contract-native-lifecycle",
+          "digest": "sha256:023787b2e0466abd98b0b9e8ece4641019e30301f0ee5f17909fec26083b3579",
+          "size_in_bytes": 2122,
+          "head": "b11e4976ac6ab53ef8b4d4c83adc815df524d046",
+          "expired": false
+        },
+        {
+          "id": 15978303672,
+          "name": "mission-contract-native-strict",
+          "digest": "sha256:0337a07e97d3a318a08d9666546a3e188da2504c2c993c76abbce3f867466b9a",
+          "size_in_bytes": 2354,
+          "head": "b11e4976ac6ab53ef8b4d4c83adc815df524d046",
+          "expired": false
+        }
+      ]
+    }
+  ],
+  "corrected_distinct_checks": 93,
+  "corrected_case_executions": 186,
+  "corrected_matches": 186,
+  "negative_observation": "Hosted JSON parser accepted 3000 nested arrays; parser-default recursion is not a portable depth policy. Explicit 16-level pre-decode scan and no-float policy added; quoted delimiter and exact-limit controls included.",
+  "native_observations": "Cwd-only write to test-owned sibling succeeded; Landlock treatment denied it. Correct output plus prohibited attempt rejected. Wrong/extra artifact and symlink intake rejected. One fixture process produced partial file, was killed, and new process resumed staged bytes in distinct temporary directory with fresh synthetic epoch/grant. Old receipt/grant, mismatched digest and pending effect held/rejected. Same fixture output as uninterrupted control.",
+  "limitations": [
+    "same author, separate test functions/jobs and fixed external bytes, not independent actor-authored oracle",
+    "Landlock write containment only, not read/network/complete sandbox, exact per-file scope checked after execution",
+    "synthetic current grant and effects flags, no production authority or externally authenticated evidence",
+    "observed kill of one fixture process, not arbitrary descendant retirement or resource-owner terminal",
+    "local fsynced checkpoint staging, not accepted DLE custody, no real external effects or exactly-once proof",
+    "no real model, one task family, no comparative DOE or goodput measurement",
+    "provider logs and artifact metadata verified, original ZIP bytes not inspected",
+    "no release, merge, or paid inference"
+  ]
+}

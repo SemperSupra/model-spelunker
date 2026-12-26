@@ -1,0 +1,7 @@
+# Externally governed task screen R1
+
+Synthetic, public-safe screening only. No live grants, models, production authority, external effects or private source. The preparer projects a fixed trusted fixture specification into a minimal order and binding. A separate evaluator function compares an already-frozen candidate with independently fixed expected bytes and fixture identity. Two lanes execute in separate processes/jobs; the code and fixtures share one author and digest helper. This is not independent authorship, actual isolation, a full lifecycle experiment, a security certification or goodput measurement.
+
+Run `python3 qualification/mission_contract_screen/screen.py prepare` and `python3 qualification/mission_contract_screen/screen.py evaluate`. The branch-scoped public workflow runs each lane twice and compares the deterministic JSON receipts. Expected denials and UNKNOWN dispositions are passing tests only when matched exactly. An UNKNOWN cannot be accepted.
+
+Local exploratory probes found Python boolean/integer identity equivalence and unhashable scope entries. The corrected screen explicitly checks the epoch type and string-list members. This is not a general untrusted-input parser; the specification and expected object remain trusted synthetic fixtures. Future tests must qualify real authority receipts, sandbox enforcement, immutable candidate acquisition, effects fencing, fresh process incarnation, and independent oracle authorship.

@@ -1,0 +1,47 @@
+name: Mission contract R2 native screen
+on:
+  push:
+    branches: [test/mission-contract-screen-r1]
+    paths:
+      - 'qualification/mission_contract_r2/**'
+      - '.github/workflows/mission-contract-native-r2.yml'
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [strict, lifecycle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      LANE: ${{ matrix.lane }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run two fresh repetitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-r2
+          git rev-parse HEAD > evidence-r2/source.txt
+          python3 --version > evidence-r2/runtime.txt
+          uname -smr >> evidence-r2/runtime.txt
+          sha256sum qualification/mission_contract_r2/*.py qualification/mission_contract_screen/screen.py > evidence-r2/sha256.txt
+          file=guard
+          if [ "$LANE" = lifecycle ]; then file=lifecycle; fi
+          rc=0
+          for rep in 1 2; do
+            python3 "qualification/mission_contract_r2/$file.py" | tee "evidence-r2/$LANE-$rep.json" || rc=1
+          done
+          cmp "evidence-r2/$LANE-1.json" "evidence-r2/$LANE-2.json" || rc=1
+          exit "$rc"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mission-contract-native-${{ matrix.lane }}
+          path: evidence-r2/
+          retention-days: 14
