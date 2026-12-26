@@ -1,0 +1,13 @@
+# R7-A native Pi 1.6 installed-package correction — direct model test
+
+This is a test-only source adaptation in an isolated npm package installation on a public CPU runner, not a production patch or fork. Source owner Model Spelunker #139, derived from R6 A/B/C/D and incident root cause in #306.
+
+Exactly pinned model: Qwen2.5 0.5B Instruct Q4_K_M public Apache2 GGUF SHA256 `6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653`, llama.cpp b13024 binary release archive SHA256 `a0a13d30a81bd6ed7d801f11567c6768a4b91eed237ea513b6cebabbf3520a46`. Pi coding-agent/AI packages locked at 1.6.0 with exact registry integrity and actual compiled `simple-options.js` original SHA256 `7e80e985f50d968dfd4422ed501d87280236470bff996c8f05f18d220dce1e53`.
+
+Test one factor: replace the installed compiled `CONTEXT_SAFETY_TOKENS = 4096` with `256` only in this ephemeral job, after exact original-byte SHA and one replacement count. This is a deliberately bounded **challenger**, NOT a generally safe proposed default. Compare three unmodified direct Pi→llama.cpp requests versus three adapted direct requests, same tiny model, actual n_ctx1024, provider contextWindow1024, model maxTokens64 and three EN/DE/TH phrasings of `2+2`. No proxy and no model-request budget rewrite.
+
+The independent Python harness checks model/source binary integrity and obtains `/props` and `/apply-template`+`/tokenize` BEFORE dispatching each permitted simple text-only task. Require native prompt count +64 max output +64 closeout reserve under effective n_ctx. A long overcap prompt MUST be held before calling Pi. Each actor run's actual stdout/exit is checked by external deterministic arithmetic oracle exactly equal to `4`, with raw stderr and initial source/restored hash retained. The test restores original package module in `finally` and records readback.
+
+**Important limits:** This is a tiny model and disabled tools/media. The prescreen is in the test driver and cannot track future tool-loop mutation, context growth or backend epoch. Lowering a constant in a compiled npm artifact is not a native-source upstream fix, and is not authorized for other models or production; public 3x2 math reps are not a goodput sample. A broader native patch requires correct tokenizer-specific prompt size, multimodal/tool serialization, actual next-turn forecast, backend-authoritative admission/terminal and independent task quality. Do not silently deploy/adopt without these.
+
+Resource: one standard public Ubuntu24.04 GitHub Actions CPU job <=12m, pinned public model download, original short-lived evidence archived with source hash. No private source, local BigMac/TrueNAS, paid inference, private runner minutes or merge.
