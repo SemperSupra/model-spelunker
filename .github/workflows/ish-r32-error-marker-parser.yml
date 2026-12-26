@@ -1,0 +1,28 @@
+name: ISH R32 Error Marker Parser
+on:
+  pull_request:
+    paths:
+      - 'qualification/run_task.py'
+      - 'qualification/tests/test_engine_error_marker_parser.py'
+      - '.github/workflows/ish-r32-error-marker-parser.yml'
+permissions:
+  contents: read
+jobs:
+  parser:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            py: python3
+          - os: windows-2025
+            py: python
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Run focused parser controls
+        run: ${{ matrix.py }} -m unittest qualification.tests.test_engine_error_marker_parser -v
