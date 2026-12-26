@@ -1,0 +1,37 @@
+name: Crystallization R13-A Frozen Prospective Process Producer
+on:
+  pull_request:
+    paths:
+      - 'qualification/crystallization_r13_candidate/**'
+      - '.github/workflows/crystallization-r13a-producer.yml'
+permissions:
+  contents: read
+jobs:
+  source-process-observation:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout frozen producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Source and process-only case observation
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile qualification/crystallization_r13_candidate/producer.py
+          mkdir -p "$RUNNER_TEMP/r13a"
+          python3 qualification/crystallization_r13_candidate/producer.py --out "$RUNNER_TEMP/r13a"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"r13a/observations.json"
+          doc=json.loads(p.read_text())
+          assert doc["schema"]=="crystallization-r13a-prospective/v1"
+          assert doc["identity"]=="synthetic-native-python-subprocess"
+          assert doc["real_model_calls"]==0 and len(doc["cases"])==8
+          assert all(type(c["actor_exit"]) is int and c["actor_exit"]==0 for c in doc["cases"])
+          assert all(c["process_wall_seconds"]>0 for c in doc["cases"])
+          print("R13A_PROCESS_OBSERVATION=PASS (NOT TASK ACCEPTANCE)")
+          PY
+          sha256sum qualification/crystallization_r13_candidate/producer.py
