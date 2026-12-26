@@ -465,6 +465,208 @@
               "minimum": 1,
               "maximum": 12
             },
+            "response_usage_observations": {
+              "description": "Task-local finalized-response observations before enforcement, with normalized fresh input and cache counts separate. Native default zeros do not establish wire-field presence. This does not alter assistant-event totals or establish all provider consumption. The runner checks contiguous call indices and finalization/count conservation; source binding is not provider authentication.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "limit",
+                "usage_source",
+                "wire_field_presence",
+                "provider_consumption_total",
+                "started_call_count",
+                "finalization_event_count",
+                "unbound_finalization_count",
+                "omitted_call_count",
+                "omitted_finalization_count",
+                "calls"
+              ],
+              "properties": {
+                "version": {
+                  "const": "openworker-response-usage-v1"
+                },
+                "limit": {
+                  "type": "integer",
+                  "const": 24
+                },
+                "usage_source": {
+                  "const": "native-normalized"
+                },
+                "wire_field_presence": {
+                  "const": "unknown"
+                },
+                "provider_consumption_total": {
+                  "const": "not-established"
+                },
+                "started_call_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "finalization_event_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "unbound_finalization_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "omitted_call_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "omitted_finalization_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "calls": {
+                  "type": "array",
+                  "maxItems": 24,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "call_index",
+                      "finalization_count",
+                      "usage_state"
+                    ],
+                    "properties": {
+                      "call_index": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 24
+                      },
+                      "finalization_count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "usage_state": {
+                        "enum": [
+                          "unfinished",
+                          "missing",
+                          "invalid",
+                          "observed",
+                          "ambiguous"
+                        ]
+                      },
+                      "normalized_usage": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "input",
+                          "output",
+                          "cache_read",
+                          "cache_write"
+                        ],
+                        "properties": {
+                          "input": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "output": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "cache_read": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "cache_write": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "usage_state": {
+                              "const": "observed"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "normalized_usage"
+                          ]
+                        },
+                        "else": {
+                          "not": {
+                            "required": [
+                              "normalized_usage"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "usage_state": {
+                              "const": "unfinished"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "finalization_count": {
+                              "const": 0
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "usage_state": {
+                              "const": "ambiguous"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "finalization_count": {
+                              "minimum": 2
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "usage_state": {
+                              "enum": [
+                                "observed",
+                                "missing",
+                                "invalid"
+                              ]
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "finalization_count": {
+                              "const": 1
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
             "tool_result_observations": {
               "description": "Bounded filesystem-tool observations from one valid OpenWorker summary; absence means unobserved or unusable. Counts describe events, not unique calls. Source and receipt bindings are witnesses, not native-event authentication. The runner enforces contiguous indices and count conservation.",
               "type": "object",
@@ -799,7 +1001,10 @@
           "observation": {
             "required": ["workload"],
             "properties": {
-              "workload": {"required": ["tool_result_observations"]}
+              "workload": {"anyOf": [
+                {"required": ["tool_result_observations"]},
+                {"required": ["response_usage_observations"]}
+              ]}
             }
           }
         }
