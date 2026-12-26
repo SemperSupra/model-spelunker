@@ -1,0 +1,5 @@
+# R14 original actual native model result
+
+Original gzip/tar from standard public GitHub Actions run 48629492929, job 149449207603. It includes the source-bound native Pi1.6/Qwen3:1.7b four-real-model-call observation and a separately authored Go original-task/actual-Git-workspace acceptance verdict. Each model output is evaluated under strict vs bounded deterministic formatting without additional inference. Result: 1/4 unique accepted original task attempts; strict=1, normalized=1, marginal normalization accepted=0. All 16 independent false-goodput/corrupt-receipt controls rejected. Missing setup/model-hydration/tokens/energy prevent a complete economic gain claim. Model prompts and code are synthetic public only.
+
+The manifest separates original CI-reported digest claims from independently recomputed archive/member custody. This branch is evidence-only; no product or CPE authority, runner, model route, secret, protected host or production action is introduced. Preserve all unsuccessful model/task cases and original source branch identities.
