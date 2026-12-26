@@ -1,0 +1,47 @@
+name: Local Pro R2 Independent Reference
+on:
+  pull_request:
+    paths:
+      - 'qualification/local_pro_r2_review/**'
+      - '.github/workflows/local-pro-r2-independent.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: reviewer
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 843b6a510350053588689aac827611023cc8c7c6
+          path: subject
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fecb431cd156b7749570f5788ddb4f900137ab42
+          path: canonical
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 476d023149150427c53646b6d376c23225eae8e1
+          path: r0
+          persist-credentials: false
+      - name: Independent positive and negative oracle tests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r2-reference"
+          python3 reviewer/qualification/local_pro_r2_review/review.py \
+             --r2 subject --canonical canonical --r0 r0 \
+             --output "$RUNNER_TEMP/r2-reference/receipt.json"
+      - name: Retain reviewer receipt
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: local-pro-r2-reference-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/r2-reference
+          retention-days: 30
