@@ -1,0 +1,63 @@
+name: ISH R37 evidence correction
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ish-r37-evidence-correction.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ish-r37-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CANDIDATE_SHA: fecb431cd156b7749570f5788ddb4f900137ab42
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout frozen baseline
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          ref: 4763567bdadf5a192b73f195e5a5d66185300de0
+          path: frozen
+          persist-credentials: false
+      - name: Checkout exact correction candidate
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          path: candidate
+          persist-credentials: false
+      - name: Prepare existing schema validator
+        run: python3 -m pip install --disable-pip-version-check --no-input jsonschema==4.25.1
+      - name: Require actual permission failure and reject contradictory acceptance
+        working-directory: candidate
+        shell: bash
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python3 qualification/tests/qualify_evidence_r37.py \
+            --baseline ../frozen --output "$RUNNER_TEMP/r37-evidence" \
+            --source "$CANDIDATE_SHA" --reps 3
+      - name: Replay prior canonical contracts on the same candidate
+        working-directory: candidate
+        shell: bash
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python3 qualification/test_reduce_evidence.py 2>&1 | tee "$RUNNER_TEMP/r37-evidence/reducer-regression.log"
+          python3 -m unittest qualification.tests.test_ish_r33_composite qualification.tests.test_run_task_engine_error_acceptance qualification.tests.test_engine_error_marker_parser qualification.test_run_task_response_usage qualification.test_run_task_tool_results -v 2>&1 | tee "$RUNNER_TEMP/r37-evidence/prior-regression.log"
+          git diff --exit-code
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/r37-evidence/candidate-source.txt"
+          git ls-files -s qualification/run_task.py qualification/reduce_evidence.py >> "$RUNNER_TEMP/r37-evidence/candidate-source.txt"
+      - name: Preserve bounded qualification evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ish-r37-evidence
+          path: ${{ runner.temp }}/r37-evidence/
+          if-no-files-found: error
+          retention-days: 1
