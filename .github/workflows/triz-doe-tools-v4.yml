@@ -1,0 +1,34 @@
+name: TRIZ DOE R4 actual task-bound tool crossover
+on:
+  pull_request:
+    paths:
+      - 'qualification/triz_doe_tools_v4/**'
+      - '.github/workflows/triz-doe-tools-v4.yml'
+permissions:
+  contents: read
+jobs:
+  matched:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Pinned public CPU actor and bounded tool calls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          export SOURCE_REVISION=$(git rev-parse HEAD)
+          test "$SOURCE_REVISION" = "$EXPECTED_HEAD"
+          cd qualification/triz_doe_tools_v4
+          bash run.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: triz-doe-r4-tools-evidence
+          path: |
+            qualification/triz_doe_tools_v4/evidence/
+            qualification/triz_doe_tools_v4/evidence-sha256.txt
+          if-no-files-found: warn
+          retention-days: 7
