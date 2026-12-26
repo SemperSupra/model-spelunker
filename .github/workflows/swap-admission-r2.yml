@@ -1,0 +1,50 @@
+name: Serving credit R2 native upstream qualification
+on:
+  pull_request:
+    paths:
+      - 'qualification/swap_admission_r2/**'
+      - '.github/workflows/swap-admission-r2.yml'
+permissions:
+  contents: read
+jobs:
+  native-admission:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: mostlygeek/llama-swap
+          ref: 6ba7258036089b82e62370b62534cad3069f8ad2
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c
+        with:
+          go-version-file: upstream/go.mod
+          cache: false
+      - name: Verify actual immutable upstream routes and release statements
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/swap-evidence"
+          python3 qualification/swap_admission_r2/verify_upstream.py \
+            --source upstream --out "$RUNNER_TEMP/swap-evidence/source-verdict.json"
+          git -C upstream rev-parse HEAD > "$RUNNER_TEMP/swap-evidence/upstream-head.txt"
+          go version
+      - name: Execute native upstream semaphore control three times
+        shell: bash
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          go test ./internal/server -run '^TestServer_ConcurrencyLimitMiddleware$' -count=3 -v \
+            2>&1 | tee "$RUNNER_TEMP/swap-evidence/native-limiter.log"
+      - name: Retain evidence including failure or resource gate
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: swap-admission-r2
+          path: ${{ runner.temp }}/swap-evidence/
+          retention-days: 1
+          if-no-files-found: warn
