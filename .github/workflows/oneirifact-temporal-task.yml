@@ -1,0 +1,33 @@
+name: Prospective temporal interview contract
+on:
+  push:
+    branches:
+      - rdte/oneirifact-temporal-task-20261203
+    paths:
+      - qualification/tasks/oneirifact-temporal-contact-v0/**
+      - qualification/vision/oneirifact_temporal/**
+      - .github/workflows/oneirifact-temporal-task.yml
+permissions:
+  contents: read
+jobs:
+  task-binding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Verify frozen task package and native control receipts
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 qualification/vision/oneirifact_temporal/pin_control.py --task qualification/tasks/oneirifact-temporal-contact-v0 --commit ce12df7f699c2c6431e46febf6dc212a4a70ca4b --out "$RUNNER_TEMP/temporal-task-controls"
+      - name: Retain native control receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: temporal-task-controls
+          path: ${{ runner.temp }}/temporal-task-controls
+          if-no-files-found: warn
+          retention-days: 14
