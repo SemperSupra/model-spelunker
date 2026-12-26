@@ -1,0 +1,3 @@
+# TRIZ/DOE feedback factorial v3
+
+Three new bounded numeric/graph design tasks, 6 initial requests (plain vs TRIZ) and 12 paired second-round requests (neutral vs independent failed-gate category feedback). Same prior response for each pair, full model pin, fixed random order and generation budget, no answer leakage or tools. Actual responses and downstream gates retained, independent verifier and controls. Feedback contains only failed categories; prompt token overhead is measured, not equal length. Small fixed deterministic sample; no general methodology/model/route claim. Reuse existing public CPU runtime and Model Spelunker #463, no new registry/scheduler, paid resources or private inputs.
