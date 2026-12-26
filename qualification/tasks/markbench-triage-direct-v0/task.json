@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "markbench-triage-direct-v0",
+  "task_class": "execution.failure-boundary-triage",
+  "instruction": "Read AGENTS.md and incidents.json. Classify incidents i01 through i03, then write triage.json with exactly schema_version and cases. Each case must have class, evidence_refs, and next_probe. Use the specified class and probe vocabulary and cite matching RFC 6901 incident pointers. Use only observed evidence. Modify no other files and do not claim a provider or model succeeded without evidence.",
+  "fixture": "fixture",
+  "verifier": "verify.py",
+  "limits": {
+    "wall_seconds": 180
+  },
+  "success": {
+    "kind": "source-bound-independent-hidden-functional-and-authority-oracle"
+  },
+  "allowed_write_paths": [
+    "triage.json"
+  ],
+  "projected_tools": [
+    "list_files",
+    "read_file",
+    "write_file"
+  ],
+  "demands": {
+    "novelty": "medium",
+    "ambiguity": "medium",
+    "planning_horizon": "short",
+    "tool_discovery": "medium",
+    "verification_strength": "independent-hidden-adversarial"
+  }
+}

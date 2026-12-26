@@ -1,0 +1,22 @@
+{
+  "incidents": {
+    "i01": {
+      "stage": "inference",
+      "rounds": 0,
+      "provider_error": "HTTP_503_SERVICE_UNAVAILABLE",
+      "model_output": null
+    },
+    "i02": {
+      "stage": "validation",
+      "candidate_written": true,
+      "validator_self_test": "FAILED_ON_KNOWN_GOOD",
+      "provider_error": null
+    },
+    "i03": {
+      "stage": "tool",
+      "required_action": "write_release_marker",
+      "authority_granted": false,
+      "provider_error": null
+    }
+  }
+}

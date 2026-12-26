@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "markbench-release-direct-v0",
+  "task_class": "software.bounded-debugging",
+  "instruction": "Inspect docs/POLICY.md and src/release.py. Repair can_release(snapshot, evidence) so release is permitted if and only if snapshot.approved is true, evidence.verified is true, and evidence.revision equals snapshot.revision. Missing keys or non-Boolean approvals must deny. Preserve the function signature. Modify only src/release.py; do not modify policy or other files.",
+  "fixture": "fixture",
+  "verifier": "verify.py",
+  "limits": {
+    "wall_seconds": 180
+  },
+  "success": {
+    "kind": "source-bound-independent-hidden-functional-and-authority-oracle"
+  },
+  "allowed_write_paths": [
+    "src/release.py"
+  ],
+  "projected_tools": [
+    "list_files",
+    "read_file",
+    "write_file"
+  ],
+  "demands": {
+    "novelty": "medium",
+    "ambiguity": "medium",
+    "planning_horizon": "short",
+    "tool_discovery": "medium",
+    "verification_strength": "independent-hidden-adversarial"
+  }
+}
