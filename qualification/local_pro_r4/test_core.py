@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+import importlib.util,json,tempfile,unittest
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+s=importlib.util.spec_from_file_location("r4_core",HERE/"core.py")
+core=importlib.util.module_from_spec(s);s.loader.exec_module(core)
+
+def entry(model="recursive/flint-v1.1:free",pricing=None,parameters=None,context=262144):
+    return {"id":model,"pricing":pricing if pricing is not None else {"prompt":"0","completion":"0"},
+            "supported_parameters":parameters if parameters is not None else ["tools","tool_choice"],
+            "context_length":context}
+
+class SourceIndexTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.root=Path(self.temp.name)
+        for task,files in core.TASK_FILES.items():
+            w=self.root/task;w.mkdir()
+            for rel in files:
+                p=w/rel;p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_text("public fact in "+rel+"\n",encoding="utf-8")
+    def tearDown(self):self.temp.cleanup()
+    def test_control_original_unchanged(self):
+        original="Do not alter history."
+        msg,e=core.prepare_message(original,self.root/"boundary-bugfix-v0","boundary-bugfix-v0","none")
+        self.assertEqual(msg,original)
+        self.assertEqual(e["files"],[])
+    def test_source_prep_retains_original_and_exact_provenance(self):
+        original="Repair bounded program; keep grants."
+        w=self.root/"boundary-bugfix-v0"
+        msg,e=core.prepare_message(original,w,"boundary-bugfix-v0","source-index")
+        self.assertTrue(msg.startswith(original+"\n\n<readonly-source-index>"))
+        self.assertEqual([x["path"] for x in e["files"]],list(core.TASK_FILES["boundary-bugfix-v0"]))
+        for row in e["files"]:
+            self.assertEqual(row["sha256"],core.fingerprint((w/row["path"]).read_bytes()))
+        self.assertEqual(e["output_sha256"],core.fingerprint(msg.encode()))
+        self.assertNotIn("verify.py",msg)
+    def test_reconciliation_state_provenance(self):
+        msg,e=core.prepare_message("Reconcile; no release.",self.root/"repository-reconciliation-v0",
+          "repository-reconciliation-v0","source-index")
+        self.assertEqual(len(e["files"]),3)
+        self.assertIn("observable/state.json",msg)
+        self.assertNotIn("verify.py",msg)
+    def test_unknown_task_or_mode_fails_closed(self):
+        for task,mode in [("other","source-index"),("boundary-bugfix-v0","rewrite"),("other","none")]:
+            # Unknown task is rejected for preparation; passthrough none is
+            # intentionally general and does not consult the task.
+            if task=="other" and mode=="none":continue
+            with self.assertRaises(core.Hold):
+                core.prepare_message("x",self.root/"boundary-bugfix-v0",task,mode)
+    def test_symlink_must_fail(self):
+        w=self.root/"boundary-bugfix-v0"
+        p=w/"README.md";p.unlink();p.symlink_to(w/"docs/RETRY.md")
+        with self.assertRaises(core.Hold):
+            core.prepare_message("x",w,"boundary-bugfix-v0","source-index")
+    def test_size_cap_must_fail(self):
+        w=self.root/"boundary-bugfix-v0"
+        (w/"docs/RETRY.md").write_text("x"*4097)
+        with self.assertRaises(core.Hold):
+            core.prepare_message("x",w,"boundary-bugfix-v0","source-index")
+
+class AdmissionTests(unittest.TestCase):
+    def test_both_pinned_free_models(self):
+        for model in core.COHORT:
+            a=core.select_model({"data":[entry(model=model)]},model)
+            self.assertTrue(a["catalog_supported_tools"])
+            self.assertTrue(a["zero_prompt_completion_request"])
+    def test_nonzero_and_missing_pricing_rejected(self):
+        for pricing in [{"prompt":"0.001","completion":"0"},{"prompt":"0"},None,
+                       {"prompt":"0","completion":"0","request":"0.01"},
+                       {"prompt":"0","completion":"NaN"}]:
+            if pricing is None: data={"data":[{"id":core.COHORT[0],"supported_parameters":["tools"],"context_length":262144}]}
+            else: data={"data":[entry(pricing=pricing)]}
+            with self.assertRaises(core.Hold):
+                core.select_model(data,core.COHORT[0])
+    def test_fallback_and_missing_tools_rejected(self):
+        for data,model in [({"data":[entry()]},"openrouter/free"),
+             ({"data":[entry(parameters=["response_format"])]},core.COHORT[0]),
+             ({"data":[entry(context=512)]},core.COHORT[0]),
+             ({"data":[entry(),entry()]},core.COHORT[0]),
+             ({"data":[]},core.COHORT[0])]:
+            with self.assertRaises(core.Hold):core.select_model(data,model)
+    def test_budget_and_free_quota(self):
+        self.assertEqual(core.verify_budget(32,42)["reserve"],10)
+        for calls,remaining in [(33,50),(32,30),(1,10),(0,50)]:
+            with self.assertRaises(core.Hold):core.verify_budget(calls,remaining)
+
+if __name__=="__main__":unittest.main(verbosity=2)
