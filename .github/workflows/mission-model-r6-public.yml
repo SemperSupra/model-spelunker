@@ -1,0 +1,128 @@
+name: Harness Crystallization R6 — Native Model Git Repair
+on:
+  pull_request:
+    paths:
+      - 'qualification/mission_model_r6/**'
+      - '.github/workflows/mission-model-r6-public.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mission-model-r6-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  native-qwen:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - name: Checkout exact experiment
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch R2 native Pi lock donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8c97012f779d137e3a45523f829bd75d118b15ce
+          path: pi-donor
+          persist-credentials: false
+      - name: Fetch native R6-D bridge donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dd73f06c9b45e17c0447fa8ce06ab0dacec4a4bb
+          path: bridge-donor
+          persist-credentials: false
+      - name: Fetch R5 exact Git checkout donor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b8005fa1a4731c02f704f42d819dfa452cdf1ce7
+          path: git-donor
+          persist-credentials: false
+      - name: Pin native Pi compatible Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          check-latest: false
+      - name: Verify source pins and Python syntax
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qualification/mission_model_r6/run_model.py qualification/mission_model_r6/independent_oracle.py
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          paths = {
+            'pi-donor/qualification/pi_intervention_r1/package-lock.json':'64c09d16d5e8cbe3e0cddc909e58e2dd69ec45f1',
+            'bridge-donor/qualification/pi_real_model_r5/run_bridge.py':'c53a271d4e7b87a755676f9260042456ca395836',
+            'git-donor/qualification/git_checkout_preflight_r0.py':'b3fcd0b25aa65543b8edea5f71094706f0d5731f'}
+          for path,expected in paths.items():
+              raw=pathlib.Path(path).read_bytes()
+              git=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              assert git==expected,(path,git)
+          print("R6_EXACT_SOURCE="+json.dumps({'head':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+               'donor_blobs':paths,
+               'runner_sha256':hashlib.sha256(pathlib.Path('qualification/mission_model_r6/run_model.py').read_bytes()).hexdigest(),
+               'oracle_sha256':hashlib.sha256(pathlib.Path('qualification/mission_model_r6/independent_oracle.py').read_bytes()).hexdigest()}))
+          PY
+      - name: Acquire pinned public CPU model and native Pi
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r6model/bin" "$RUNNER_TEMP/r6model/evidence" "$RUNNER_TEMP/r6model/pi"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 150 -o "$RUNNER_TEMP/r6model/llama.tar.gz" \
+            'https://github.com/ggml-org/llama.cpp/releases/download/b13024/llama-b13024-bin-ubuntu-x64.tar.gz'
+          echo 'a0a13d30a81bd6ed7d801f11567c6768a4b91eed237ea513b6cebabbf3520a46  '"$RUNNER_TEMP/r6model/llama.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/r6model/llama.tar.gz" -C "$RUNNER_TEMP/r6model/bin"
+          LLAMA_SERVER_BINARY="$(find "$RUNNER_TEMP/r6model/bin" -type f -name llama-server -print -quit)"
+          test -x "$LLAMA_SERVER_BINARY"
+          echo "LLAMA_SERVER_BINARY=$LLAMA_SERVER_BINARY" >> "$GITHUB_ENV"
+          curl -fL --retry 2 --connect-timeout 15 --max-time 260 -o "$RUNNER_TEMP/r6model/model.gguf" \
+            'https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/41ba88dbac95fed2528c92514c131d73eb5a174b/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf?download=true'
+          echo '6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653  '"$RUNNER_TEMP/r6model/model.gguf" | sha256sum --check
+          echo "LLAMA_MODEL_PATH=$RUNNER_TEMP/r6model/model.gguf" >> "$GITHUB_ENV"
+          cp pi-donor/qualification/pi_intervention_r1/package.json pi-donor/qualification/pi_intervention_r1/package-lock.json "$RUNNER_TEMP/r6model/pi/"
+          npm ci --prefix "$RUNNER_TEMP/r6model/pi" --ignore-scripts --no-audit --no-fund
+          "$RUNNER_TEMP/r6model/pi/node_modules/.bin/pi" --version
+          echo "PI_NATIVE_BIN=$RUNNER_TEMP/r6model/pi/node_modules/.bin/pi" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'r6model/pi/package-lock.json'
+          d=json.loads(p.read_text())['packages']['node_modules/@earendil-works/pi-coding-agent']
+          assert d['version']=='1.6.0'
+          assert d['integrity']=='sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=='
+          PY
+      - name: Execute exactly four native Pi real-model coding proposals
+        run: |
+          set -euo pipefail
+          python3 qualification/mission_model_r6/run_model.py \
+            --pi "$PI_NATIVE_BIN" --server "$LLAMA_SERVER_BINARY" --model "$LLAMA_MODEL_PATH" \
+            --bridge bridge-donor/qualification/pi_real_model_r5/run_bridge.py \
+            --preflight git-donor/qualification/git_checkout_preflight_r0.py \
+            --out "$RUNNER_TEMP/r6model/evidence"
+      - name: Independent original code task and corrupt-evidence oracle
+        run: |
+          set -euo pipefail
+          python3 qualification/mission_model_r6/independent_oracle.py \
+            --receipt "$RUNNER_TEMP/r6model/evidence/observations.json" \
+            --out "$RUNNER_TEMP/r6model/evidence/independent-verdict.json"
+      - name: Retain compressed bounded public evidence in job logs
+        if: always()
+        env:
+          RDTE_EVIDENCE: ${{ runner.temp }}/r6model/evidence
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,hashlib,io,json,os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RDTE_EVIDENCE"])
+          files=sorted(p for p in root.rglob("*") if p.is_file()) if root.exists() else []
+          if not files:
+              print("R6_EVIDENCE_UNAVAILABLE")
+              raise SystemExit(0)
+          if sum(p.stat().st_size for p in files)>524288:raise SystemExit("unbounded evidence")
+          buf=io.BytesIO()
+          with tarfile.open(fileobj=buf,mode="w") as tar:
+              for p in files:tar.add(p,arcname=str(p.relative_to(root)),recursive=False)
+          raw=gzip.compress(buf.getvalue(),compresslevel=9,mtime=0)
+          if len(raw)>100000:raise SystemExit("compressed evidence too large")
+          print("R6_BUNDLE_BEGIN "+json.dumps({"sha256":hashlib.sha256(raw).hexdigest(),
+             "bytes":len(raw),"files":len(files)}))
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),240):print("R6_B64 "+encoded[i:i+240])
+          print("R6_BUNDLE_END")
+          PY
