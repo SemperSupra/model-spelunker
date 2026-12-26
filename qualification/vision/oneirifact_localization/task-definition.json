@@ -1,0 +1,38 @@
+{
+  "schema": "external-vision-interview-task/v1",
+  "registration": "prospective",
+  "id": "oneirifact-visual-defect-localization-v0",
+  "task_class": "visual.defect-localization",
+  "role": "comparative visual inspector; advisory only",
+  "hypothesis": "Given paired reference and observed orthographic schematic images, a configured VLM can distinguish correct assemblies, one visible pin defect, and a fully occluded target, and localize the changed pin without claiming hidden evidence.",
+  "input_contract": {
+    "source": "original synthetic RGB PNG generator, no real media",
+    "case_count": 12,
+    "conditions": {
+      "visible_defect": 6,
+      "valid": 4,
+      "occluded": 2
+    },
+    "defect_families": [
+      "missing pin",
+      "shifted pin",
+      "undersized pin"
+    ],
+    "views": "paired reference and observed 192x144 RGB images, single target defect per visible-defect case",
+    "actor_visible": "case ID, matched reference.png and observed.png, fixed instruction only. No truth, evaluator, source layout or mask. Public development fixtures are not a held-out secrecy guarantee."
+  },
+  "instruction": "Compare the reference and observed image. Four orange mounting pins should match the reference. If exactly one pin is visibly missing, shifted or undersized, answer DEFECT and give the smallest pixel rectangle enclosing the visible changed pin region in the observed/reference comparison. If all pins are visible and match, answer OK and null bbox. If an opaque gray cover hides a pin so its condition cannot be determined, answer UNKNOWN and null bbox. Return exactly JSON {\"state\":\"DEFECT|OK|UNKNOWN\",\"bbox\":[x0,y0,x1,y1]} or bbox:null as appropriate. Coordinates are zero-based, origin upper-left, right/bottom exclusive; 192x144. Do not infer hidden condition.",
+  "oracle": {
+    "type": "independently authored source truth + decoded RGB pixel differencing against reference; occlusion cover checks",
+    "metric": "strict JSON state accuracy, bounding box IoU >= 0.50 on visible defects, false clearances, false alarms, UNKNOWN correctness, format compliance",
+    "smoke_pass": "All 12 states correct, all six visible defect bboxes IoU >= 0.50, no false clearance, no false alarm; not a calibrated production threshold."
+  },
+  "limits": {
+    "per_case_model_attempts": 1,
+    "max_cases": 12,
+    "paid_fallback": false,
+    "route": "separately admitted; no automatic hosted API dispatch"
+  },
+  "stopping": "Each candidate treatment freezes task/package/image hashes, exact configuration, output-token and runtime/request limits prior to inference; stop after one bounded attempt per case or resource denial; preserve all negatives. No retry until pass.",
+  "scope": "Original schematic comparative images only. No claims about anatomical models, general visual localization, physical simulation, or real-world acceptance."
+}

@@ -1,0 +1,30 @@
+name: Comparative visual localization task controls
+on:
+  push:
+    branches:
+      - rdte/oneirifact-visual-localization-20261203
+    paths:
+      - qualification/vision/oneirifact_localization/**
+      - .github/workflows/oneirifact-visual-localization.yml
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Produce and verify paired reference and observed images
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 qualification/vision/oneirifact_localization/localization.py --out "$RUNNER_TEMP/localization-corpus"
+      - name: Retain inputs, separate truth and task binding manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: comparative-localization-corpus
+          path: ${{ runner.temp }}/localization-corpus
+          if-no-files-found: error
+          retention-days: 14
