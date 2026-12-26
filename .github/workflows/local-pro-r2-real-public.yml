@@ -1,0 +1,133 @@
+name: Local Pro R2 Public Real-Model Screen
+on:
+  pull_request:
+    paths:
+      - 'qualification/local_pro_r2/**'
+      - '.github/workflows/local-pro-r2-real-public.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  screen:
+    name: Qwen CPU ${{ matrix.task }} / block ${{ matrix.block }}
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [text-repair-v0, boundary-bugfix-v0, repository-reconciliation-v0]
+        block: [2]
+    env:
+      LOCAL_PRO_R2_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENWORKER_REF: ghcr.io/sempersupra/model-spelunker-harness-openworker@sha256:e8c9da992ee4c1ce3934e6e9874c3129c4b00cec38428ed9cf1fe47190a9fe83
+      OLLAMA_VERSION: '0.34.1'
+      OLLAMA_SHA256: f361dc3992ec07e4ad429f4bb2d10d4663ba2c295f9a9a688c7d52f4ba650034
+      OLLAMA_HOST: '127.0.0.1:11434'
+      OLLAMA_CONTEXT_LENGTH: '32768'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OLLAMA_MODELS: /tmp/model-spelunker-local-pro-r2
+    steps:
+      - name: Checkout exact experimental R2 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: subject
+          persist-credentials: false
+      - name: Checkout frozen R0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 476d023149150427c53646b6d376c23225eae8e1
+          path: r0
+          persist-credentials: false
+      - name: Checkout independently reviewed R37
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fecb431cd156b7749570f5788ddb4f900137ab42
+          path: canonical
+          persist-credentials: false
+      - name: Hydrate immutable OpenWorker without source rebuilding
+        working-directory: canonical
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin >/dev/null
+          docker pull "$OPENWORKER_REF" >/dev/null
+          root="$RUNNER_TEMP/openworker-artifact"
+          mkdir -p "$root"
+          cid="$(docker create "$OPENWORKER_REF" /artifact/noop)"
+          docker cp "$cid:/artifact/." "$root/"
+          docker rm "$cid" >/dev/null
+          ARTIFACT_ROOT="$root" python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ["ARTIFACT_ROOT"])
+          admission=json.loads(pathlib.Path("qualification/harness-artifacts/openworker-5bc10d928e0b-linux-x64.admission-v2.json").read_text())
+          raw=(root/"build-receipt.json").read_bytes()
+          assert admission["artifact"]["ref"]==os.environ["OPENWORKER_REF"]
+          assert "sha256:"+hashlib.sha256(raw).hexdigest()==admission["artifact"]["build_receipt_digest"]
+          obj=json.loads(raw)
+          assert obj["harness"]["name"]=="openworker"
+          assert obj["source"]["revision"]=="5bc10d928e0b64aae74313349a3b17bd19643ae2"
+          for entry in obj["payload"]["files"]:
+              data=(root/entry["path"]).read_bytes()
+              assert len(data)==entry["bytes"] and hashlib.sha256(data).hexdigest()==entry["sha256"]
+          print("NATIVE_HARNESS_VERIFIED")
+          PY
+          python3 -m venv "$RUNNER_TEMP/native-venv"
+          "$RUNNER_TEMP/native-venv/bin/pip" install --disable-pip-version-check --no-index --no-deps "$root/wheelhouse"/*.whl
+      - name: Install exact Ollama CPU backend
+        run: |
+          set -Eeuo pipefail
+          archive="$RUNNER_TEMP/ollama-linux-amd64.tar.zst"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/ollama/ollama/releases/download/v$OLLAMA_VERSION/ollama-linux-amd64.tar.zst" \
+            --output "$archive"
+          echo "$OLLAMA_SHA256  $archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/ollama"
+          zstd -d --stdout "$archive" | tar -xf - -C "$RUNNER_TEMP/ollama"
+          echo "$RUNNER_TEMP/ollama/bin" >> "$GITHUB_PATH"
+      - name: Hydrate exact Qwen model and start isolated local server
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$OLLAMA_MODELS"
+          nohup env OLLAMA_HOST="$OLLAMA_HOST" OLLAMA_MODELS="$OLLAMA_MODELS" \
+            OLLAMA_NUM_PARALLEL="$OLLAMA_NUM_PARALLEL" \
+            OLLAMA_MAX_LOADED_MODELS="$OLLAMA_MAX_LOADED_MODELS" \
+            OLLAMA_CONTEXT_LENGTH="$OLLAMA_CONTEXT_LENGTH" ollama serve >"$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS "http://$OLLAMA_HOST/api/tags" >/dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS "http://$OLLAMA_HOST/api/tags" >/dev/null
+          ollama pull qwen3:1.7b
+          python3 - <<'PY'
+          import json,urllib.request
+          with urllib.request.urlopen("http://127.0.0.1:11434/api/tags",timeout=10) as f:
+              rows=json.load(f)["models"]
+          r=next((x for x in rows if x.get("name")=="qwen3:1.7b"),None)
+          assert r and str(r["digest"]).removeprefix("sha256:")=="8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+          print("MODEL_EXACT_DIGEST_VERIFIED")
+          PY
+      - name: Actual native model three-arm task screen
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/local-pro-r2"
+          python3 subject/qualification/local_pro_r2/campaign.py \
+            --canonical canonical --r0 r0 --native-python "$RUNNER_TEMP/native-venv/bin/python" \
+            --task ${{ matrix.task }} --block ${{ matrix.block }} \
+            --output "$RUNNER_TEMP/local-pro-r2/campaign" \
+            2>&1 | tee "$RUNNER_TEMP/local-pro-r2/campaign.log"
+      - name: Preserve all public receipts including failure cases
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: local-pro-r2-real-${{ matrix.task }}-block-${{ matrix.block }}
+          path: ${{ runner.temp }}/local-pro-r2/
+          if-no-files-found: warn
+          retention-days: 30
