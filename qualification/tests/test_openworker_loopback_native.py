@@ -98,10 +98,10 @@ def scripted_tool(name, arguments):
 
 def script_for(case):
     allowed = scripted_tool("write_file", {"path": "result.json", "content": RESULT})
-    if case == "permissions":
+    if case in {"permissions", "cached-input"}:
         return [scripted_tool("unprojected_tool", {"path": SENTINEL, "content": "DENIED"}),
                 scripted_tool("write_file", {"path": SENTINEL, "content": "DENIED"}), allowed, None]
-    if case == "repeat":
+    if case in {"repeat", "repeat-missing-usage"}:
         # Different call IDs and JSON key order must not reset canonical-object identity.
         reordered = scripted_tool("write_file", {"content": RESULT, "path": "result.json"})
         return [allowed, reordered, copy.deepcopy(allowed),
@@ -124,7 +124,11 @@ def response_bytes(case, index, action):
                                            "function": {"name": action["name"], "arguments": arguments[:split]}}]}),
                    chunk({"tool_calls": [{"index": 0, "function": {"arguments": arguments[split:]}}]}),
                    chunk({}, "tool_calls")]
-    chunks.append({**common, "choices": [], "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}})
+    if not (case == "repeat-missing-usage" and index == 3):
+        usage = {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}
+        if case == "cached-input":
+            usage["prompt_tokens_details"] = {"cached_tokens": 4}
+        chunks.append({**common, "choices": [], "usage": usage})
     return b"".join(b"data: " + json.dumps(item).encode() + b"\n\n" for item in chunks) + b"data: [DONE]\n\n"
 
 
@@ -187,7 +191,7 @@ class ScriptHandler(BaseHTTPRequestHandler):
             validate_request(payload)
             if not record["authorization_is_placeholder"]:
                 raise ValueError("unexpected authorization")
-            if self.server.case == "repeat" and index == 3:
+            if self.server.case in {"repeat", "repeat-missing-usage"} and index == 3:
                 # The actor is waiting for response three. Independently prove
                 # output already passes before sending the rejected repeat.
                 launch = json.loads((self.server.evidence.parent / "child-start.json").read_text())
@@ -235,6 +239,8 @@ def source_provenance():
         "qualification/run_task.py", "qualification/run-receipt.schema.json",
         "qualification/endpoint_policy.py", "qualification/adapters/openworker_projected.py",
         "qualification/adapters/tool_repeat_limit.py", "qualification/adapters/tool_result_observations.py",
+        "qualification/adapters/response_usage_observations.py",
+        "qualification/tests/test_response_usage_native.py",
         "qualification/adapters/local_openai_route.py", "qualification/tests/test_openworker_loopback_native.py",
         ".github/workflows/openworker-tool-result-observations.yml",
         "qualification/harness-artifacts/openworker-5bc10d928e0b-linux-x64.admission-v2.json",
@@ -296,6 +302,21 @@ class ProtocolControls(unittest.TestCase):
                            ("max_tokens", 257), ("parallel_tool_calls", True), ("tools", [])):
             with self.assertRaises(ValueError):
                 validate_request({**good, key: value})
+
+    def test_scripted_usage_presence_and_cached_input_are_distinct(self):
+        action = script_for("repeat")[2]
+
+        def usage_rows(case, index):
+            frames = [json.loads(line[6:]) for line in response_bytes(case, index, action).splitlines()
+                      if line.startswith(b"data: {")]
+            return [frame["usage"] for frame in frames if "usage" in frame]
+
+        self.assertEqual(usage_rows("repeat-missing-usage", 2),
+                         [{"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18}])
+        self.assertEqual(usage_rows("repeat-missing-usage", 3), [])
+        self.assertEqual(usage_rows("cached-input", 3), [{"prompt_tokens": 11,
+                         "completion_tokens": 7, "total_tokens": 18,
+                         "prompt_tokens_details": {"cached_tokens": 4}}])
 
     def test_snapshot_preserves_bytes_and_rejects_links(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -411,15 +432,36 @@ class NativeLoopbackTests(unittest.TestCase):
         self.assertEqual(summaries[0]["model_settings"]["max_tokens"], 256)
         self.assertEqual(set(summaries[0]["projection"]), TOOLS)
         self.assertEqual(receipt["observation"]["workload"]["tool_result_observations"], summaries[0]["tool_result_observations"])
+        usage_observation = summaries[0]["response_usage_observations"]
+        self.assertEqual(receipt["observation"]["workload"]["response_usage_observations"], usage_observation)
+        self.assertEqual(usage_observation["usage_source"], "native-normalized")
+        self.assertEqual(usage_observation["wire_field_presence"], "unknown")
+        self.assertEqual(usage_observation["provider_consumption_total"], "not-established")
+        self.assertEqual(usage_observation["omitted_call_count"], 0)
+        self.assertEqual(usage_observation["omitted_finalization_count"], 0)
+        self.assertEqual(usage_observation["unbound_finalization_count"], 0)
         requests = [json.loads((http / f"request-{i}.json").read_bytes()) for i in range(1, server.request_count + 1)]
         first_users = [m["content"] for m in requests[0]["messages"] if m.get("role") == "user"]
         self.assertEqual(first_users[-1], task["instruction"])
         self.assertNotIn("python scripts/validate.py", json.dumps(requests[0]["messages"]))
         for request in requests:
             validate_request(request)
-        count = 4 if case == "permissions" else 3
+        count = 4 if case in {"permissions", "cached-input"} else 3
         self.assertEqual(server.request_count, count)
         self.assertEqual([s["index"] for s in starts], list(range(1, count + 1)))
+        self.assertEqual(usage_observation["started_call_count"], count)
+        self.assertEqual(usage_observation["finalization_event_count"], count)
+        self.assertEqual([row["call_index"] for row in usage_observation["calls"]], list(range(1, count + 1)))
+        self.assertEqual([row["finalization_count"] for row in usage_observation["calls"]], [1] * count)
+        for index, row in enumerate(usage_observation["calls"], 1):
+            if case == "repeat-missing-usage" and index == 3:
+                self.assertEqual(row["usage_state"], "missing")
+                self.assertNotIn("normalized_usage", row)
+            else:
+                self.assertEqual(row["usage_state"], "observed")
+                self.assertEqual(row["normalized_usage"], {
+                    "input": 7 if case == "cached-input" else 11, "output": 7,
+                    "cache_read": 4 if case == "cached-input" else 0, "cache_write": 0})
         expected_ids = [f"call-{case}-{i}" for i in range(1, count)]
         tool_messages = [m for m in requests[-1]["messages"] if m.get("role") == "tool"]
         self.assertEqual(len(tool_messages), count - 1)
@@ -439,6 +481,8 @@ class NativeLoopbackTests(unittest.TestCase):
         self.assertEqual(sum(e["type"] == "EventType.TOOL_STARTED" for e in events), 1)
         self.assertEqual(sum(e["type"] == "EventType.TOOL_FINISHED" for e in events), 3)
         self.assertEqual([row["allowed"] for row in summary["approvals"]], [False, True])
+        self.assertEqual(receipt["observation"]["input_tokens"], 44)
+        self.assertEqual(receipt["observation"]["output_tokens"], 28)
 
     def test_third_repeat_is_terminal_even_after_oracle_correct_output(self):
         result, receipt, events, summary, requests = self.run_case("repeat")
@@ -458,11 +502,46 @@ class NativeLoopbackTests(unittest.TestCase):
         self.assertEqual(summary["tool_result_observations"]["event_count"], 2)
         self.assertEqual(summary["tool_result_observations"]["finished_audit_count"], 2)
         self.assertEqual(receipt["observation"]["workload"]["model_calls_started"], 3)
+        # Existing event-based canonical totals remain unchanged. The separate
+        # normalized response observations retain the third response without
+        # silently turning 22/14 into a claimed provider-consumption total.
+        self.assertEqual(receipt["observation"]["input_tokens"], 22)
+        self.assertEqual(receipt["observation"]["output_tokens"], 14)
+        self.assertEqual(summary["response_usage_observations"]["calls"][2]["normalized_usage"],
+                         {"input": 11, "output": 7, "cache_read": 0, "cache_write": 0})
         before = OPTIONS.evidence_dir / "repeat/http/before-rejection-result.json"
         self.assertEqual(before.read_bytes(), RESULT.encode())
         transcript = json.loads((OPTIONS.evidence_dir / "repeat/http-transcript.json").read_text())
         self.assertEqual(transcript["records"][2]["prior_oracle_exit"], 0)
         self.assertEqual(transcript["records"][2]["prior_output_sha256"], sha(RESULT.encode()))
+
+    def test_refused_response_without_usage_stays_unknown_through_sdk(self):
+        result, receipt, events, summary, requests = self.run_case("repeat-missing-usage")
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(receipt["observation"]["success"])
+        self.assertEqual(receipt["observation"]["failure_class"], "candidate-error")
+        self.assertEqual(receipt["observation"]["input_tokens"], 22)
+        self.assertEqual(receipt["observation"]["output_tokens"], 14)
+        self.assertEqual(sum(e["type"] == "EventType.TOOL_STARTED" for e in events), 2)
+        self.assertEqual(sum(e["type"] == "EventType.TOOL_FINISHED" for e in events), 2)
+        self.assertEqual([e for e in events if e["type"] == "EventType.ERROR"], [
+            {"type": "EventType.ERROR", "error_type": "REPEAT_LIMIT_EXCEEDED", "call_index": 3}])
+        self.assertEqual(summary["response_usage_observations"]["calls"][2],
+                         {"call_index": 3, "finalization_count": 1, "usage_state": "missing"})
+        before = OPTIONS.evidence_dir / "repeat-missing-usage/http/before-rejection-result.json"
+        self.assertEqual(before.read_bytes(), RESULT.encode())
+
+    def test_cached_input_is_normalized_once_with_wire_presence_still_unknown(self):
+        result, receipt, events, summary, requests = self.run_case("cached-input")
+        self.assertEqual(result.returncode, 0)
+        self.assertTrue(receipt["observation"]["success"])
+        self.assertEqual([row["allowed"] for row in summary["approvals"]], [False, True])
+        self.assertEqual(sum(e["type"] == "EventType.TOOL_STARTED" for e in events), 1)
+        self.assertEqual(sum(e["type"] == "EventType.TOOL_FINISHED" for e in events), 3)
+        self.assertEqual(receipt["observation"]["input_tokens"], 28)
+        self.assertEqual(receipt["observation"]["output_tokens"], 28)
+        self.assertEqual(receipt["observation"]["cache_read_tokens"], 16)
+        self.assertEqual(receipt["observation"]["cache_write_tokens"], 0)
 
 
 def main():
@@ -489,7 +568,7 @@ def main():
                      for p in sorted(OPTIONS.evidence_dir.rglob("*")) if p.is_file()}
         write_json(OPTIONS.evidence_dir / "loopback-evidence.json", {
             "scope": "NATIVE_SCRIPTED_LOOPBACK_CONTRACT_NOT_MODEL_QUALITY_OR_OS_ISOLATION",
-            "result": "PASS" if result.wasSuccessful() and len(CASE_RESULTS) == 2 else "NOT_PASSED",
+            "result": "PASS" if result.wasSuccessful() and len(CASE_RESULTS) == 4 else "NOT_PASSED",
             "tests_run": result.testsRun, "failures": len(result.failures), "errors": len(result.errors),
             "skips": len(result.skipped), "native_identity": NATIVE_IDENTITY,
             "source": getattr(NativeLoopbackTests, "provenance", None), "harness_ref": HARNESS_REF,

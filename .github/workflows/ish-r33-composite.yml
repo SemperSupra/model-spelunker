@@ -1,0 +1,59 @@
+name: ISH R33 exact-source composite
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ish-r33-composite.yml'
+      - 'qualification/tests/test_ish_r33_composite.py'
+      - 'qualification/run_task.py'
+permissions:
+  contents: read
+jobs:
+  composite:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare existing schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.25.1
+      - name: Require exact intermediate false acceptance before corrected tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          red=044db6c0c3652825be9c675ac1b51989976012ea
+          git worktree add --detach "$RUNNER_TEMP/ish-r33-red" "$red"
+          cd "$RUNNER_TEMP/ish-r33-red"
+          git rev-parse HEAD
+          export ISH_R33_EVIDENCE_DIR="$RUNNER_TEMP/ish-r33-evidence/red"
+          mkdir -p "$ISH_R33_EVIDENCE_DIR"
+          set +e
+          python -m unittest qualification.tests.test_ish_r33_composite.CompositeReceiptTests.test_blank_error_with_usage -v > "$ISH_R33_EVIDENCE_DIR/test.log" 2>&1
+          rc=$?
+          set -e
+          cat "$ISH_R33_EVIDENCE_DIR/test.log"
+          test "$rc" -eq 1
+          grep -F '0 != 1 : R33_EXPLICIT_ERROR_FALSE_ACCEPTANCE' "$ISH_R33_EVIDENCE_DIR/test.log"
+          grep -F 'FAILED (failures=1)' "$ISH_R33_EVIDENCE_DIR/test.log"
+      - name: Verify corrected composite and prior canonical contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          export ISH_R33_EVIDENCE_DIR="$RUNNER_TEMP/ish-r33-evidence/green"
+          mkdir -p "$ISH_R33_EVIDENCE_DIR"
+          python -m unittest qualification.tests.test_ish_r33_composite qualification.tests.test_run_task_engine_error_acceptance qualification.tests.test_engine_error_marker_parser qualification.test_run_task_response_usage qualification.test_run_task_tool_results -v 2>&1 | tee "$ISH_R33_EVIDENCE_DIR/test.log"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: ish-r33-composite-${{ matrix.os }}
+          path: ${{ runner.temp }}/ish-r33-evidence/
+          if-no-files-found: error
+          retention-days: 14

@@ -6,8 +6,14 @@ on:
       - 'qualification/adapters/openworker_projected.py'
       - 'qualification/adapters/tool_result_observations.py'
       - 'qualification/adapters/tool_repeat_limit.py'
+      - 'qualification/adapters/response_usage_observations.py'
       - 'qualification/test_tool_result_observations.py'
+      - 'qualification/test_response_usage_observations.py'
+      - 'qualification/test_run_task_response_usage.py'
+      - 'qualification/run_task.py'
+      - 'qualification/run-receipt.schema.json'
       - 'qualification/tests/test_tool_result_observations_native.py'
+      - 'qualification/tests/test_response_usage_native.py'
       - 'qualification/tests/test_openworker_loopback_native.py'
 permissions:
   contents: read
@@ -26,7 +32,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify bounded projection and privacy
-        run: python3 -m unittest qualification.test_tool_result_observations -v
+        run: python3 -m unittest qualification.test_tool_result_observations qualification.test_response_usage_observations -v
       - name: Verify finite loopback protocol and witness controls
         run: python3 qualification/tests/test_openworker_loopback_native.py --self-test
       - name: Hydrate existing admitted harness without source build or model
@@ -63,10 +69,16 @@ jobs:
       - name: Prove actual pinned engine parity with scripted provider and tool outcomes
         run: |
           "$RUNNER_TEMP/openworker-venv/bin/python" qualification/tests/test_tool_result_observations_native.py --require-native --receipt "$RUNNER_TEMP/tool-result-observations/native-contract.json"
+      - name: Prove native finalized-response usage before refusal
+        run: |
+          "$RUNNER_TEMP/openworker-venv/bin/python" qualification/tests/test_response_usage_native.py --require-native --receipt "$RUNNER_TEMP/tool-result-observations/response-usage-native.json"
       - name: Prepare independent receipt validator
         run: |
           python3 -m venv "$RUNNER_TEMP/loopback-controller"
           "$RUNNER_TEMP/loopback-controller/bin/pip" install --disable-pip-version-check --no-input jsonschema==4.25.1
+      - name: Verify canonical usage retention and unchanged verdicts
+        run: |
+          "$RUNNER_TEMP/loopback-controller/bin/python" -m unittest qualification.test_run_task_response_usage qualification.test_run_task_tool_results -v
       - name: Prove actual adapter CLI and terminal repeat policy through loopback SSE
         run: |
           "$RUNNER_TEMP/loopback-controller/bin/python" qualification/tests/test_openworker_loopback_native.py \
@@ -78,6 +90,7 @@ jobs:
           name: openworker-tool-result-observation-contract
           path: |
             ${{ runner.temp }}/tool-result-observations/native-contract.json
+            ${{ runner.temp }}/tool-result-observations/response-usage-native.json
             ${{ runner.temp }}/tool-result-observations/loopback/
           if-no-files-found: warn
           retention-days: 14

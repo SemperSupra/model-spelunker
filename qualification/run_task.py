@@ -152,11 +152,11 @@ def engine_error_types(stdout: str) -> list[str]:
             event = json.loads(line.split("=", 1)[1])
         except (json.JSONDecodeError, IndexError):
             continue
-        if event.get("type") != "EventType.ERROR":
+        if not isinstance(event, dict) or event.get("type") != "EventType.ERROR":
             continue
         value = event.get("error_type")
-        normalized = str(value).strip() if value is not None else "unspecified"
-        if normalized and normalized not in out:
+        normalized = (str(value).strip() if value is not None else "") or "unspecified"
+        if normalized not in out:
             out.append(normalized)
     return out
 
@@ -470,13 +470,11 @@ def tool_action_summary(stdout: str) -> dict[str, object]:
 TOOL_RESULT_SUMMARY_MAX_BYTES = 65536
 
 
-def tool_result_summary(stdout: str, harness_name: object) -> dict[str, object]:
-    """Retain the bounded filesystem-result format, never the raw summary.
+def bounded_openworker_summary(stdout: str, harness_name: object) -> dict[str, object]:
+    """Read one bounded, unambiguous summary for field-specific projection.
 
-    This is a candidate/source-bound observation, not authentication of native
-    events. Exactly one summary is required; duplicate markers/keys, unsupported
-    formats and inconsistent counts stay absent rather than becoming zero.
-    Existing tool-call/approval projections deliberately keep their semantics.
+    This private intermediate is never itself retained in a canonical receipt.
+    Existing tool-call/approval projections keep their separate semantics.
     """
     if harness_name != "openworker":
         return {}
@@ -507,7 +505,12 @@ def tool_result_summary(stdout: str, harness_name: object) -> dict[str, object]:
         summary = json.loads(raw, object_pairs_hook=distinct_keys, parse_constant=reject_constant)
     except (ValueError, RecursionError, UnicodeError):
         return {}
-    observation = summary.get("tool_result_observations") if isinstance(summary, dict) else None
+    return summary if isinstance(summary, dict) else {}
+
+
+def tool_result_summary(stdout: str, harness_name: object) -> dict[str, object]:
+    """Retain bounded filesystem results; absent/unusable observations stay absent."""
+    observation = bounded_openworker_summary(stdout, harness_name).get("tool_result_observations")
     if not isinstance(observation, dict):
         return {}
     if observation.get("version") != "openworker-tool-results-v1":
@@ -544,6 +547,65 @@ def tool_result_summary(stdout: str, harness_name: object) -> dict[str, object]:
     return {"tool_result_observations": {
         "version": "openworker-tool-results-v1", "limit": 24, **counts, "results": results,
     }}
+
+
+def response_usage_summary(stdout: str, harness_name: object) -> dict[str, object]:
+    """Retain bounded native-normalized observations without summing tokens.
+
+    Source-bound observations do not authenticate a provider or establish wire
+    field presence. Counts conserve finalizations, including duplicates and
+    unbound/omitted events. Existing assistant-event numeric totals are unchanged.
+    """
+    observation = bounded_openworker_summary(stdout, harness_name).get("response_usage_observations")
+    if not isinstance(observation, dict):
+        return {}
+    constants = {
+        "version": "openworker-response-usage-v1", "limit": 24,
+        "usage_source": "native-normalized", "wire_field_presence": "unknown",
+        "provider_consumption_total": "not-established",
+    }
+    if any(type(observation.get(key)) is not type(value) or observation[key] != value
+           for key, value in constants.items()):
+        return {}
+    count_keys = ("started_call_count", "finalization_event_count", "unbound_finalization_count",
+                  "omitted_call_count", "omitted_finalization_count")
+    counts = {key: observation.get(key) for key in count_keys}
+    if any(type(value) is not int or not 0 <= value <= 2**53 - 1 for value in counts.values()):
+        return {}
+    rows = observation.get("calls")
+    if (not isinstance(rows, list) or len(rows) != min(counts["started_call_count"], 24)
+            or counts["omitted_call_count"] != counts["started_call_count"] - len(rows)
+            or (counts["omitted_call_count"] == 0 and counts["omitted_finalization_count"] != 0)):
+        return {}
+    calls = []
+    for index, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or type(row.get("call_index")) is not int or row["call_index"] != index:
+            return {}
+        finalizations = row.get("finalization_count")
+        state = row.get("usage_state")
+        if (type(finalizations) is not int or not 0 <= finalizations <= 2**53 - 1
+                or not isinstance(state, str) or state not in
+                {"unfinished", "missing", "invalid", "observed", "ambiguous"}):
+            return {}
+        if (finalizations == 0 and state != "unfinished"
+                or finalizations == 1 and state not in {"missing", "invalid", "observed"}
+                or finalizations > 1 and state != "ambiguous"):
+            return {}
+        retained = {"call_index": index, "finalization_count": finalizations, "usage_state": state}
+        if state == "observed":
+            usage = row.get("normalized_usage")
+            keys = ("input", "output", "cache_read", "cache_write")
+            if not isinstance(usage, dict) or any(type(usage.get(key)) is not int
+                    or not 0 <= usage[key] <= 2**53 - 1 for key in keys):
+                return {}
+            retained["normalized_usage"] = {key: usage[key] for key in keys}
+        elif "normalized_usage" in row:
+            return {}
+        calls.append(retained)
+    if counts["finalization_event_count"] != (sum(row["finalization_count"] for row in calls)
+            + counts["unbound_finalization_count"] + counts["omitted_finalization_count"]):
+        return {}
+    return {"response_usage_observations": {**constants, **counts, "calls": calls}}
 
 
 def model_call_start_summary(stdout: str) -> dict[str, object]:
@@ -947,19 +1009,23 @@ def main() -> int:
         artifact_valid = verifier.returncode == 0
         candidate_completed = candidate_exit == 0 and not timed_out
         within_wall_budget = not timed_out
-        admitted_completion = artifact_valid and candidate_completed and within_wall_budget
+        engine_error = has_engine_error_event(stdout)
+        # A correct output and zero exit do not cancel an execution error event.
+        admitted_completion = (
+            artifact_valid and candidate_completed and within_wall_budget
+            and not engine_error
+        )
         success = admitted_completion
         provider_rounds = provider_observations(stdout)
         if not provider_rounds and (candidate.get("harness") or {}).get("name") == "goose":
             provider_rounds = goose_stream_provider_observations(stdout)
-        engine_error = has_engine_error_event(stdout)
         if validator_error:
             failure_class = "validator-error"
         elif timed_out:
             failure_class = "timeout"
         elif candidate_exit != 0:
             failure_class = "candidate-error"
-        elif verifier.returncode != 0 and engine_error:
+        elif engine_error:
             failure_class = "candidate-error-event"
         elif verifier.returncode != 0:
             failure_class = "false-completion"
@@ -1004,6 +1070,7 @@ def main() -> int:
         workload.update(model_call_start_summary(stdout))
         workload.update(tool_action_summary(stdout))
         workload.update(tool_result_summary(stdout, (candidate.get("harness") or {}).get("name")))
+        workload.update(response_usage_summary(stdout, (candidate.get("harness") or {}).get("name")))
 
         evidence = {
             "candidate_exit_code": candidate_exit,
