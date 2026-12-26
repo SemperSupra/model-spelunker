@@ -1,0 +1,476 @@
+{
+  "schema": "external-vision-format-sensitivity/v1",
+  "status": "post-hoc diagnostic; not new actor treatment, no new inference, not promotion",
+  "source": {
+    "job_id": 144004418822,
+    "run_id": 47033664489,
+    "original_task_commit": "756be72399ed74e65651ff0e37a5f533e86a4ada",
+    "original_observation_commit": "af7429b7e3d2835b8fb3fa60fab208a61b22735b",
+    "corpus_source_commit": "c2244d6b8269b8fae7057b686385ca57e7c32bf1",
+    "truth_derivation": "Authored case family/index from pilot.py, opaque ID = first 16 hex of SHA256('synthetic-pilot-v1/{family}/{index}'); index 0 valid, 1 invalid. Not independent archive verification."
+  },
+  "rule": "Trim, uppercase, remove at most one terminal period; only exact PASS/FAIL/ABSTAIN accepted; every other response abstains. Original strict treatment retained.",
+  "truth": {
+    "005ff7f5896db4bf": {
+      "family": "connection",
+      "valid": false
+    },
+    "3395b65e0ea9198a": {
+      "family": "depth",
+      "valid": true
+    },
+    "395d35fc957598ee": {
+      "family": "containment",
+      "valid": false
+    },
+    "4d6326186f02a0ba": {
+      "family": "clearance",
+      "valid": false
+    },
+    "6ad2736acf7bf594": {
+      "family": "connection",
+      "valid": true
+    },
+    "bd02e9d29a21b661": {
+      "family": "containment",
+      "valid": true
+    },
+    "c0df422ddf076c92": {
+      "family": "symmetry",
+      "valid": false
+    },
+    "ca73dfe4cc4e4419": {
+      "family": "depth",
+      "valid": false
+    },
+    "dc495f83a024e8b7": {
+      "family": "support",
+      "valid": false
+    },
+    "ec04e7b963df6dc9": {
+      "family": "clearance",
+      "valid": true
+    },
+    "f713e4a7e5fb7b7c": {
+      "family": "symmetry",
+      "valid": true
+    },
+    "f933b2e7efc864fc": {
+      "family": "support",
+      "valid": true
+    }
+  },
+  "rows": [
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11404,
+      "error": null,
+      "id": "005ff7f5896db4bf",
+      "input_sha256": "6858db419fb048aeb70256f30dcfca3ebe9d92f7ece6f884eedd4221031248ef",
+      "malformed": true,
+      "mode": "rgb",
+      "raw": " Front."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 260,
+      "error": null,
+      "id": "005ff7f5896db4bf",
+      "input_sha256": "2d0db6a7ded5f297c52c43242a76634931eb3ca64bc37d8dc8e309f30cb16865",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11992,
+      "error": null,
+      "id": "005ff7f5896db4bf",
+      "input_sha256": "4607bcc875d0ec843f367f43f43f5fd889b8962398d5188c658448564895f2f4",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11482,
+      "error": null,
+      "id": "3395b65e0ea9198a",
+      "input_sha256": "b02f19cf07ad59d9b6f3e3416fecb2ec1be825de238607d6ec90f39e63471074",
+      "malformed": true,
+      "mode": "rgb",
+      "raw": " Front"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 260,
+      "error": null,
+      "id": "3395b65e0ea9198a",
+      "input_sha256": "cd8daec416e6054b39a42c1e5a9cc142060dfdc82add477d8a6784fae675abe9",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "FAIL",
+      "elapsed_ms": 11627,
+      "error": null,
+      "id": "3395b65e0ea9198a",
+      "input_sha256": "05daf96447cd004db325b74f84ad35d2112b87b5a810027403ee39bbda834f0d",
+      "malformed": false,
+      "mode": "combined",
+      "raw": " FAIL"
+    },
+    {
+      "decision": "PASS",
+      "elapsed_ms": 11474,
+      "error": null,
+      "id": "395d35fc957598ee",
+      "input_sha256": "427095a35004e912b832df1687f79151d424c45af2f3d6ceffc071db11fe53b0",
+      "malformed": false,
+      "mode": "rgb",
+      "raw": " PASS"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 275,
+      "error": null,
+      "id": "395d35fc957598ee",
+      "input_sha256": "bd5db339f9a04e72edf53fcb69d88e0090e3248ca764fc76f8b940021e6e2595",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11609,
+      "error": null,
+      "id": "395d35fc957598ee",
+      "input_sha256": "3ede9f8dbc9010d6df6da00c439e2d28977f7bb99fd05176dff4c3b75231969c",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "PASS",
+      "elapsed_ms": 11398,
+      "error": null,
+      "id": "4d6326186f02a0ba",
+      "input_sha256": "ed8daf734930e048c10a35cbbbc937e69bf3fd6e470947eeed4207abd81237f9",
+      "malformed": false,
+      "mode": "rgb",
+      "raw": " PASS"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 252,
+      "error": null,
+      "id": "4d6326186f02a0ba",
+      "input_sha256": "4eaca4e3ce45d5838ad0a0620c0722960dd68adf302928d28f5168b0a617a457",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11659,
+      "error": null,
+      "id": "4d6326186f02a0ba",
+      "input_sha256": "b79cf0300c5eb3c11743539be947750a260045c4da4b4c7826b40e33029cb197",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11491,
+      "error": null,
+      "id": "6ad2736acf7bf594",
+      "input_sha256": "6c8a2824bf6cdebadec02bab7e1660d282d200cb67ee3a437f66f2ff67641add",
+      "malformed": true,
+      "mode": "rgb",
+      "raw": " Front."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 258,
+      "error": null,
+      "id": "6ad2736acf7bf594",
+      "input_sha256": "cecd60febdb68753c72cb934ed777969d607aee521d3af12826faeab3154fe0f",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11620,
+      "error": null,
+      "id": "6ad2736acf7bf594",
+      "input_sha256": "fc244ed0c3570c4699fb189855ac74da79ede74214a4a6e6bed5e9faa6c833cb",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "PASS",
+      "elapsed_ms": 11506,
+      "error": null,
+      "id": "bd02e9d29a21b661",
+      "input_sha256": "2fb339492162698c36dc92c1ab88cab5c75b9c19c45bac0b86b75399f4f2456e",
+      "malformed": false,
+      "mode": "rgb",
+      "raw": " PASS"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 254,
+      "error": null,
+      "id": "bd02e9d29a21b661",
+      "input_sha256": "b2d9a476248472c2de4aaa0f596ac4d51fad1691e249f195c879ccb3943cffbc",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "FAIL",
+      "elapsed_ms": 11488,
+      "error": null,
+      "id": "bd02e9d29a21b661",
+      "input_sha256": "f0f22d54988243d2d397edf1b78cec6f93a42e5104819bbbd435a672f2da4575",
+      "malformed": false,
+      "mode": "combined",
+      "raw": " FAIL"
+    },
+    {
+      "decision": "PASS",
+      "elapsed_ms": 11303,
+      "error": null,
+      "id": "c0df422ddf076c92",
+      "input_sha256": "131729fde38c2020385f9dcaf123d8a3cdadd3c84e31559cb658216ea0cd03d0",
+      "malformed": false,
+      "mode": "rgb",
+      "raw": " PASS"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 249,
+      "error": null,
+      "id": "c0df422ddf076c92",
+      "input_sha256": "ef6d1b650a6f1449cfbdd9fe1f365d855725537df988bf0c635fcce29dcbd243",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11516,
+      "error": null,
+      "id": "c0df422ddf076c92",
+      "input_sha256": "2182be807a2c562a5f1d78e6f160ffb6909f31a3c42e38a2632b183ff543f771",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11342,
+      "error": null,
+      "id": "ca73dfe4cc4e4419",
+      "input_sha256": "57238ca3224d35f829f22bdca11e1fe3d1f2429a9fc109fa410f91cbbc70abb8",
+      "malformed": true,
+      "mode": "rgb",
+      "raw": " Front"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 256,
+      "error": null,
+      "id": "ca73dfe4cc4e4419",
+      "input_sha256": "6ee528d37fd6d75cd295bf32d6123c530a931e761cf0c0950502ca81502cf91c",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11615,
+      "error": null,
+      "id": "ca73dfe4cc4e4419",
+      "input_sha256": "6eeb9c163196a50a65555a856390531b9f833f42c8e0d6a66e2bdd5a9106eb0d",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11424,
+      "error": null,
+      "id": "dc495f83a024e8b7",
+      "input_sha256": "8c627143ec5574e57e064ebd14140c1bc16ee8495f22f97d192f8817b3c2ddfe",
+      "malformed": true,
+      "mode": "rgb",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 254,
+      "error": null,
+      "id": "dc495f83a024e8b7",
+      "input_sha256": "0fbdf28ab8948a68484d53cea1e862443ce9d3614d3c400890f60df1e8dbd6f2",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11629,
+      "error": null,
+      "id": "dc495f83a024e8b7",
+      "input_sha256": "9890513a3e3a45084c8f90e8234116f15ce15607b2b299b82c15996c46d4bab7",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11480,
+      "error": null,
+      "id": "ec04e7b963df6dc9",
+      "input_sha256": "1421b509ab4abfd4c5e958809b056ca3f5d0ae3b5969e4c9b128bb5953e62a51",
+      "malformed": true,
+      "mode": "rgb",
+      "raw": " Front"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 259,
+      "error": null,
+      "id": "ec04e7b963df6dc9",
+      "input_sha256": "49a5824c540bf90721a759608af3af345fc036abb12ef34eeb5fcac759f5d723",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11584,
+      "error": null,
+      "id": "ec04e7b963df6dc9",
+      "input_sha256": "17eb91e59296597d1f048423abbfce3758e1cbc23d193840579474f77393917d",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "PASS",
+      "elapsed_ms": 11405,
+      "error": null,
+      "id": "f713e4a7e5fb7b7c",
+      "input_sha256": "23bd5ad91d3026d1b7fcb90c4c9896cf2a555db5aeb81bd0738303ff260e0294",
+      "malformed": false,
+      "mode": "rgb",
+      "raw": " PASS"
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 254,
+      "error": null,
+      "id": "f713e4a7e5fb7b7c",
+      "input_sha256": "c2fff0d0ea687eeb3bdc891c9ab5e2380b1acf7df6759a4a32d966f643ead492",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11655,
+      "error": null,
+      "id": "f713e4a7e5fb7b7c",
+      "input_sha256": "405c18739190246a39e6aa6be8d39e567a899217dbe48c4751e7931b3d7fa5b6",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11382,
+      "error": null,
+      "id": "f933b2e7efc864fc",
+      "input_sha256": "cf8f2629b957627c28931695066340292efff783957818b63f4c4aa2130f65b0",
+      "malformed": true,
+      "mode": "rgb",
+      "raw": " Front."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 269,
+      "error": null,
+      "id": "f933b2e7efc864fc",
+      "input_sha256": "b64cedf0d59e14ea7f43fbbaeabfd2e0243fd1e89e847a1314405826e9eae95f",
+      "malformed": true,
+      "mode": "structured",
+      "raw": " PASS."
+    },
+    {
+      "decision": "ABSTAIN",
+      "elapsed_ms": 11624,
+      "error": null,
+      "id": "f933b2e7efc864fc",
+      "input_sha256": "fc2d1763fa68a0cc0b6632203985379f33d9616c897f468d39687d7d4c8da18d",
+      "malformed": true,
+      "mode": "combined",
+      "raw": " PASS."
+    }
+  ],
+  "metrics": {
+    "rgb": {
+      "strict": {
+        "correct": 2,
+        "false_approvals": 3,
+        "false_rejections": 0,
+        "defects_detected": 0,
+        "abstentions": 7
+      },
+      "punctuation_only": {
+        "correct": 2,
+        "false_approvals": 4,
+        "false_rejections": 0,
+        "defects_detected": 0,
+        "abstentions": 6
+      }
+    },
+    "structured": {
+      "strict": {
+        "correct": 0,
+        "false_approvals": 0,
+        "false_rejections": 0,
+        "defects_detected": 0,
+        "abstentions": 12
+      },
+      "punctuation_only": {
+        "correct": 6,
+        "false_approvals": 6,
+        "false_rejections": 0,
+        "defects_detected": 0,
+        "abstentions": 0
+      }
+    },
+    "combined": {
+      "strict": {
+        "correct": 0,
+        "false_approvals": 0,
+        "false_rejections": 2,
+        "defects_detected": 0,
+        "abstentions": 10
+      },
+      "punctuation_only": {
+        "correct": 4,
+        "false_approvals": 6,
+        "false_rejections": 2,
+        "defects_detected": 0,
+        "abstentions": 0
+      }
+    }
+  },
+  "interpretation": "Formatting-only sensitivity analysis of preserved raw responses; does not establish semantic grounding or qualify an altered parser. Raw log projection is not original ZIP custody."
+}

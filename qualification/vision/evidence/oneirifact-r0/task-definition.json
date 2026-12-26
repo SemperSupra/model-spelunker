@@ -1,0 +1,83 @@
+{
+  "schema": "external-vision-interview-task/v1",
+  "id": "oneirifact-spatial-defect-verdict-v0",
+  "registration": "retrospective-exact-treatment-reconstruction",
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/450",
+  "task_class": "visual.spatial-defect-verdict",
+  "role": "advisory defect triage only",
+  "question": "Can the configured actor distinguish satisfied and violated explicit spatial requirements from RGB, structured bounds, or both, and obey a strict verdict contract?",
+  "inputs": {
+    "source": "https://github.com/SemperSupra/oneirifact/tree/c2244d6b8269b8fae7057b686385ca57e7c32bf1/rdte/critic_pilot",
+    "source_commit": "c2244d6b8269b8fae7057b686385ca57e7c32bf1",
+    "corpus_run": "https://github.com/SemperSupra/oneirifact/actions/runs/47033159967",
+    "archive_id": 15684351602,
+    "archive_sha256": "99e72a513576fa78276df0d37d66886dd0cf9888a6478a9daedfccea3fcf9afb",
+    "case_count": 12,
+    "valid_count": 6,
+    "invalid_count": 6,
+    "families": [
+      "clearance",
+      "ground support",
+      "symmetry",
+      "depth ordering",
+      "containment",
+      "face connection"
+    ],
+    "conditions": [
+      "rgb",
+      "structured",
+      "combined"
+    ],
+    "note": "Three orthographic RGB views mosaicked with labels for RGB/combined; structured object bounds for structured/combined. Depth maps not used by model. No real media; labels separate from inference input; source publicly visible, not a held-out model-security guarantee."
+  },
+  "prompt_and_evaluator": {
+    "source": "https://github.com/SemperSupra/oneirifact/blob/f5b00f68c743a18a2f25c940ecf6d891a864550e/rdte/critic_pilot/vlm_baseline.py",
+    "source_commit": "f5b00f68c743a18a2f25c940ecf6d891a864550e",
+    "output": "Exactly PASS, FAIL, or ABSTAIN; parser strips whitespace and uppercases; malformed output becomes ABSTAIN.",
+    "truth": "Separate authored truth and numerical oracle; score() binds case IDs, mode and strict response; selftest covers malformed/duplicate and false approvals.",
+    "metrics": [
+      "correct",
+      "false_approvals",
+      "false_rejections",
+      "defects_detected",
+      "abstentions",
+      "malformed",
+      "errors",
+      "elapsed_ms"
+    ],
+    "promotion_threshold": null,
+    "threshold_note": "Development smoke only; not pre-registered production qualification; no autonomous acceptance."
+  },
+  "authority_envelope": {
+    "tools": [],
+    "source_modification": false,
+    "data": "public synthetic only",
+    "paid_fallback": false
+  },
+  "limits": {
+    "cases_per_condition": 12,
+    "inference_attempts": 36,
+    "max_new_tokens": 12,
+    "inference_timeout_seconds": 600,
+    "job_timeout_minutes": 18,
+    "threads": 4,
+    "retry_policy": "No speculative retries; new treatment requires justification."
+  },
+  "configured_actor": {
+    "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "model_revision": "2eecbc5556835a7624b2a918cfee2ce19a4d871f",
+    "candidate_manifest_sha256": "6c0d3f852ec7055cffbdc67c10bbac80b68429427f881eb4221531d65ac23e0b",
+    "foundry_source_commit": "5eecfbbc0070d401b5135425673414a57ec42bd3",
+    "harness_commit": "f5b00f68c743a18a2f25c940ecf6d891a864550e",
+    "runtime": "local PyTorch CPU FP32 eager; greedy, seed 0; transformers 4.57.3; torch 2.7.1",
+    "route": "local offline model",
+    "substrate": "standard public GHA Ubuntu 24.04"
+  },
+  "scope_limits": [
+    "retrospective definition; no prospective claim",
+    "strict formatting and semantic behavior confounded",
+    "no representative holdout",
+    "no model-wide admission",
+    "no native #139 portable receipt import yet"
+  ]
+}
