@@ -947,19 +947,23 @@ def main() -> int:
         artifact_valid = verifier.returncode == 0
         candidate_completed = candidate_exit == 0 and not timed_out
         within_wall_budget = not timed_out
-        admitted_completion = artifact_valid and candidate_completed and within_wall_budget
+        engine_error = has_engine_error_event(stdout)
+        # A correct output and zero exit do not cancel an execution error event.
+        admitted_completion = (
+            artifact_valid and candidate_completed and within_wall_budget
+            and not engine_error
+        )
         success = admitted_completion
         provider_rounds = provider_observations(stdout)
         if not provider_rounds and (candidate.get("harness") or {}).get("name") == "goose":
             provider_rounds = goose_stream_provider_observations(stdout)
-        engine_error = has_engine_error_event(stdout)
         if validator_error:
             failure_class = "validator-error"
         elif timed_out:
             failure_class = "timeout"
         elif candidate_exit != 0:
             failure_class = "candidate-error"
-        elif verifier.returncode != 0 and engine_error:
+        elif engine_error:
             failure_class = "candidate-error-event"
         elif verifier.returncode != 0:
             failure_class = "false-completion"
