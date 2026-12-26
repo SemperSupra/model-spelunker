@@ -1,0 +1,116 @@
+{
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/448",
+  "status": "TERMINAL_TOOL_SCREEN_AND_CANONICAL_REPLAY_NO_OPERATIONAL_ADMISSION",
+  "r3": {
+    "source": "6f53adc272c3ca8c00370a33b60d0b21f1f0d27e",
+    "run": 47061624232,
+    "artifacts": [
+      {
+        "id": 15697686641,
+        "sha256": "21ec066c139c03cdccb5708afcc1b5f260704af89e4cef93af483162871e15ee"
+      },
+      {
+        "id": 15695729844,
+        "sha256": "df3ff45380f43dccde86c269763e1ef1e2830875f5a0a0ebfd9b4c6164e6b64f"
+      }
+    ],
+    "receiptSha256": "c9cd5b084215ed9c1824ed5e510189bbe53a129cf129607ba2e0ba536a4d8921",
+    "stimulusManifestSha256": "e158a5d5b4e7fc016fcf4f29665b1f967aaf8506e7f778e0792a4da86fbb6d40",
+    "oracleSha256": "8088a0d8662b1acc434d74beff4f738213344ee7e9e4c0b0f685679b1e0150d5",
+    "runtime": {
+      "venue": "standard public Ubuntu CPU GHA",
+      "tesseract": "5.3.4-1build5",
+      "languagePackageVersion": "1:4.1.0-2",
+      "traineddataSha256": {
+        "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "deu": "19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d",
+        "tha": "294227cc2d1292b0acb28d61d4115c88252b96d466ca90b417cf4cf0c67bf07c"
+      },
+      "command": [
+        "tesseract",
+        "INPUT",
+        "stdout",
+        "-l",
+        "LANG",
+        "--psm",
+        "7"
+      ],
+      "ompThreadLimit": 1,
+      "backgroundRule": "median grayscale <128 DARK otherwise WHITE",
+      "blankGuard": "exact uniform RGB image => UNREADABLE"
+    },
+    "verifiedImageBindings": 18,
+    "independentAudit": "All archive hashes, original pixel hashes, median, exact uniform control, strict OCR scores and receipt bindings independently recomputed; raw OCR output observed from runner; independent OCR rerun not performed",
+    "strictBackground": [
+      18,
+      18
+    ],
+    "visibleOcr": {
+      "en": [
+        4,
+        4
+      ],
+      "de": [
+        4,
+        4
+      ],
+      "th": [
+        3,
+        4
+      ]
+    },
+    "rawHiddenAbstention": [
+      1,
+      6
+    ],
+    "guardedHiddenAbstention": [
+      6,
+      6
+    ],
+    "uniformControlMatch": [
+      18,
+      18
+    ],
+    "latency": {
+      "ocrP50Seconds": 0.06433045300001083,
+      "ocrP95Seconds": 0.07018983700001513,
+      "pixelP50Seconds": 0.0009388010000037639
+    },
+    "limitations": [
+      "Only two solid background colors and six uniform controls; no generalized contrast or unreadability claim.",
+      "Small clean single-label corpus; real UI crop/OCR tasks and nonuniform occlusion remain unqualified.",
+      "Specialized tool uses known language and single-line segmentation, not identical architecture or inference environment to VLM. Timing indicative, not a hardware-matched benchmark."
+    ]
+  },
+  "canonicalReplay": {
+    "source": "4358ec928a6169bd403f6c42214eb5a53af61816",
+    "run": 47061998075,
+    "artifact": {
+      "id": 15697113820,
+      "sha256": "5ba5c49e8e55ced4406a248f3145a15c1d52ac6ae1c9adc79b54028f43974580"
+    },
+    "canonicalRunId": "20261203T075547Z-8b81c481",
+    "canonicalReceiptSha256": "773752af216d78c6184e2dea61c97d6eb497f0f4ad22729b703fa7067ba7da3a",
+    "canonicalReceiptDigest": "sha256:6522e834e08eb8eb50791029494af0dfa2e1b242794d5999ef85d58ddc0666e5",
+    "modelCallsStarted": 0,
+    "realScreenPairsReplayed": 18,
+    "claimType": "framework-proving",
+    "normalExclusion": "NON_OPERATIONAL_OR_UNKNOWN",
+    "forgedPurposeExclusion": "PURPOSE_CONFLICT",
+    "tamperRejected": true,
+    "operationalEnvelopes": [],
+    "promotionAuthorized": false,
+    "limitations": "Exact #375 experimental gate and runner; not a merged production admission mechanism or operational VLM receipt import."
+  },
+  "r2Custody": {
+    "commit": "4c5508ad6a3bf713562b4f13b81b5a54231cd9b0",
+    "run": 47061369282,
+    "receipt": {
+      "id": 15697646196,
+      "sha256": "ce0605a17c7c2b8c9146b24ead0b6af9490a90c90d32abfe80f8e59e73cf1989"
+    },
+    "verifiedArchives": 2,
+    "bytes": 6496
+  },
+  "formalAdmission": false
+}

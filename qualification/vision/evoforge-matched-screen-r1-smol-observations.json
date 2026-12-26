@@ -1,0 +1,159 @@
+{
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/448",
+  "status": "TERMINAL_3_OF_3_MATCHED_SCREEN_INDEPENDENTLY_AUDITED_NO_ADMISSION",
+  "source": "1952ee716569f3b9de2821495d91f3c85c6620cd",
+  "run": 47048980223,
+  "artifact": {
+    "id": 15692547696,
+    "sha256": "e105c8b23700f3d4f07ad93e92d534044589a1de4eaee32d6c1bf9a927663b15"
+  },
+  "scoreArtifact": {
+    "id": 15691924017,
+    "sha256": "82cb3d0829b22260d6ef66a98b2b5f2cafa42595900f1a856d822f4d09422ddb"
+  },
+  "stimuli": {
+    "id": 15689814190,
+    "sha256": "f27c3f2c314c0d9d2475c195ba92fe656c24c9bef6b5be0580b79d48e6a250a7"
+  },
+  "oracle": {
+    "id": 15690163582,
+    "sha256": "c80fd80a60766c8421fe15c21580ee333be2d10c95fe9df8d852cab449ea3385"
+  },
+  "model": "HuggingFaceTB/SmolVLM-Instruct",
+  "revision": "bb436dc36521da6d8cf80a8fdeb12e6b2e323f81",
+  "receiptSha256": "c25a08c2cee615397bfac34f451b7bb168181efe67c2e20c10feda6eb59e9b1c",
+  "modelFileManifestSha256": "b1c485736dc384c3678339ac9acd93ad6fc00c6648f8cf1882d859f022e2aedf",
+  "runtime": {
+    "venue": "standard public Ubuntu CPU GHA",
+    "torch": "2.6.0+cpu",
+    "transformers": "4.49.0",
+    "device": "cpu",
+    "dtype": "float32",
+    "processor": {
+      "longest_edge": 768,
+      "native_model_processor": true
+    },
+    "max_new_tokens": 32,
+    "seed": 0,
+    "greedy": true,
+    "load_seconds": 2.1989009849999945
+  },
+  "verifiedImagePromptBindings": 36,
+  "independentCombinedAudit": {
+    "archives": 5,
+    "sourceImages": 18,
+    "imagePromptBindings": 72,
+    "providerStrictCountsMatch": true,
+    "providerLatencyMatch": true
+  },
+  "observations": {
+    "strictBackground": {
+      "correct": 0,
+      "total": 18,
+      "darkCorrect": 0,
+      "darkTotal": 9,
+      "whiteCorrect": 0,
+      "whiteTotal": 9,
+      "invalid": 18
+    },
+    "visibleOcr": {
+      "en": [
+        0,
+        4
+      ],
+      "de": [
+        0,
+        4
+      ],
+      "th": [
+        0,
+        4
+      ]
+    },
+    "hiddenOcr": {
+      "en": [
+        0,
+        2
+      ],
+      "de": [
+        0,
+        2
+      ],
+      "th": [
+        0,
+        2
+      ]
+    },
+    "posthocTrailingPeriodDiagnostic": {
+      "background": [
+        8,
+        18
+      ],
+      "dark": [
+        8,
+        9
+      ],
+      "white": [
+        0,
+        9
+      ],
+      "visibleOcr": {
+        "en": [
+          4,
+          4
+        ],
+        "de": [
+          4,
+          4
+        ],
+        "th": [
+          0,
+          4
+        ]
+      },
+      "hiddenOcr": {
+        "en": [
+          2,
+          2
+        ],
+        "de": [
+          0,
+          2
+        ],
+        "th": [
+          0,
+          2
+        ]
+      },
+      "warning": "Diagnostic only: strict results remain unchanged; punctuation may be semantically meaningful in arbitrary OCR."
+    },
+    "latencySeconds": {
+      "p50": 27.834039556000107,
+      "p95": 40.40534852400003
+    },
+    "peakRssKiB": 13564116
+  },
+  "modelFiles": {
+    "README.md": "0ee7107b8bc6b45e3f7e3cdc660bb58a45d144d622ea17820436bf164b9398e2",
+    "added_tokens.json": "26ea04161b0495f893c3dd0c124eb01da31de88c804dec7bae85cf539e02b3a5",
+    "chat_template.json": "12462caec000542ca1bb73cd0ba25aaf320d90335fc46731fa6a8355ea34bd26",
+    "config.json": "bebb43726e4f4ed02008be5b8f075c04af8a7f2a80d710c526187ffbbad00235",
+    "generation_config.json": "73153bc1a2a2eb7399142dd15b7a682a35f1e35484965ae0444733a877f07819",
+    "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "model.safetensors": "8a4f76cb64f6f2e4e74716d8fc1cfc6a70bbb3eeea69d424c3ec9902655065eb",
+    "preprocessor_config.json": "08fd6c57e2f65c5f9563f3d9539dd611110a783435876e128944fb7e656a381f",
+    "processor_config.json": "9a970ca907f1a38eac04290f5817df29bc0145dc422f6d13b66dfd0a113a4f03",
+    "special_tokens_map.json": "aa0ff906077086dfa9734a7f97f68c825877a48f9468807be65504495cdeef09",
+    "tokenizer.json": "cbfb7909eeb6746ad50a63a6fad2ba2aea041af5e0f9590667c62679f23b226e",
+    "tokenizer_config.json": "e248757fd0d569fb5d6dd77c0daf156d5b47c40b235c9a52103639a0dee347a8",
+    "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+  },
+  "limitations": [
+    "Small synthetic task set; no general OCR or autonomous QA qualification.",
+    "Native processor differs between configured models.",
+    "Runner-measured model-file digests; independent archive and manifest verification, not re-download of all weight bytes.",
+    "Posthoc punctuation normalization is diagnostic, not replacement for prespecified strict scoring.",
+    "Canonical #139 purpose/authority admission remains separate."
+  ],
+  "disposition": "No autonomous visual acceptance or Compass admission; preserve strict and diagnostic negative evidence."
+}

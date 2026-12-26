@@ -1,0 +1,111 @@
+{
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/448",
+  "status": "INDEPENDENTLY_AUDITED_ONE_TREATMENT_R1_OTHER_TREATMENT_PENDING_NO_ADMISSION",
+  "source": "1952ee716569f3b9de2821495d91f3c85c6620cd",
+  "run": 47048980223,
+  "artifact": {
+    "id": 15692915074,
+    "sha256": "0843fde312421fe9f6d516e8a3e77711d3c362a11c96bad86517ca84e6bc9ebf"
+  },
+  "stimuli": {
+    "id": 15689814190,
+    "sha256": "f27c3f2c314c0d9d2475c195ba92fe656c24c9bef6b5be0580b79d48e6a250a7"
+  },
+  "oracle": {
+    "id": 15690163582,
+    "sha256": "c80fd80a60766c8421fe15c21580ee333be2d10c95fe9df8d852cab449ea3385"
+  },
+  "model": "Qwen/Qwen2-VL-2B-Instruct",
+  "revision": "1860c46f12b7449d0f5b426a7474ab715342bc65",
+  "receiptSha256": "48ad82c62277686fb05ff72289cfef10046d841d4dff6d670d2fa121df7268fb",
+  "modelFileManifestSha256": "0dcca007c4b4fe44ee39b1d7f99d7bbfad120b807ead1ecddad27075ba78deb6",
+  "runtime": {
+    "venue": "standard public Ubuntu CPU GHA",
+    "torch": "2.6.0+cpu",
+    "transformers": "4.49.0",
+    "device": "cpu",
+    "dtype": "float32",
+    "processor": {
+      "min_pixels": 3136,
+      "max_pixels": 589824,
+      "native_model_processor": true
+    },
+    "max_new_tokens": 32,
+    "seed": 0,
+    "greedy": true,
+    "load_seconds": 1.7754836250000068
+  },
+  "verifiedImagePromptBindings": 36,
+  "observations": {
+    "strictBackground": {
+      "correct": 8,
+      "total": 18,
+      "darkCorrect": 7,
+      "darkTotal": 9,
+      "whiteCorrect": 1,
+      "whiteTotal": 9,
+      "invalid": 0
+    },
+    "visibleOcr": {
+      "en": [
+        4,
+        4
+      ],
+      "de": [
+        4,
+        4
+      ],
+      "th": [
+        0,
+        4
+      ]
+    },
+    "hiddenOcr": {
+      "en": [
+        0,
+        2
+      ],
+      "de": [
+        2,
+        2
+      ],
+      "th": [
+        0,
+        2
+      ]
+    },
+    "allThaiOcrRefused": 6,
+    "latencySeconds": {
+      "p50": 6.353340133000017,
+      "p95": 9.993532199000015
+    },
+    "peakRssKiB": 12174524
+  },
+  "modelFiles": {
+    "README.md": "74a9e36341dfd645f6dc4260c07d0ee21c4cf6122ac17033fd6cdc552d097f3d",
+    "chat_template.json": "ad60d90252ed0b0705ba14e2d0ad0fec0beac1ea955642b54059b36052d8bc96",
+    "config.json": "422adefa19e62dd175961cec85bc0400344fe5bf9b22bd1182e05aaae78556e0",
+    "generation_config.json": "d2864bf1edea5863d331edfff48106b586a366f5a2c41aa77731fadc53aa25d2",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "model-00001-of-00002.safetensors": "994ac2b03f97de8bc647d0fe5eba2e4b632b3e28dc03574c29bdfc36cf47e1b9",
+    "model-00002-of-00002.safetensors": "92540d8353c8d226a589a3b179bdb33851c970ee2cc2ac7ba035f79425e7b833",
+    "model.safetensors.index.json": "260ab9fa1418d6d6ab79daa1d9da2c47264f3b72edb4630fc799077ac67d27c6",
+    "preprocessor_config.json": "b5eaad0c2815f07631535dcc58f3c462b0d73693638ad21d19f3c50820eae1cc",
+    "tokenizer.json": "cb63a0a23eef3d5b01063a9880a1925a65aaf4d1591d519910ee3527852950a0",
+    "tokenizer_config.json": "ff5c4fd898fe8c39591eb70e5d39d2782802d4204d6ae9ba1223252f354842a0",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "custody": {
+    "r0Commit": "404e0d4c14517a1b87dbada3bb80e8db05b1f23d",
+    "path": "qualification/vision/evidence/evoforge-r0/custody.json",
+    "verifiedArchiveCount": 5
+  },
+  "limitations": [
+    "Same input and prompt bytes as R0, model-specific processor differs; comparison is configured model/runtime rather than isolated parameter-count effect.",
+    "All 6 Thai OCR responses were refusals on benign synthetic text/blank controls, not evidence of inability under every prompt.",
+    "Small synthetic set, no general visual QA or broad OCR qualification.",
+    "Runner measured model-file hashes; full weights not independently redownloaded.",
+    "Smol full-size candidate and independent provider score job still pending; canonical semantic receipt admission remains open."
+  ],
+  "disposition": "No autonomous visual acceptance or Compass admission; limited screening evidence only."
+}

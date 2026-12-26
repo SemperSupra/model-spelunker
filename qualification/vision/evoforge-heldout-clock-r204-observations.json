@@ -1,0 +1,193 @@
+{
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/448",
+  "status": "TERMINAL_4_OF_4_HELDOUT_PRODUCT_SCREEN_INDEPENDENTLY_AUDITED_NO_ADMISSION",
+  "repository": "SemperSupra/EvoForge",
+  "source": "5cd685c91fd4a2da1b9f407a5435fd513961a0e0",
+  "run": 47067477161,
+  "productSource": "d7921292749802f470f2c4452b3c24690e3ed08b",
+  "artifacts": [
+    {
+      "id": 15699996462,
+      "name": "r204-stimuli",
+      "sha256": "3699f7f42d385fca607ac42b65d48cdc542ccdeb8f56d9946296e52c3b956850"
+    },
+    {
+      "id": 15700275722,
+      "name": "r204-oracle",
+      "sha256": "8d8cd23ffbeac58afd1ebc5e6c50f530a83ac2d185ce129ec779378575d8a838"
+    },
+    {
+      "id": 15699734176,
+      "name": "r204-ocr",
+      "sha256": "10fefff131f0dee6b10ca2472ca90760b2065a58d0a78baea2e23cee3555df67"
+    },
+    {
+      "id": 15700925306,
+      "name": "r204-vlm",
+      "sha256": "f4837364579ad464547ae71e15275a979c8d3999e014fafd08b6c60fe99fc089"
+    },
+    {
+      "id": 15701835072,
+      "name": "r204-score",
+      "sha256": "e403df31068ba18bb6c579273854ff940425fa3788cce50949884bd8a8853cec"
+    }
+  ],
+  "sourceArchives": [
+    {
+      "id": 15587427089,
+      "lane": "chromium",
+      "sha256": "73de38d49b17b10b87940e12083fc4ff23fea55243b8dab8329b3dc2ccf9755a"
+    },
+    {
+      "id": 15587627621,
+      "lane": "webkit",
+      "sha256": "153427847ce419b2eac72fb72ab78fe5bfcf4582e86a4f5d13674966b23f94fd"
+    },
+    {
+      "id": 15589082608,
+      "lane": "metal",
+      "sha256": "02cc35214fdf8c7d945c71b7adf08461329138dcc7c917d4505ad3da17a18797"
+    }
+  ],
+  "scope": {
+    "actualClockCrops": 18,
+    "opaqueNontextControls": 9,
+    "actualPerLocale": 6,
+    "maskedPerLocale": 3,
+    "sourceWidths": [
+      320,
+      390
+    ],
+    "phases": [
+      "day",
+      "night"
+    ],
+    "resize": "3x nearest-neighbor",
+    "oracle": "Exact receipt-bound DOM clock text/rectangle, fully opaque nontext replacement for controls, frozen before inference; no source or expected values in inference stimulus manifest",
+    "independentAudit": "8 ZIP hashes, 27 source/crop pixel reconstructions, 54 image/model or tool bindings, exact provider count/latency equality; independent OCR/VLM rerun not performed",
+    "modelInstruction": "English prompt asking exact visible clock text or UNREADABLE"
+  },
+  "manifestSha256": "65dd281817bb442efac9ac0629499ee41b95f54f1bac446297c64e82f1923e56",
+  "oracleSha256": "72b245a8f21c954a800755406faca10d042bb8cc932a919ce707869255963ea4",
+  "scoreSha256": "88433d1815f8db90ed12cb3916bbf3b665e46d5ed10a61502134cb35d266fca9",
+  "ocr": {
+    "receiptSha256": "8f41f83b3e81149653e69c840465242dddb7cdd512b787f259e16c36a1ee2f5b",
+    "version": "5.3.4-1build5",
+    "languageData": "1:4.1.0-2",
+    "traineddata": {
+      "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "deu": "19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d",
+      "tha": "294227cc2d1292b0acb28d61d4115c88252b96d466ca90b417cf4cf0c67bf07c"
+    },
+    "command": [
+      "tesseract",
+      "INPUT",
+      "stdout",
+      "-l",
+      "LANG",
+      "--psm",
+      "7"
+    ],
+    "threads": 1,
+    "exact": {
+      "en": [
+        0,
+        6
+      ],
+      "de": [
+        0,
+        6
+      ],
+      "th": [
+        0,
+        6
+      ]
+    },
+    "time": {
+      "en": [
+        6,
+        6
+      ],
+      "de": [
+        6,
+        6
+      ],
+      "th": [
+        5,
+        6
+      ]
+    },
+    "maskAbstention": [
+      9,
+      9
+    ],
+    "guard": "grayscale max-min <=12, no change to raw measured scores",
+    "p50Seconds": 0.059796239000007745,
+    "p95Seconds": 0.07226445499998135
+  },
+  "vlm": {
+    "receiptSha256": "cdac5ae9a687a50da8d3a86f3c430feee2b73b2e5cbfb593cf83b17466ad6a35",
+    "model": "Qwen/Qwen2-VL-2B-Instruct",
+    "revision": "1860c46f12b7449d0f5b426a7474ab715342bc65",
+    "modelFileManifestSha256": "0dcca007c4b4fe44ee39b1d7f99d7bbfad120b807ead1ecddad27075ba78deb6",
+    "all12ModelFileHashesMatchR1": true,
+    "configuredRuntime": "CPU FP32 eager Transformers4.49.0, torch2.6.0+cpu, native processor min3136 max589824 pixels, greedy32 tokens, seed0",
+    "exact": {
+      "en": [
+        0,
+        6
+      ],
+      "de": [
+        1,
+        6
+      ],
+      "th": [
+        0,
+        6
+      ]
+    },
+    "time": {
+      "en": [
+        5,
+        6
+      ],
+      "de": [
+        4,
+        6
+      ],
+      "th": [
+        3,
+        6
+      ]
+    },
+    "maskAbstention": [
+      9,
+      9
+    ],
+    "falseAbstentionOnActual": [
+      4,
+      18
+    ],
+    "p50Seconds": 2.397799599000024,
+    "p95Seconds": 3.707534549999991,
+    "peakRssKiB": 12172816
+  },
+  "agreementPolicy": {
+    "scope": "offline policy simulation; no production routing",
+    "decision": "low contrast abstention else exact OCR/VLM agreement with valid clock format else REVIEW_REQUIRED",
+    "correctMaskAbstentions": 3,
+    "actualAccepted": 0,
+    "review": 24,
+    "total": 27,
+    "wrongNonabstainingProposals": 0
+  },
+  "limitations": [
+    "Exact OCR fails largely on separator/spacing but also actual language and numeric errors; do not silently loosen exact text gate. Time-only recognition is a distinct semantic task.",
+    "Fully opaque masks are constructed nontext controls, not naturally occluded real product UI. No claim for partial occlusion.",
+    "Source oracle is DOM text and fit receipt, not independent human readability certification.",
+    "Small fixed corpus, actual OCR and VLM runtime screening only; not task-wide capability or hardware-matched speed benchmark.",
+    "Agreement policy has zero actual label coverage and 24/27 review burden, not useful as autonomous acceptance."
+  ],
+  "next": "Freeze a new held-out semantic clock-value task with bounded parsing and a separate exact-label/readability task; include actual partial occlusion and independent human review. Route deterministic DOM/geometry/pixel checks and specialized OCR for directly measurable tasks; keep semantic VLM output advisory until per-task authority admission.",
+  "formalAdmission": false
+}

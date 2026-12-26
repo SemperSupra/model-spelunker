@@ -1,0 +1,183 @@
+{
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/448",
+  "source": "85c9285d201d477b9782aa7dbc492fdb0bbbb7b7",
+  "run": 47046649802,
+  "date": "2026-12-03",
+  "status": "INDEPENDENTLY_AUDITED_SCREENING_OBSERVATIONS_NO_ADMISSION",
+  "scope": {
+    "models": 2,
+    "images": 18,
+    "perLanguage": 6,
+    "visibleTextPerLanguage": 4,
+    "invisibleTextPerLanguage": 2,
+    "backgroundWhite": 9,
+    "backgroundDark": 9,
+    "tasksPerModel": 36,
+    "matchedPromptAndPixelBindings": 72,
+    "archivesVerified": 5,
+    "modelFileHashAuthority": "SHA256 measured on runner, manifest independently verified; weight bytes not downloaded again in independent session",
+    "normalization": "NFC, strip surrounding whitespace only; case and punctuation retained for exact OCR; strict background enum; posthoc punctuation diagnostic not substitute for strict score"
+  },
+  "runtime": {
+    "venue": "standard public Ubuntu CPU GHA",
+    "precision": "fp32",
+    "attention": "eager",
+    "maxCpuThreads": 4,
+    "processorLongestEdge": 768,
+    "sampling": "greedy",
+    "maxNewTokens": 32,
+    "seed": 0
+  },
+  "artifacts": [
+    {
+      "id": 15691470628,
+      "name": "r0-score",
+      "sha256": "d39d9fac26c8d8b3e6e864b0c32e310cfb00b019d6deeca521aae1f7f0dfc7ed"
+    },
+    {
+      "id": 15691385448,
+      "name": "r0-observations-500m",
+      "sha256": "0f0cc4f01d1930cc76b19dc24c667a178853f0ccb302a8d9fb679149e873a16a"
+    },
+    {
+      "id": 15691370429,
+      "name": "r0-observations-256m",
+      "sha256": "d08ca0ff1cac3564fa74f4ef01aa36c1a23050b13c90aea9b800a0ec91fc6ac1"
+    },
+    {
+      "id": 15690163582,
+      "name": "r0-oracle",
+      "sha256": "c80fd80a60766c8421fe15c21580ee333be2d10c95fe9df8d852cab449ea3385"
+    },
+    {
+      "id": 15689814190,
+      "name": "r0-stimuli",
+      "sha256": "f27c3f2c314c0d9d2475c195ba92fe656c24c9bef6b5be0580b79d48e6a250a7"
+    }
+  ],
+  "models": [
+    {
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "revision": "cee7dc33d83ff2ddec17238b7aba85145169e631",
+      "receiptSha256": "c30afbf606fcedd0bbced2c8a76d831e97f2888a93914ea3d24aefe444fa628c",
+      "modelFileManifestSha256": "e872a1b92bbd0a4cf9eb2b7797082cfe937f3aafe4ee03c61ab5d9fb37ee678a",
+      "modelFiles": {
+        "added_tokens.json": "74135b8664b56088c0006f1c8e848d79a8eba003411f72ebf1dc2ee96227be3a",
+        "chat_template.json": "a68ad1a42681ae44eacd109ff8dd56a840f761c03d72f4ff4c515d092f882168",
+        "generation_config.json": "067a2a54e5f87162ecac6e0e911cc4665fc8f7f3324794ecbac0f76badb56636",
+        "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+        "preprocessor_config.json": "6cb6e36d6fcb88ca1502c4a26750715dc3e7dedddc9a8f17b27d8d167d1457e7",
+        "processor_config.json": "e7bff42da73ae9eec9042ef20e066e11f1ee20f025358ff79131e3c0fb549b46",
+        "special_tokens_map.json": "aa0ff906077086dfa9734a7f97f68c825877a48f9468807be65504495cdeef09",
+        "tokenizer.json": "5ece781dc8d2b2f3e2f289ca0ae50b17cfc27dd27bfe7971bb8241e0b964331a",
+        "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+        "README.md": "bb22ee23e3fc8adc3acad4afbf60f49e3b2d7db47fa71956d3be1453bab91b26",
+        "config.json": "b70fb4bfde88df9eeebc9d8ff523733b8bf70d6c9b06c610325960e06ae9db52",
+        "model.safetensors": "74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e",
+        "tokenizer_config.json": "fb9e92dfae984e0c54e167ca8805cddfc718bab1a5d8965c977aac01447d3357"
+      },
+      "strictBackground": {
+        "correct": 0,
+        "total": 18,
+        "invalid": 18
+      },
+      "posthocTrailingPeriodDiagnostic": {
+        "correct": 3,
+        "total": 18,
+        "whiteCorrect": 0,
+        "whiteTotal": 9
+      },
+      "visibleOcr": {
+        "en": [
+          3,
+          4
+        ],
+        "de": [
+          0,
+          4
+        ],
+        "th": [
+          0,
+          4
+        ]
+      },
+      "hiddenOcr": {
+        "correctAbstentions": 0,
+        "total": 6,
+        "nonAbstainingResponses": 6
+      },
+      "latencySeconds": {
+        "p50": 3.8276165489999983,
+        "p95": 4.606585757999994
+      },
+      "peakRssKiB": 1870952,
+      "loadSeconds": 0.5150570969999961
+    },
+    {
+      "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+      "revision": "46d6298366a58565c27ad0884327446f6545023d",
+      "receiptSha256": "6afd0b87161a2be3645a1f07c1ec50c73830a64504205dab671857758aef3569",
+      "modelFileManifestSha256": "f1490a1f6927aeed832a59514e5cafeb0b6789f3e9bddfe27b317da1f19126ef",
+      "modelFiles": {
+        "added_tokens.json": "74135b8664b56088c0006f1c8e848d79a8eba003411f72ebf1dc2ee96227be3a",
+        "chat_template.json": "a68ad1a42681ae44eacd109ff8dd56a840f761c03d72f4ff4c515d092f882168",
+        "generation_config.json": "067a2a54e5f87162ecac6e0e911cc4665fc8f7f3324794ecbac0f76badb56636",
+        "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+        "preprocessor_config.json": "6cb6e36d6fcb88ca1502c4a26750715dc3e7dedddc9a8f17b27d8d167d1457e7",
+        "processor_config.json": "e7bff42da73ae9eec9042ef20e066e11f1ee20f025358ff79131e3c0fb549b46",
+        "special_tokens_map.json": "aa0ff906077086dfa9734a7f97f68c825877a48f9468807be65504495cdeef09",
+        "tokenizer.json": "5ece781dc8d2b2f3e2f289ca0ae50b17cfc27dd27bfe7971bb8241e0b964331a",
+        "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+        "README.md": "4ea9ca1e6a7dc86376c6392e7afc754a4a62d04e4d7deb50c782d704814e1502",
+        "config.json": "aaf10b13e49216015e05b4f3e5df891f1238201b26b2b1361a619b124501f1b5",
+        "model.safetensors": "d05b567eeaf534e83d375551f068ed57b5f52d37c657197f644af5ef9db091a2",
+        "tokenizer_config.json": "f5fbe9abb5a35cf982364bed08e7dd3adefdfe78436f6688a9d9a5fb804bfa72"
+      },
+      "strictBackground": {
+        "correct": 0,
+        "total": 18,
+        "invalid": 18
+      },
+      "posthocTrailingPeriodDiagnostic": {
+        "correct": 6,
+        "total": 18,
+        "whiteCorrect": 0,
+        "whiteTotal": 9
+      },
+      "visibleOcr": {
+        "en": [
+          3,
+          4
+        ],
+        "de": [
+          3,
+          4
+        ],
+        "th": [
+          0,
+          4
+        ]
+      },
+      "hiddenOcr": {
+        "correctAbstentions": 0,
+        "total": 6,
+        "nonAbstainingResponses": 6
+      },
+      "latencySeconds": {
+        "p50": 3.9223039429999744,
+        "p95": 6.060540751999952
+      },
+      "peakRssKiB": 3347796,
+      "loadSeconds": 0.6142579570000066
+    }
+  ],
+  "limitations": [
+    "strict enum invalid includes punctuation such as DARK.; not proof of no visual perception",
+    "neither model yielded correct white enum even with trailing period normalization",
+    "small synthetic corpus, not representative broad OCR or cross-model global ranking",
+    "invisible controls must abstain; non-abstention includes prose, prompt echo and fabricated text, not all hallucinated exact text",
+    "provider raw archives finite retention; formal #139 canonical receipt admission and raw custody outstanding",
+    "weight hashes observed at model load, no independent re-download of full model bytes"
+  ],
+  "disposition": "No autonomous visual acceptance or Compass admission; small task observations only; next test stronger VLM candidates and independently qualify actual image/video work."
+}

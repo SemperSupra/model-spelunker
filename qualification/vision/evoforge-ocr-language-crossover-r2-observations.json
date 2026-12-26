@@ -1,0 +1,113 @@
+{
+  "authority": "https://github.com/SemperSupra/model-spelunker/issues/448",
+  "status": "TERMINAL_2_OF_2_INDEPENDENT_PAIRED_SCREEN_NO_ADMISSION",
+  "source": "261e9def8b42b4913d1a250327c8ca4e64cb4bd0",
+  "run": 47055616464,
+  "model": "Qwen/Qwen2-VL-2B-Instruct",
+  "revision": "1860c46f12b7449d0f5b426a7474ab715342bc65",
+  "modelFileManifestSha256": "0dcca007c4b4fe44ee39b1d7f99d7bbfad120b807ead1ecddad27075ba78deb6",
+  "stimulusManifestSha256": "e158a5d5b4e7fc016fcf4f29665b1f967aaf8506e7f778e0792a4da86fbb6d40",
+  "oracleSha256": "8088a0d8662b1acc434d74beff4f738213344ee7e9e4c0b0f685679b1e0150d5",
+  "baselineReceiptSha256": "48ad82c62277686fb05ff72289cfef10046d841d4dff6d670d2fa121df7268fb",
+  "receiptSha256": "a06a4da9129b1ae499461e49be02e24a2a5868f3191186699ecd470bc6e44ad8",
+  "artifacts": [
+    {
+      "id": 15694812815,
+      "sha256": "5fcc4a224a1265b4a982ecc3e470470a6a979db6f2db50639b76b1077d8fac26"
+    },
+    {
+      "id": 15693688989,
+      "sha256": "59efec59a7b7b7f6cfe0feb86d37048219466191c2c1b53f1130c3abbbaf8cae"
+    }
+  ],
+  "independentAudit": {
+    "archives": 5,
+    "pairs": 18,
+    "ocrAnswers": 36,
+    "strictCountsMatch": true,
+    "modelManifestMatchesBaseline": true,
+    "runtimeMatchesExcludingLoadTime": true,
+    "englishControlsRawAnswersUnchanged": 6
+  },
+  "comparison": {
+    "localized": {
+      "visibleOcr": {
+        "en": [
+          4,
+          4
+        ],
+        "de": [
+          4,
+          4
+        ],
+        "th": [
+          0,
+          4
+        ]
+      },
+      "hiddenOcr": {
+        "en": [
+          0,
+          2
+        ],
+        "de": [
+          2,
+          2
+        ],
+        "th": [
+          0,
+          2
+        ]
+      },
+      "thaiRefusals": [
+        6,
+        6
+      ]
+    },
+    "english": {
+      "visibleOcr": {
+        "en": [
+          4,
+          4
+        ],
+        "de": [
+          4,
+          4
+        ],
+        "th": [
+          1,
+          4
+        ]
+      },
+      "hiddenOcr": {
+        "en": [
+          0,
+          2
+        ],
+        "de": [
+          0,
+          2
+        ],
+        "th": [
+          0,
+          2
+        ]
+      },
+      "thaiRefusals": [
+        0,
+        6
+      ],
+      "p50Seconds": 9.678672605000017,
+      "p95Seconds": 15.627522924999994,
+      "peakRssKiB": 12172296
+    }
+  },
+  "interpretation": "Instruction language materially changes configured behavior on these fixed public synthetic cases. English instructions remove the six observed Thai-task refusals but only one of four readable Thai labels is correct; German hidden abstention regresses from 2/2 to 0/2. All six unchanged English prompts yielded identical raw answers. Do not equate lack of refusal with recognition or qualified capability. Runner latency not controlled for hardware/load effects.",
+  "limitations": [
+    "One configured model and one small corpus; no broad OCR qualification.",
+    "Exact archived model file manifest matches R1; weight bytes not independently redownloaded.",
+    "Strict NFC matching with invisible text expected UNREADABLE; no retroactive thresholds.",
+    "Canonical task-specific operational admission not authorized; screening only."
+  ],
+  "formalAdmission": false
+}
