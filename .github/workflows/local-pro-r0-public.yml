@@ -1,0 +1,116 @@
+name: Local Pro R0 Public Mechanics
+
+on:
+  pull_request:
+    paths:
+      - 'qualification/local_pro_r0/**'
+      - '.github/workflows/local-pro-r0-public.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-pro-r0-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  synthetic-mechanics:
+    name: Synthetic mechanics rep ${{ matrix.rep }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    defaults:
+      run:
+        shell: bash
+        working-directory: subject
+    env:
+      LOCAL_PRO_CANONICAL_ROOT: ${{ github.workspace }}/canonical
+      LOCAL_PRO_EVIDENCE_ROOT: ${{ github.workspace }}/evidence/rep-${{ matrix.rep }}
+      LOCAL_PRO_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: subject
+          persist-credentials: false
+      - name: Checkout frozen canonical producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 4763567bdadf5a192b73f195e5a5d66185300de0
+          path: canonical
+          persist-credentials: false
+      - name: Checkout preserved failed subject
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 998e8df479b74b4a250e4af84147de41d07eb243
+          path: negative-source
+          persist-credentials: false
+      - name: Configure Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Bind source and substrate provenance
+        run: |
+          set -euo pipefail
+          mkdir -p "$LOCAL_PRO_EVIDENCE_ROOT"
+          python - <<'PY'
+          import hashlib, json, os, pathlib, platform, subprocess
+          root = pathlib.Path.cwd()
+          commit = lambda path: subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=path, text=True).strip()
+          subject = commit(root)
+          canonical = commit(pathlib.Path(os.environ['LOCAL_PRO_CANONICAL_ROOT']))
+          negative = commit(root.parent / 'negative-source')
+          assert subject == os.environ['LOCAL_PRO_SOURCE_COMMIT']
+          assert canonical == '4763567bdadf5a192b73f195e5a5d66185300de0'
+          assert negative == '998e8df479b74b4a250e4af84147de41d07eb243'
+          files = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in (root / 'qualification/local_pro_r0').glob('*') if p.is_file()}
+          value = {'subject_commit': subject, 'canonical_commit': canonical, 'negative_commit': negative,
+                   'source_sha256': files, 'python': platform.python_version(),
+                   'platform': platform.platform(), 'image_os': os.environ.get('ImageOS'),
+                   'image_version': os.environ.get('ImageVersion'), 'scope': 'public-synthetic-cpu'}
+          (pathlib.Path(os.environ['LOCAL_PRO_EVIDENCE_ROOT']) / 'provenance.json').write_text(
+              json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(value, sort_keys=True))
+          PY
+      - name: Reproduce preserved failures
+        run: |
+          set -euo pipefail
+          python qualification/local_pro_r0/review_replay.py \
+            --profile ../negative-source/qualification/local_pro_r0/profile.py \
+            --acceptor ../negative-source/qualification/local_pro_r0/independent_acceptance.py \
+            --expect red --output "$LOCAL_PRO_EVIDENCE_ROOT/negative-replay.json"
+      - name: Verify corrected behavior
+        run: |
+          set -euo pipefail
+          python qualification/local_pro_r0/review_replay.py \
+            --profile qualification/local_pro_r0/profile.py \
+            --acceptor qualification/local_pro_r0/independent_acceptance.py \
+            --expect green --output "$LOCAL_PRO_EVIDENCE_ROOT/corrected-replay.json"
+      - name: Independent adversarial checks
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s qualification/local_pro_r0 -p 'test_*.py' -v \
+            2>&1 | tee "$LOCAL_PRO_EVIDENCE_ROOT/independent-tests.log"
+      - name: Matched synthetic campaign
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python qualification/local_pro_r0/run_campaign.py \
+            --canonical-root "$LOCAL_PRO_CANONICAL_ROOT" \
+            --output "$LOCAL_PRO_EVIDENCE_ROOT/campaign" --rep ${{ matrix.rep }} \
+            2>&1 | tee "$LOCAL_PRO_EVIDENCE_ROOT/campaign.log"
+      - name: Preserve exact receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: local-pro-r0-rep-${{ matrix.rep }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence/rep-${{ matrix.rep }}
+          if-no-files-found: error
+          retention-days: 30

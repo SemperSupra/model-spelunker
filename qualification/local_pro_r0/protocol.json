@@ -1,0 +1,102 @@
+{
+  "schema": "local-pro-r0-independent-expectations-v1",
+  "frozen_at_utc": "2026-12-06T04:22:45Z",
+  "author_role": "independent_acceptance",
+  "implementation_inspected": false,
+  "scope": "Public synthetic research mechanics. No model competence, hardware goodput, operational admission, or sealed-task generalization.",
+  "source_owner": "https://github.com/SemperSupra/model-spelunker/issues/139#issuecomment-7451430354",
+  "invariants": [
+    [
+      "attempt_bound",
+      "Zero, one or two canonical runner calls; configured repair occurs at most once and only after a fully observed development mismatch."
+    ],
+    [
+      "clean_short_circuit",
+      "A clean development pass selects the first candidate; configured harmful repair is never run."
+    ],
+    [
+      "grounded_repair",
+      "The repair receives first-attempt artifact state and development feedback; it does not silently restart from the original fixture."
+    ],
+    [
+      "aggregate_deadline",
+      "Setup, canonical execution, development verification, repair, selection and freeze consume one monotonic envelope."
+    ],
+    [
+      "closeout_reserve",
+      "Optional repair is not admitted when it cannot preserve the configured closeout reserve."
+    ],
+    [
+      "deadline_enforcement",
+      "A hanging candidate or hanging development verifier cannot escape the outer profile deadline; no successful final acceptance is inferred."
+    ],
+    [
+      "error_precedence",
+      "success=true cannot override timeout, nonzero execution/verifier status, engine errors, explicit error signals or malformed evidence."
+    ],
+    [
+      "unknown_no_retry",
+      "Missing receipt, malformed receipt, cancellation, timeout or unknown external outcome yields no repair and no accepted result."
+    ],
+    [
+      "original_immutable",
+      "Original task, instruction, controlling grants and fixture remain unchanged across attempts."
+    ],
+    [
+      "candidate_identity",
+      "Receipt identifies exact selected artifact and each attempt, no combining one candidate's check with another candidate's bytes."
+    ],
+    [
+      "freeze_before_acceptance",
+      "Selection and artifact hashes are committed before final acceptance; the profile reports final acceptance as not evaluated."
+    ],
+    [
+      "hidden_feedback_separation",
+      "Repair inputs include development feedback only, never final independent labels/scores or evaluator output."
+    ],
+    [
+      "tamper_detection",
+      "Independent acceptance rejects changed/missing/extra/symlink artifact bytes and manifest mismatches before evaluation."
+    ],
+    [
+      "evaluation_nonmutation",
+      "Independent evaluation rechecks frozen bytes after evaluation and rejects mutation."
+    ],
+    [
+      "accounting_conservation",
+      "Every started attempt, failed attempt and overhead remains represented; returned aggregate costs cannot omit prior failed work."
+    ],
+    [
+      "invalid_budget",
+      "Nonpositive, nonfinite, inconsistent or reserve-exhausted budgets fail before candidate execution."
+    ],
+    [
+      "path_boundary",
+      "Output and candidate artifact paths cannot overwrite source task, verifier or references; traversal/symlink escapes are rejected."
+    ],
+    [
+      "reproducible_receipt",
+      "Deterministic rep identity and input/source hashes distinguish trials; repeated controls are not claimed as independent task samples."
+    ]
+  ],
+  "native_synthetic_pairs": [
+    {
+      "case": "already_correct",
+      "baseline": "development_pass; one attempt",
+      "repair_enabled": "development_pass; one attempt; configured bad repair not run"
+    },
+    {
+      "case": "wrong_then_grounded_repair",
+      "baseline": "development_fail; one attempt",
+      "repair_enabled": "development_pass only if original candidate state and development feedback consumed; two attempts"
+    },
+    {
+      "case": "unknown_first",
+      "baseline": "unknown; no accepted output",
+      "repair_enabled": "unknown; repair never run"
+    }
+  ],
+  "repetitions": 3,
+  "analysis": "Compare mechanics against predeclared expected outcomes; report counts and full elapsed time without claiming model quality or throughput improvement.",
+  "interfaces": "Pending implementation agent's public CLI contract; expectations are frozen before implementation inspection. Interface-only test adaptations do not change these expectations."
+}

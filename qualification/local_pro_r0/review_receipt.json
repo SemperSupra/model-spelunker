@@ -1,0 +1,77 @@
+{
+  "additional_independent_findings": [
+    "Started executor exception was absent from attempts accounting.",
+    "Changed snapshot bytes could be frozen despite their old canonical snapshot manifest.",
+    "Acceptor CLI could overwrite the accepted artifact with its own acceptance report after evaluation.",
+    "Author review found aggregate budget could widen the original task time cap. Independent actual-canonical replay: B wrongly FROZEN/PASS at2.17465112s for a1s task; C ERROR/UNKNOWN with timed_out=true at1.13432357s."
+  ],
+  "cloud_workflow": "Parent owns publication and subsequent public-hosted repetitions; this receipt does not claim their execution.",
+  "corrected_verification": {
+    "acceptor_sha256": "d67d643ed484614dabd0fbb6e60e436e51b2c51d8c80367087a0166e54cebf45",
+    "boundaries": [
+      "Synthetic candidates use actual canonical runner subprocesses.",
+      "Separate external final evaluator after artifact freeze.",
+      "Malformed/conflicting receipts reject before repair.",
+      "Candidate and verifier timeout cases include entered-process witnesses.",
+      "File/path integrity and accounting only; no model competence or operational promotion."
+    ],
+    "canonical_source": "4763567bdadf5a192b73f195e5a5d66185300de0",
+    "command": "python3 qualification/local_pro_r0/test_profile.py",
+    "elapsed_seconds": 5.352,
+    "final_oracle_sha256": "19b32761804c59cd3a6f7fe24ebba645b95296f298641d8e92299187f28df8e1",
+    "profile_sha256": "a5e9fede59497a3ef9bbac06bf89f7c2a5fe54125d161ac65371b6e51868dc8e",
+    "result": "PASS",
+    "test_methods": 40,
+    "test_sha256": "61eac8650984e9d3f67b9e8d184e13036629facf2875c3c72c99d88e3974752a"
+  },
+  "expectations": {
+    "frozen_before_implementation_inspection": true,
+    "path": "qualification/local_pro_r0/protocol.json",
+    "sha256": "4178479b489bd450d63cee488e09913f14c29acdfdeeb6889b00058deeffddf6"
+  },
+  "final_verification": {
+    "acceptor_sha256": "d67d643ed484614dabd0fbb6e60e436e51b2c51d8c80367087a0166e54cebf45",
+    "canonical_source": "4763567bdadf5a192b73f195e5a5d66185300de0",
+    "command": "python3 qualification/local_pro_r0/test_profile.py",
+    "elapsed_seconds": 6.419,
+    "profile_sha256": "c10354e19302e0391318e78b423cf0cb4d6d1a786a117c5111549c85896fd83b",
+    "result": "PASS",
+    "task_cap_replay": "qualification/local_pro_r0/task_cap_replay.json",
+    "task_cap_replay_sha256": "99a835d5e536fa77485b8e4f8925bc5d5543971e8fdb1c8d16cc0170645903fc",
+    "test_methods": 41,
+    "test_sha256": "cf9f0bf5658ba04f4999d06cdac33c3253bbaf50022ed330fa223eec885490bc"
+  },
+  "first_observation": {
+    "failure_observations": 3,
+    "profile_sha256": "d96a8e95c486ce3f2fa9c880a5624913b76888e90ecebf21219abd3423d5e1fd",
+    "result": "FAIL",
+    "root_causes": [
+      "Candidate path validator admitted C:/escape on Linux; two assertions exposed this one defect.",
+      "Test fixture used an unsupported engine-error marker; this was an oracle/fixture defect, not producer evidence."
+    ],
+    "test_methods": 33,
+    "test_sha256": "4d924cd24edc11ff9a604e9cd2d0054f6ff439305a37e902b1af9792f4ef336b"
+  },
+  "fixture_corrections": [
+    {
+      "changes": [
+        "Use documented OPENWORKER_EVENT ERROR marker.",
+        "Require original instruction and development failure feedback for grounded repair.",
+        "Add entered-process witness for actual timeout proving."
+      ],
+      "new_sha256": "91dbacebb082eabf9bf0e665d446e8559f81f9671147303f311a2dcbc0583e53",
+      "old_sha256": "51c39b27f2d2010ba3c8e659b8fb9dffd9670b1f4c7be5ee8cf76bdf84da6ab9"
+    },
+    "Native timeout tests originally stopped before process launch because budget was insufficient. They were strengthened to require actual entered-process witnesses.",
+    "Injected snapshots now carry canonical snapshot_manifest.json, preserving the original identity/integrity expectation."
+  ],
+  "recorded_at_utc": "2026-12-06 04:31:11 UTC",
+  "retained_subjects": {
+    "acceptor_a": "_preserved/acceptor-4698e2c2.py",
+    "acceptor_a_sha256": "4698e2c29caa4b0bdd11968309c925069b31c2b9e4e85088071ef43163ac093f",
+    "profile_a": "_preserved/profile-d96a8e95.py",
+    "profile_b": "_preserved/profile-a5e9fede.py"
+  },
+  "schema": "local-pro-r0-independent-review-v1",
+  "scope": "Public synthetic controller and acceptance mechanics, cloud coding executor; no model inference, hardware goodput, production admission or hostile same-UID isolation qualification."
+}

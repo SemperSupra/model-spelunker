@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "repository": "SemperSupra/model-spelunker",
+  "commit": "4763567bdadf5a192b73f195e5a5d66185300de0",
+  "scope": "frozen-draft-producer-for-synthetic-mechanics",
+  "files": [
+    {
+      "path": "qualification/run_task.py",
+      "sha": "d31c6258ac4ffd8da6075f311a6bd7705d5f345a"
+    },
+    {
+      "path": "qualification/endpoint_policy.py",
+      "sha": "f6dc2237593b83898211886b95f06f67e1c01f3b"
+    },
+    {
+      "path": "qualification/tasks/text-repair-v0/fixture/value.txt",
+      "sha": "7ab79429e4d4d4b671bfc96b1f92bdc028bf7aa6"
+    },
+    {
+      "path": "qualification/test-candidate.json",
+      "sha": "499d23962c5d3fa57aaf1891a5a344b49ecea6a8"
+    },
+    {
+      "path": "qualification/tasks/text-repair-v0/task.json",
+      "sha": "9374a306202038a4120bb06d4547a33da4633d11"
+    },
+    {
+      "path": "qualification/tasks/text-repair-v0/verify.py",
+      "sha": "3297ba9fab08e1e16c9ee166f9e8be93ae0deef4"
+    }
+  ]
+}
